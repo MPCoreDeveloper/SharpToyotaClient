@@ -35,7 +35,7 @@ namespace SharpToyotaClient.Interfaces
         /// <summary>
         /// Retrieves trip history for the vehicle within a date range.
         /// </summary>
-        Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, bool route = false, bool summary = true, int limit = 50, int offset = 0, CancellationToken cancellationToken = default);
+        Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, TripQueryOptions? options = null, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retrieves the current climate settings configured on the vehicle.
@@ -58,6 +58,13 @@ namespace SharpToyotaClient.Interfaces
         Task<ClimateControlResponseModel?> StartClimateControlAsync(string vin, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Starts climate control with explicit settings via <c>POST /v2/remote/climate-control</c>.
+        /// Include only the settings you want to change; <c>null</c> members are omitted from the
+        /// request body and the car falls back to its saved values.
+        /// </summary>
+        Task<ClimateControlResponseModel?> StartClimateControlAsync(string vin, ClimateControlSettings settings, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Stops climate control on the vehicle.
         /// </summary>
         Task<ClimateControlResponseModel?> StopClimateControlAsync(string vin, CancellationToken cancellationToken = default);
@@ -72,13 +79,6 @@ namespace SharpToyotaClient.Interfaces
         /// Retrieves the current lock status for all doors, trunk, and windows.
         /// </summary>
         Task<LockStatusResponseModel?> GetLockStatusAsync(string vin, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Starts climate control with explicit settings via <c>POST /v2/remote/climate-control</c>.
-        /// Include only the settings you want to change; <c>null</c> members are omitted from the
-        /// request body and the car falls back to its saved values.
-        /// </summary>
-        Task<ClimateControlResponseModel?> StartClimateControlAsync(string vin, ClimateControlSettings settings, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Sends a charging command to the vehicle via

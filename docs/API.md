@@ -410,7 +410,7 @@ var telemetry = await client.GetTelemetryStatusAsync(vin);
 
 ### GetTripsAsync
 ```csharp
-Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, bool route = false, bool summary = true, int limit = 50, int offset = 0, CancellationToken cancellationToken = default)
+Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, TripQueryOptions? options = null, CancellationToken cancellationToken = default)
 ```
 Retrieves trip history for the vehicle within a date range.
 
@@ -418,10 +418,12 @@ Retrieves trip history for the vehicle within a date range.
 - `vin` - Vehicle Identification Number
 - `from` - Start date for trip history
 - `to` - End date for trip history
-- `route` - Include detailed route data (default: false)
-- `summary` - Include trip summary (default: true)
-- `limit` - Maximum number of trips to return (default: 50)
-- `offset` - Pagination offset (default: 0)
+- `options` - Optional `TripQueryOptions`:
+  - `Route` - Include detailed route data (default: false)
+  - `Summary` - Include trip summary (default: true)
+  - `Limit` - Maximum number of trips to return (default: 50)
+  - `Offset` - Pagination offset (default: 0)
+- `cancellationToken` - Cancellation token
 
 **Returns:** `TripsResponseModel` with trip data
 
@@ -431,8 +433,7 @@ var trips = await client.GetTripsAsync(
     vin,
     from: DateOnly.FromDateTime(DateTime.Now.AddDays(-7)),
     to: DateOnly.FromDateTime(DateTime.Now),
-    route: true,
-    limit: 100
+    options: new TripQueryOptions { Route = true, Limit = 100 }
 );
 
 foreach (var trip in trips?.Data ?? [])

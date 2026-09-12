@@ -243,9 +243,7 @@ var trips = await client.GetTripsAsync(
     vin,
     from: DateOnly.FromDateTime(DateTime.Now.AddDays(-7)),
     to: DateOnly.FromDateTime(DateTime.Now),
-    route: true,
-    summary: true,
-    limit: 50
+    options: new TripQueryOptions { Route = true, Summary = true, Limit = 50 }
 );
 
 foreach (var trip in trips?.Data ?? [])

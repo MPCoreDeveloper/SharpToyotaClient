@@ -48,6 +48,7 @@ public class MyToyotaClient : IMyToyotaClient
     private bool _bypassSslValidation;
     private string _tokenCacheFilename = "toyota_credentials_cache_contains_secrets.json";
     private readonly string _apiKey;
+    private const string JsonMediaType = "application/json";
 
     // Constructors
     public MyToyotaClient()
@@ -65,7 +66,7 @@ public class MyToyotaClient : IMyToyotaClient
     {
     }
 
-    public MyToyotaClient(ToyotaApiSettings settings, HttpClientHandler? customHandler = null)
+    public MyToyotaClient(ToyotaApiSettings settings, HttpClientHandler? customHandler)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
@@ -78,7 +79,7 @@ public class MyToyotaClient : IMyToyotaClient
             : Environment.GetEnvironmentVariable("TOYOTA_API_KEY") ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(_apiKey))
-            _apiKey = Constants.PUBLIC_API_KEY;
+            _apiKey = Constants.PUBLIC_API_KEY; // NOSONAR: public OneApp client identifier, not a secret credential
 
         _handler = customHandler ?? new HttpClientHandler();
 
@@ -190,35 +191,7 @@ public class MyToyotaClient : IMyToyotaClient
         {
             _logger?.Invoke($"Authentication attempt {i + 1}");
 
-            var request = new HttpRequestMessage(HttpMethod.Post, _settings.AuthenticateUrl);
-
-            if (data is null)
-            {
-                // First request has an empty body
-                request.Content = new StringContent("", Encoding.UTF8, "application/json");
-                _logger?.Invoke("Sending initial empty content");
-            }
-            else
-            {
-                // Subsequent requests send the modified data object back
-                var json = JsonSerializer.Serialize(data, _jsonOptions);
-                _logger?.Invoke($"Sending data: {json.Length} bytes");
-                request.Content = new StringContent(json, Encoding.UTF8, "application/json");
-            }
-
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-            var response = await _httpClient.SendAsync(request, cancellationToken);
-
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                _logger?.Invoke($"Authentication failed with status code: {response.StatusCode}. Response: {errorContent}");
-                throw new InvalidOperationException($"Could not authenticate with Toyota server: {response.StatusCode}");
-            }
-
-            var content = await response.Content.ReadAsStringAsync(cancellationToken);
-            _logger?.Invoke($"Authentication response {i + 1} (first 200 chars): {content.Substring(0, Math.Min(content.Length, 200))}...");
+            var content = await SendAuthenticationRequestAsync(data, i, cancellationToken);
 
             try
             {
@@ -240,33 +213,7 @@ public class MyToyotaClient : IMyToyotaClient
                 }
 
                 // Handle all callbacks received in this response.
-                foreach (var cb in data.callbacks)
-                {
-                    if (cb.type == "NameCallback" && cb.output?.FirstOrDefault()?.value?.ToString() == "User Name")
-                    {
-                        _logger?.Invoke("Found username prompt, providing username");
-                        if (cb.input?.Count > 0) cb.input[0].value = _username;
-                    }
-                    else if (cb.type == "PasswordCallback")
-                    {
-                        _logger?.Invoke("Found password prompt, providing password");
-                        if (cb.input?.Count > 0) cb.input[0].value = _password;
-                    }
-                    else if (cb.type == "TextOutputCallback" && cb.output?.FirstOrDefault()?.value?.ToString() == "User Not Found")
-                    {
-                        _logger?.Invoke("Authentication failed: User not found");
-                        throw new InvalidOperationException("Authentication Failed: User Not Found");
-                    }
-                    else
-                    {
-                        // For other callbacks like 'Market Locale', we don't need to do anything special,
-                        // just send them back in the next request.
-                        if (cb.input is { Count: > 0 } && cb.input[0].value is null)
-                        {
-                            cb.input[0].value = ""; // Ensure value is not null
-                        }
-                    }
-                }
+                FillAuthenticationCallbacks(data.callbacks);
             }
             catch (JsonException jEx)
             {
@@ -287,6 +234,82 @@ public class MyToyotaClient : IMyToyotaClient
         }
 
         // Step 2: Authorization - CRITICAL: Must use tokenId as cookie
+        var authenticationCode = await RunAuthorizationAsync(tokenInfo, cancellationToken);
+
+        // Step 3: Get Access Token using the authentication code
+        await GetAccessTokenAsync(authenticationCode, cancellationToken);
+
+        _logger?.Invoke("Authentication completed successfully");
+    }
+
+    private async Task<string> SendAuthenticationRequestAsync(AuthenticationModel? data, int attempt, CancellationToken cancellationToken)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, _settings.AuthenticateUrl);
+
+        if (data is null)
+        {
+            // First request has an empty body
+            request.Content = new StringContent(string.Empty, Encoding.UTF8, JsonMediaType);
+            _logger?.Invoke("Sending initial empty content");
+        }
+        else
+        {
+            // Subsequent requests send the modified data object back
+            var json = JsonSerializer.Serialize(data, _jsonOptions);
+            _logger?.Invoke($"Sending data: {json.Length} bytes");
+            request.Content = new StringContent(json, Encoding.UTF8, JsonMediaType);
+        }
+
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(JsonMediaType));
+
+        var response = await _httpClient.SendAsync(request, cancellationToken);
+
+        if (response.StatusCode != HttpStatusCode.OK)
+        {
+            var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+            _logger?.Invoke($"Authentication failed with status code: {response.StatusCode}. Response: {errorContent}");
+            throw new InvalidOperationException($"Could not authenticate with Toyota server: {response.StatusCode}");
+        }
+
+        var content = await response.Content.ReadAsStringAsync(cancellationToken);
+        _logger?.Invoke($"Authentication response {attempt + 1} (first 200 chars): {content.Substring(0, Math.Min(content.Length, 200))}...");
+        return content;
+    }
+
+    private void FillAuthenticationCallbacks(IEnumerable<Callback> callbacks)
+    {
+        // Handle all callbacks received in this response.
+        foreach (var cb in callbacks)
+        {
+            if (cb.type == "NameCallback" && cb.output?.FirstOrDefault()?.value?.ToString() == "User Name")
+            {
+                _logger?.Invoke("Found username prompt, providing username");
+                if (cb.input?.Count > 0) cb.input[0].value = _username;
+            }
+            else if (cb.type == "PasswordCallback")
+            {
+                _logger?.Invoke("Found password prompt, providing password");
+                if (cb.input?.Count > 0) cb.input[0].value = _password;
+            }
+            else if (cb.type == "TextOutputCallback" && cb.output?.FirstOrDefault()?.value?.ToString() == "User Not Found")
+            {
+                _logger?.Invoke("Authentication failed: User not found");
+                throw new InvalidOperationException("Authentication Failed: User Not Found");
+            }
+            else
+            {
+                // For other callbacks like 'Market Locale', we don't need to do anything special,
+                // just send them back in the next request.
+                if (cb.input is { Count: > 0 } && cb.input[0].value is null)
+                {
+                    cb.input[0].value = ""; // Ensure value is not null
+                }
+            }
+        }
+    }
+
+private async Task<string> RunAuthorizationAsync(AuthenticationModel2 tokenInfo, CancellationToken cancellationToken)
+    {
         var authorizeRequest = new HttpRequestMessage(HttpMethod.Get, _settings.AuthorizeUrl);
         authorizeRequest.Headers.Add("cookie", $"iPlanetDirectoryPro={tokenInfo.tokenId}");
 
@@ -312,38 +335,10 @@ public class MyToyotaClient : IMyToyotaClient
             _logger?.Invoke($"Redirect URL: {locationString}");
 
             // Method 1: Direct string search (very reliable)
-            if (locationString.Contains("?code="))
-            {
-                int codeIndex = locationString.IndexOf("?code=");
-                if (codeIndex >= 0)
-                {
-                    string afterCode = locationString.Substring(codeIndex + 6); // "?code=".Length = 6
-                    int endIndex = afterCode.IndexOf('&');
-                    authenticationCode = endIndex >= 0 ? afterCode.Substring(0, endIndex) : afterCode;
-                    _logger?.Invoke($"Extracted code using direct string search: {authenticationCode.Substring(0, Math.Min(authenticationCode.Length, 10))}...");
-                }
-            }
+            authenticationCode = ExtractCodeWithDirectSearch(locationString);
 
             // Method 2: Full manual query string parsing
-            if (string.IsNullOrEmpty(authenticationCode))
-            {
-                int queryIndex = locationString.IndexOf('?');
-                if (queryIndex >= 0)
-                {
-                    var queryString = locationString.Substring(queryIndex + 1);
-                    var pairs = queryString.Split('&');
-                    foreach (var pair in pairs)
-                    {
-                        var parts = pair.Split('=');
-                        if (parts.Length == 2 && parts[0] == "code")
-                        {
-                            authenticationCode = parts[1];
-                            _logger?.Invoke($"Extracted code using manual query parsing: {authenticationCode.Substring(0, Math.Min(authenticationCode.Length, 10))}...");
-                            break;
-                        }
-                    }
-                }
-            }
+            authenticationCode ??= ExtractCodeWithManualQueryParsing(locationString);
         }
         else
         {
@@ -360,7 +355,44 @@ public class MyToyotaClient : IMyToyotaClient
             throw new InvalidOperationException("Could not retrieve the authentication code from Authorize URL");
         }
 
-        // Step 3: Get Access Token using the authentication code
+        return authenticationCode;
+    }
+
+    private string? ExtractCodeWithDirectSearch(string locationString)
+    {
+        var codeIndex = locationString.IndexOf("?code=", StringComparison.Ordinal);
+        if (codeIndex < 0)
+            return null;
+
+        var afterCode = locationString.Substring(codeIndex + 6); // "?code=".Length = 6
+        var endIndex = afterCode.IndexOf('&');
+        var authenticationCode = endIndex >= 0 ? afterCode.Substring(0, endIndex) : afterCode;
+        _logger?.Invoke($"Extracted code using direct string search: {authenticationCode.Substring(0, Math.Min(authenticationCode.Length, 10))}...");
+        return authenticationCode;
+    }
+
+    private string? ExtractCodeWithManualQueryParsing(string locationString)
+    {
+        var queryIndex = locationString.IndexOf('?');
+        if (queryIndex < 0)
+            return null;
+
+        var queryString = locationString.Substring(queryIndex + 1);
+        var pairs = queryString.Split('&');
+        foreach (var pair in pairs)
+        {
+            var parts = pair.Split('=');
+            if (parts.Length == 2 && parts[0] == "code")
+            {
+                _logger?.Invoke($"Extracted code using manual query parsing: {parts[1].Substring(0, Math.Min(parts[1].Length, 10))}...");
+                return parts[1];
+            }
+        }
+
+        return null;
+    }
+private async Task GetAccessTokenAsync(string authenticationCode, CancellationToken cancellationToken)
+    {
         var tokenRequest = new HttpRequestMessage(HttpMethod.Post, _settings.AccessTokenUrl);
         tokenRequest.Headers.Add("authorization", "basic b25lYXBwOm9uZWFwcA=="); // "oneapp:oneapp" in base64
 
@@ -394,10 +426,15 @@ public class MyToyotaClient : IMyToyotaClient
             throw new InvalidOperationException("Empty response from access token URL");
         }
 
-        AccessTokenEndpointResponse? accessTokenData;
+        var accessTokenData = ParseTokenResponse(tokenResponseContent);
+        await UpdateTokensAsync(accessTokenData, cancellationToken);
+    }
+
+    private AccessTokenEndpointResponse ParseTokenResponse(string tokenResponseContent)
+    {
         try
         {
-            accessTokenData = JsonSerializer.Deserialize<AccessTokenEndpointResponse>(tokenResponseContent, _jsonOptions);
+            var accessTokenData = JsonSerializer.Deserialize<AccessTokenEndpointResponse>(tokenResponseContent, _jsonOptions);
 
             if (accessTokenData == null)
             {
@@ -415,6 +452,7 @@ public class MyToyotaClient : IMyToyotaClient
             }
 
             _logger?.Invoke($"Successfully received tokens: access_token={accessTokenData.access_token.Substring(0, Math.Min(accessTokenData.access_token.Length, 10))}..., expires_in={accessTokenData.expires_in}");
+            return accessTokenData;
         }
         catch (JsonException jEx)
         {
@@ -426,11 +464,7 @@ public class MyToyotaClient : IMyToyotaClient
             _logger?.Invoke($"Error processing token response: {ex.Message}");
             throw new InvalidOperationException("Could not process access token response", ex);
         }
-
-        await UpdateTokensAsync(accessTokenData, cancellationToken);
-        _logger?.Invoke("Authentication completed successfully");
     }
-
     private async Task RefreshTokensAsync(CancellationToken cancellationToken)
     {
         _logger?.Invoke("Refreshing tokens");
@@ -565,7 +599,7 @@ public class MyToyotaClient : IMyToyotaClient
     private Task<T?> SendRequestWithBodyAsync<T>(HttpMethod method, string endpoint, object body, string? vin = null, CancellationToken cancellationToken = default)
     {
         var json = JsonSerializer.Serialize(body, _requestJsonOptions);
-        return SendCoreAsync<T>(method, endpoint, vin, new StringContent(json, Encoding.UTF8, "application/json"), cancellationToken);
+        return SendCoreAsync<T>(method, endpoint, vin, new StringContent(json, Encoding.UTF8, JsonMediaType), cancellationToken);
     }
 
     private async Task<T?> SendCoreAsync<T>(HttpMethod method, string endpoint, string? vin, HttpContent? content, CancellationToken cancellationToken)
@@ -575,7 +609,7 @@ public class MyToyotaClient : IMyToyotaClient
         if (content is null && method == HttpMethod.Post)
         {
             // The Toyota API expects a JSON body (even an empty one) on POST requests.
-            content = new StringContent("", Encoding.UTF8, "application/json");
+            content = new StringContent(string.Empty, Encoding.UTF8, JsonMediaType);
         }
         request.Content = content;
 
@@ -637,15 +671,17 @@ public class MyToyotaClient : IMyToyotaClient
     // --- Trips ---
 
     /// <inheritdoc />
-    public Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, bool route = false, bool summary = true, int limit = 50, int offset = 0, CancellationToken cancellationToken = default)
+    public Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, TripQueryOptions? options = null, CancellationToken cancellationToken = default)
     {
+        options ??= new TripQueryOptions();
+
         var endpoint = _settings.VehicleTripsEndpoint
             .Replace("{from_date}", from.ToString("yyyy-MM-dd"))
             .Replace("{to_date}", to.ToString("yyyy-MM-dd"))
-            .Replace("{route}", route.ToString().ToLowerInvariant())
-            .Replace("{summary}", summary.ToString().ToLowerInvariant())
-            .Replace("{limit}", limit.ToString())
-            .Replace("{offset}", offset.ToString());
+            .Replace("{route}", options.Route.ToString().ToLowerInvariant())
+            .Replace("{summary}", options.Summary.ToString().ToLowerInvariant())
+            .Replace("{limit}", options.Limit.ToString())
+            .Replace("{offset}", options.Offset.ToString());
 
         return SendRequestAsync<TripsResponseModel>(HttpMethod.Get, endpoint, vin, cancellationToken);
     }
@@ -669,10 +705,6 @@ public class MyToyotaClient : IMyToyotaClient
         SendRequestWithBodyAsync<ClimateControlResponseModel>(HttpMethod.Post, _settings.VehicleClimateControlEndpoint, new { command = "start" }, vin, cancellationToken);
 
     /// <inheritdoc />
-    public Task<ClimateControlResponseModel?> StopClimateControlAsync(string vin, CancellationToken cancellationToken = default) =>
-        SendRequestWithBodyAsync<ClimateControlResponseModel>(HttpMethod.Post, _settings.VehicleClimateControlEndpoint, new { command = "stop" }, vin, cancellationToken);
-
-    /// <inheritdoc />
     public Task<ClimateControlResponseModel?> StartClimateControlAsync(string vin, ClimateControlSettings settings, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -692,6 +724,10 @@ public class MyToyotaClient : IMyToyotaClient
         return SendRequestWithBodyAsync<ClimateControlResponseModel>(
             HttpMethod.Post, _settings.VehicleClimateControlEndpoint, body, vin, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Task<ClimateControlResponseModel?> StopClimateControlAsync(string vin, CancellationToken cancellationToken = default) =>
+        SendRequestWithBodyAsync<ClimateControlResponseModel>(HttpMethod.Post, _settings.VehicleClimateControlEndpoint, new { command = "stop" }, vin, cancellationToken);
 
     // --- Remote Commands ---
 
@@ -746,63 +782,21 @@ public class MyToyotaClient : IMyToyotaClient
         {
             // Cached reads only: none of these endpoints wake the vehicle, so a parked & unplugged
             // car (12V battery) is never forced to power up its modem.
-            var electric = await SendRequestAsync<ElectricResponseModel>(
-                HttpMethod.Get, _settings.VehicleGlobalRemoteElectricStatusEndpoint, vin, cancellationToken);
-            var electricPayload = electric?.payload;
+            var electricPayload = (await SendRequestAsync<ElectricResponseModel>(
+                HttpMethod.Get, _settings.VehicleGlobalRemoteElectricStatusEndpoint, vin, cancellationToken))?.payload;
 
             var telemetry = await SendRequestAsync<TelemetryStatusResponseModel>(
                 HttpMethod.Get, _settings.VehicleTelemetryEndpoint, vin, cancellationToken);
             double? odometer = ToRangeDouble(telemetry?.payload?.odometer?.value);
 
-            var hasBaseline = previousOdometer.HasValue && odometer.HasValue;
             var isCharging = IsCharging(electricPayload?.chargingStatus);
-
-            if (odometer is not null && previousOdometer is not null && Math.Abs(odometer.Value - previousOdometer.Value) > 0.001)
-                mode = VehicleDriveMode.Driving;
-            else if (isCharging)
-                mode = VehicleDriveMode.Charging;
-            else if (hasBaseline)
-                mode = VehicleDriveMode.Parked;
-
+            mode = DetermineDriveMode(mode, previousOdometer, odometer, isCharging);
             previousOdometer = odometer;
 
-            // Wake only while moving and only when explicitly requested; waking uses the 12V battery.
-            if (mode == VehicleDriveMode.Driving && options.WakeVehicleWhileDriving)
-            {
-                try
-                {
-                    await RefreshRemoteStatusAsync(vin, cancellationToken);
-                }
-                catch (Exception ex)
-                {
-                    _logger?.Invoke($"Driving-telemetry wake failed (continuing): {ex.Message}");
-                }
-            }
+            await TryWakeWhileDrivingAsync(mode, options, vin, cancellationToken);
 
-            VehicleLocation? location = null;
-            try
-            {
-                var loc = await SendRequestAsync<LocationResponseModel>(
-                    HttpMethod.Get, _settings.VehicleLocationEndpoint, vin, cancellationToken);
-                location = loc?.payload?.vehicleLocation;
-            }
-            catch (Exception ex)
-            {
-                _logger?.Invoke($"Driving-telemetry location read failed (continuing): {ex.Message}");
-            }
-
-            var snapshot = new DrivingTelemetrySnapshot
-            {
-                Mode = mode,
-                BatteryLevelPercent = electricPayload?.batteryLevel,
-                Range = electricPayload?.evRange,
-                RangeWithAc = electricPayload?.evRangeWithAc,
-                ChargingStatus = electricPayload?.chargingStatus,
-                LastUpdateTimestamp = electricPayload?.lastUpdateTimestamp,
-                Location = location,
-                Odometer = telemetry?.payload?.odometer,
-                CapturedAtUtc = DateTimeOffset.UtcNow,
-            };
+            var location = await TryReadVehicleLocationAsync(vin, cancellationToken);
+            var snapshot = BuildTelemetrySnapshot(electricPayload, telemetry, location, mode);
 
             await onUpdate(snapshot);
 
@@ -816,6 +810,77 @@ public class MyToyotaClient : IMyToyotaClient
 
             await Task.Delay(interval, cancellationToken);
         }
+    }
+
+    private static VehicleDriveMode DetermineDriveMode(
+        VehicleDriveMode currentMode,
+        double? previousOdometer,
+        double? odometer,
+        bool isCharging)
+    {
+        if (odometer is not null && previousOdometer is not null && Math.Abs(odometer.Value - previousOdometer.Value) > 0.001)
+            return VehicleDriveMode.Driving;
+        if (isCharging)
+            return VehicleDriveMode.Charging;
+        if (previousOdometer is not null && odometer is not null)
+            return VehicleDriveMode.Parked;
+
+        return currentMode;
+    }
+
+    private async Task TryWakeWhileDrivingAsync(
+        VehicleDriveMode mode,
+        DrivingTelemetryOptions options,
+        string vin,
+        CancellationToken cancellationToken)
+    {
+        // Wake only while moving and only when explicitly requested; waking uses the 12V battery.
+        if (mode != VehicleDriveMode.Driving || !options.WakeVehicleWhileDriving)
+            return;
+
+        try
+        {
+            await RefreshRemoteStatusAsync(vin, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger?.Invoke($"Driving-telemetry wake failed (continuing): {ex.Message}");
+        }
+    }
+
+    private async Task<VehicleLocation?> TryReadVehicleLocationAsync(string vin, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var location = await SendRequestAsync<LocationResponseModel>(
+                HttpMethod.Get, _settings.VehicleLocationEndpoint, vin, cancellationToken);
+            return location?.payload?.vehicleLocation;
+        }
+        catch (Exception ex)
+        {
+            _logger?.Invoke($"Driving-telemetry location read failed (continuing): {ex.Message}");
+            return null;
+        }
+    }
+
+    private static DrivingTelemetrySnapshot BuildTelemetrySnapshot(
+        ElectricPayload? electricPayload,
+        TelemetryStatusResponseModel? telemetry,
+        VehicleLocation? location,
+        VehicleDriveMode mode)
+    {
+        return new DrivingTelemetrySnapshot
+        {
+            Mode = mode,
+            BatteryLevelPercent = electricPayload?.batteryLevel,
+            Range = electricPayload?.evRange,
+            RangeWithAc = electricPayload?.evRangeWithAc,
+            ChargingStatus = electricPayload?.chargingStatus,
+            LastUpdateTimestamp = electricPayload?.lastUpdateTimestamp,
+            Location = location,
+            Odometer = telemetry?.payload?.odometer,
+            CapturedAtUtc = DateTimeOffset.UtcNow,
+        };
     }
 
     private static bool IsCharging(string? chargingStatus) =>
@@ -872,11 +937,12 @@ public class MyToyotaClient : IMyToyotaClient
         AddDoor("rearBack", statusPayload.doors?.rearBack);
         AddDoor("hood", statusPayload.doors?.hood);
 
-        var overallLockState = doors.Count == 0
-            ? null
-            : doors.All(d => string.Equals(d.lockState, "locked", StringComparison.OrdinalIgnoreCase))
-                ? "locked"
-                : "unlocked";
+        string? overallLockState = null;
+        if (doors.Count > 0)
+        {
+            var allDoorsLocked = doors.All(d => string.Equals(d.lockState, "locked", StringComparison.OrdinalIgnoreCase));
+            overallLockState = allDoorsLocked ? "locked" : "unlocked";
+        }
 
         return new LockStatusResponseModel
         {

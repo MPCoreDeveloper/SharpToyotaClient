@@ -1,35 +1,21 @@
+using System.Text;
 using SharpToyotaClient.Interfaces;
 using SharpToyotaClient.Models;
 using SharpToyotaClient.Services;
 
 namespace SharpToyotaClient.Demo.ConsoleApp
 {
-    internal class Program
+    internal static class Program
     {
+        private const string UsernameFileName = "ToyotaClientUsername.txt";
+        private const string PasswordFileName = "ToyotaClientPassword.txt";
+
         static async Task Main(string[] args)
         {
             Console.WriteLine("Toyota Connected Services Demo");
-            Console.WriteLine("==============================");
+            Console.WriteLine("===============================");
 
-            string username = string.Empty, password = string.Empty;
-
-            // Try to load credentials from file, or ask the user
-            if (File.Exists(@"C:\Credentials\ToyotaClientUsername.txt") &&
-                File.Exists(@"C:\Credentials\ToyotaClientPassword.txt"))
-            {
-                username = await File.ReadAllTextAsync(@"C:\Credentials\ToyotaClientUsername.txt");
-                password = await File.ReadAllTextAsync(@"C:\Credentials\ToyotaClientPassword.txt");
-                Console.WriteLine("Credentials loaded from secure files.");
-            }
-            else
-            {
-                Console.Write("Enter your Toyota username: ");
-                username = Console.ReadLine() ?? string.Empty;
-
-                Console.Write("Enter your Toyota password: ");
-                password = ReadPassword();
-                Console.WriteLine();
-            }
+            var (username, password) = await LoadCredentialsAsync();
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
@@ -47,7 +33,6 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             Console.WriteLine("Logging in to Toyota Connected Services API...");
 
             try
-
             {
                 bool loginSuccess = await client.LoginAsync();
                 if (!loginSuccess)
@@ -90,6 +75,32 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             Console.ReadKey();
         }
 
+        private static async Task<(string Username, string Password)> LoadCredentialsAsync()
+        {
+            // Try to load credentials from a folder inside the user profile, or ask the user.
+            var credentialsDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".toyota");
+            var usernameFile = Path.Combine(credentialsDirectory, UsernameFileName);
+            var passwordFile = Path.Combine(credentialsDirectory, PasswordFileName);
+
+            if (File.Exists(usernameFile) && File.Exists(passwordFile))
+            {
+                var username = await File.ReadAllTextAsync(usernameFile);
+                var password = await File.ReadAllTextAsync(passwordFile);
+                Console.WriteLine("Credentials loaded from secure files.");
+                return (username, password);
+            }
+
+            Console.Write("Enter your Toyota username: ");
+            var enteredUsername = Console.ReadLine() ?? string.Empty;
+
+            Console.Write("Enter your Toyota password: ");
+            var enteredPassword = ReadPassword();
+            Console.WriteLine();
+
+            return (enteredUsername, enteredPassword);
+        }
+
         private static async Task DisplayVehicleInfoAsync(IMyToyotaClient client, Vehicle vehicle)
         {
             if (vehicle == null)
@@ -113,6 +124,17 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             Console.WriteLine($"IMEI               : {vehicle.Imei}");
             Console.WriteLine();
 
+            await DisplayRealtimeStatusAsync(client, vin);
+            await DisplayElectricInfoAsync(client, vin);
+            await DisplayLocationAsync(client, vin);
+            await DisplayHealthAsync(client, vin);
+            await DisplayTelemetryAsync(client, vin);
+            await WakeVehicleAsync(client, vin);
+            await DisplayRemoteStatusAsync(client, vin);
+            await DisplayServiceHistoryAsync(client, vin);
+        }
+private static async Task DisplayRealtimeStatusAsync(IMyToyotaClient client, string vin)
+        {
             // Request realtime status
             Console.WriteLine("Requesting realtime status...");
             try
@@ -121,12 +143,9 @@ namespace SharpToyotaClient.Demo.ConsoleApp
                 if (realtimeStatus?.status != null)
                 {
                     Console.WriteLine("Electric realtime status:");
-                    if (realtimeStatus.status.messages != null)
+                    foreach (var message in realtimeStatus.status.messages)
                     {
-                        foreach (var message in realtimeStatus.status.messages)
-                        {
-                            Console.WriteLine(message?.detailedDescription);
-                        }
+                        Console.WriteLine(message?.detailedDescription);
                     }
                     Console.WriteLine($"AppRequestNo: {realtimeStatus.payload?.appRequestNo}");
 
@@ -143,7 +162,10 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Error retrieving realtime status: {ex.Message}");
             }
+        }
 
+        private static async Task DisplayElectricInfoAsync(IMyToyotaClient client, string vin)
+        {
             // Request electric info
             try
             {
@@ -166,7 +188,10 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Error retrieving electric info: {ex.Message}");
             }
+        }
 
+        private static async Task DisplayLocationAsync(IMyToyotaClient client, string vin)
+        {
             // Request location info
             try
             {
@@ -190,7 +215,10 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Error retrieving location info: {ex.Message}");
             }
+        }
 
+        private static async Task DisplayHealthAsync(IMyToyotaClient client, string vin)
+        {
             // Request health status
             try
             {
@@ -212,7 +240,9 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Error retrieving health status: {ex.Message}");
             }
-
+        }
+private static async Task DisplayTelemetryAsync(IMyToyotaClient client, string vin)
+        {
             // Request telemetry status
             try
             {
@@ -234,7 +264,10 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Error retrieving telemetry status: {ex.Message}");
             }
+        }
 
+        private static async Task WakeVehicleAsync(IMyToyotaClient client, string vin)
+        {
             // Wake the vehicle so the gateway cache is populated (mirrors the official MyT app)
             try
             {
@@ -244,7 +277,10 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Status wake failed (continuing): {ex.Message}");
             }
+        }
 
+        private static async Task DisplayRemoteStatusAsync(IMyToyotaClient client, string vin)
+        {
             // Request remote status
             try
             {
@@ -270,7 +306,10 @@ namespace SharpToyotaClient.Demo.ConsoleApp
             {
                 Console.WriteLine($"Error retrieving remote status: {ex.Message}");
             }
+        }
 
+        private static async Task DisplayServiceHistoryAsync(IMyToyotaClient client, string vin)
+        {
             // Request service history
             try
             {
@@ -278,12 +317,9 @@ namespace SharpToyotaClient.Demo.ConsoleApp
                 if (service?.payload?.serviceHistories != null && service.payload.serviceHistories.Any())
                 {
                     Console.WriteLine("Service events:");
-                    foreach (var ev in service.payload.serviceHistories.OrderBy(h => h.serviceDate))
+                    foreach (var ev in service.payload.serviceHistories.Where(h => h != null).OrderBy(h => h.serviceDate))
                     {
-                        if (ev != null)
-                        {
-                            Console.WriteLine($"    {ev.serviceDate}     : {ev.mileage,6} {ev.unit,-2}:   {ev.serviceCategory} - {ev.serviceProvider} (ID {ev.serviceHistoryId})");
-                        }
+                        Console.WriteLine($"    {ev.serviceDate}     : {ev.mileage,6} {ev.unit,-2}:   {ev.serviceCategory} - {ev.serviceProvider} (ID {ev.serviceHistoryId})");
                     }
                     Console.WriteLine();
                 }
@@ -297,8 +333,7 @@ namespace SharpToyotaClient.Demo.ConsoleApp
                 Console.WriteLine($"Error retrieving service history: {ex.Message}");
             }
         }
-
-        private static async Task WaitWithProgressAsync(int seconds)
+private static async Task WaitWithProgressAsync(int seconds)
         {
             for (int i = seconds; i > 0; i--)
             {
@@ -350,7 +385,7 @@ namespace SharpToyotaClient.Demo.ConsoleApp
 
         private static string ReadPassword()
         {
-            var password = string.Empty;
+            var password = new StringBuilder();
             ConsoleKey key;
             do
             {
@@ -360,16 +395,16 @@ namespace SharpToyotaClient.Demo.ConsoleApp
                 if (key == ConsoleKey.Backspace && password.Length > 0)
                 {
                     Console.Write("\b \b");
-                    password = password[0..^1];
+                    password.Length--;
                 }
                 else if (!char.IsControl(keyInfo.KeyChar))
                 {
                     Console.Write("*");
-                    password += keyInfo.KeyChar;
+                    password.Append(keyInfo.KeyChar);
                 }
             } while (key != ConsoleKey.Enter);
 
-            return password;
+            return password.ToString();
         }
     }
 }

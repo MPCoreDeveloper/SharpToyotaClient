@@ -114,5 +114,5 @@ public sealed class ToyotaApiSettings
     /// }
     /// </code>
     /// </remarks>
-    public string ApiKey { get; set; } = Constants.PUBLIC_API_KEY;
+    public string ApiKey { get; set; } = Constants.PUBLIC_API_KEY; // NOSONAR: public OneApp client identifier, not a secret credential
 }
