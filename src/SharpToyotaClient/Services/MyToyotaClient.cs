@@ -281,31 +281,54 @@ public class MyToyotaClient : IMyToyotaClient
         // Handle all callbacks received in this response.
         foreach (var cb in callbacks)
         {
-            if (cb.type == "NameCallback" && cb.output?.FirstOrDefault()?.value?.ToString() == "User Name")
-            {
-                _logger?.Invoke("Found username prompt, providing username");
-                if (cb.input?.Count > 0) cb.input[0].value = _username;
-            }
-            else if (cb.type == "PasswordCallback")
-            {
-                _logger?.Invoke("Found password prompt, providing password");
-                if (cb.input?.Count > 0) cb.input[0].value = _password;
-            }
-            else if (cb.type == "TextOutputCallback" && cb.output?.FirstOrDefault()?.value?.ToString() == "User Not Found")
-            {
-                _logger?.Invoke("Authentication failed: User not found");
-                throw new InvalidOperationException("Authentication Failed: User Not Found");
-            }
-            else
-            {
-                // For other callbacks like 'Market Locale', we don't need to do anything special,
-                // just send them back in the next request.
-                if (cb.input is { Count: > 0 } && cb.input[0].value is null)
-                {
-                    cb.input[0].value = ""; // Ensure value is not null
-                }
-            }
+            FillCallbackInput(cb);
         }
+    }
+
+    private void FillCallbackInput(Callback callback)
+    {
+        if (IsCallbackType(callback, "NameCallback", "User Name"))
+        {
+            _logger?.Invoke("Found username prompt, providing username");
+            SetFirstInput(callback, _username);
+            return;
+        }
+
+        if (IsPasswordCallback(callback))
+        {
+            _logger?.Invoke("Found password prompt, providing password");
+            SetFirstInput(callback, _password);
+            return;
+        }
+
+        if (IsCallbackType(callback, "TextOutputCallback", "User Not Found"))
+        {
+            _logger?.Invoke("Authentication failed: User not found");
+            throw new InvalidOperationException("Authentication Failed: User Not Found");
+        }
+
+        // For other callbacks like 'Market Locale', we don't need to do anything special,
+        // just send them back in the next request.
+        SetEmptyNullInput(callback);
+    }
+
+    private static bool IsCallbackType(Callback callback, string type, string expectedOutput) =>
+        callback.type == type
+        && string.Equals(callback.output?.FirstOrDefault()?.value?.ToString(), expectedOutput, StringComparison.Ordinal);
+
+    private static bool IsPasswordCallback(Callback callback) =>
+        callback.type == "PasswordCallback";
+
+    private static void SetFirstInput(Callback callback, string? value)
+    {
+        if (callback.input?.Count > 0)
+            callback.input[0].value = value;
+    }
+
+    private static void SetEmptyNullInput(Callback callback)
+    {
+        if (callback.input is { Count: > 0 } && callback.input[0].value is null)
+            callback.input[0].value = ""; // Ensure value is not null
     }
 
 private async Task<string> RunAuthorizationAsync(AuthenticationModel2 tokenInfo, CancellationToken cancellationToken)
@@ -915,27 +938,29 @@ private async Task GetAccessTokenAsync(string authenticationCode, CancellationTo
         if (statusPayload is null)
             return null;
 
-        var doors = new List<DoorLockStatus>();
-
-        void AddDoor(string name, DoorState? door)
+        var doorEntries = new[]
         {
-            if (door is null)
-                return;
+            ("driver", statusPayload.doors?.driver),
+            ("passenger", statusPayload.doors?.passenger),
+            ("rearLeft", statusPayload.doors?.rearLeft),
+            ("rearRight", statusPayload.doors?.rearRight),
+            ("rearBack", statusPayload.doors?.rearBack),
+            ("hood", statusPayload.doors?.hood)
+        };
 
-            doors.Add(new DoorLockStatus
+        var doors = new List<DoorLockStatus>(doorEntries.Length);
+        foreach (var (name, door) in doorEntries)
+        {
+            if (door is not null)
             {
-                door = name,
-                lockState = door.lockStatus?.status,
-                openState = door.openStatus?.status
-            });
+                doors.Add(new DoorLockStatus
+                {
+                    door = name,
+                    lockState = door.lockStatus?.status,
+                    openState = door.openStatus?.status
+                });
+            }
         }
-
-        AddDoor("driver", statusPayload.doors?.driver);
-        AddDoor("passenger", statusPayload.doors?.passenger);
-        AddDoor("rearLeft", statusPayload.doors?.rearLeft);
-        AddDoor("rearRight", statusPayload.doors?.rearRight);
-        AddDoor("rearBack", statusPayload.doors?.rearBack);
-        AddDoor("hood", statusPayload.doors?.hood);
 
         string? overallLockState = null;
         if (doors.Count > 0)
