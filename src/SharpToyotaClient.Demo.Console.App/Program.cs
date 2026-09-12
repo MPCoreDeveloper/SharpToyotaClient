@@ -1,0 +1,375 @@
+using SharpToyotaClient.Interfaces;
+using SharpToyotaClient.Models;
+using SharpToyotaClient.Services;
+
+namespace SharpToyotaClient.Demo.ConsoleApp
+{
+    internal class Program
+    {
+        static async Task Main(string[] args)
+        {
+            Console.WriteLine("Toyota Connected Services Demo");
+            Console.WriteLine("==============================");
+
+            string username = string.Empty, password = string.Empty;
+
+            // Try to load credentials from file, or ask the user
+            if (File.Exists(@"C:\Credentials\ToyotaClientUsername.txt") &&
+                File.Exists(@"C:\Credentials\ToyotaClientPassword.txt"))
+            {
+                username = await File.ReadAllTextAsync(@"C:\Credentials\ToyotaClientUsername.txt");
+                password = await File.ReadAllTextAsync(@"C:\Credentials\ToyotaClientPassword.txt");
+                Console.WriteLine("Credentials loaded from secure files.");
+            }
+            else
+            {
+                Console.Write("Enter your Toyota username: ");
+                username = Console.ReadLine() ?? string.Empty;
+
+                Console.Write("Enter your Toyota password: ");
+                password = ReadPassword();
+                Console.WriteLine();
+            }
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                Console.WriteLine("Invalid credentials. Application will exit.");
+                return;
+            }
+
+            // Initialize the client with modern fluent interface
+            IMyToyotaClient client = new MyToyotaClient()
+                .UseCredentials(username, password)
+                .UseLogger(message => Console.WriteLine($"[Client] {message}"))
+                .UseTimeout(30)
+                .UseTokenCaching(true);
+
+            Console.WriteLine("Logging in to Toyota Connected Services API...");
+
+            try
+
+            {
+                bool loginSuccess = await client.LoginAsync();
+                if (!loginSuccess)
+                {
+                    Console.WriteLine("Login failed. Check your credentials.");
+                    return;
+                }
+
+                Console.WriteLine("Login successful!\n");
+
+                // Retrieve vehicles
+                var vehicles = await client.GetVehiclesAsync();
+
+                if (vehicles?.Payload == null || !vehicles.Payload.Any())
+                {
+                    Console.WriteLine("No vehicles found for this account.");
+                    return;
+                }
+
+                // For each vehicle, retrieve all information
+                foreach (var vehicle in vehicles.Payload)
+                {
+                    if (vehicle != null)
+                    {
+                        await DisplayVehicleInfoAsync(client, vehicle);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Skipping null vehicle entry.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
+            }
+
+            Console.WriteLine("\nPress any key to exit...");
+            Console.ReadKey();
+        }
+
+        private static async Task DisplayVehicleInfoAsync(IMyToyotaClient client, Vehicle vehicle)
+        {
+            if (vehicle == null)
+            {
+                Console.WriteLine("Cannot display information for null vehicle.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(vehicle.Vin))
+            {
+                Console.WriteLine("Cannot display information for vehicle with no VIN.");
+                return;
+            }
+
+            string vin = vehicle.Vin;  // Safely store the non-null VIN for use in API calls
+
+            Console.WriteLine($"==================== Vehicle {vin} ====================");
+            Console.WriteLine($"Model              : {vehicle.CarlineName}");
+            Console.WriteLine($"Color              : {vehicle.Color}");
+            Console.WriteLine($"Chassis number     : {vin}");
+            Console.WriteLine($"IMEI               : {vehicle.Imei}");
+            Console.WriteLine();
+
+            // Request realtime status
+            Console.WriteLine("Requesting realtime status...");
+            try
+            {
+                var realtimeStatus = await client.GetElectricRealtimeStatusAsync(vin);
+                if (realtimeStatus?.status != null)
+                {
+                    Console.WriteLine("Electric realtime status:");
+                    if (realtimeStatus.status.messages != null)
+                    {
+                        foreach (var message in realtimeStatus.status.messages)
+                        {
+                            Console.WriteLine(message?.detailedDescription);
+                        }
+                    }
+                    Console.WriteLine($"AppRequestNo: {realtimeStatus.payload?.appRequestNo}");
+
+                    // For an electric car we need to wait until the car has been contacted
+                    Console.WriteLine("We need to wait for the Toyota server to contact the car.");
+                    await WaitWithProgressAsync(2 * 60); // Wait for 2 minutes
+                }
+                else
+                {
+                    Console.WriteLine("No realtime status data available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving realtime status: {ex.Message}");
+            }
+
+            // Request electric info
+            try
+            {
+                var electric = await client.GetElectricAsync(vin);
+                if (electric?.payload != null)
+                {
+                    Console.WriteLine("Electric info:");
+                    Console.WriteLine($"Charging status    : {electric.payload.chargingStatus}");
+                    Console.WriteLine($"Battery level      : {electric.payload.batteryLevel} %");
+                    Console.WriteLine($"Range              : {electric.payload.evRange?.value:N0} {electric.payload.evRange?.unit}");
+                    Console.WriteLine($"Range with AC      : {electric.payload.evRangeWithAc?.value:N0} {electric.payload.evRangeWithAc?.unit}");
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("No electric info available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving electric info: {ex.Message}");
+            }
+
+            // Request location info
+            try
+            {
+                var location = await client.GetLocationAsync(vin);
+                if (location?.payload?.vehicleLocation != null)
+                {
+                    Console.WriteLine("Location info:");
+                    Console.WriteLine($"Status             : {location.status}");
+                    Console.WriteLine($"Code               : {location.code}");
+                    Console.WriteLine($"Location           : {location.payload.vehicleLocation.latitude} / {location.payload.vehicleLocation.longitude}");
+                    Console.WriteLine($"Display name       : {location.payload.vehicleLocation.displayName}");
+                    Console.WriteLine($"Acquisition time   : {location.payload.vehicleLocation.locationAcquisitionDatetime}");
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("No location info available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving location info: {ex.Message}");
+            }
+
+            // Request health status
+            try
+            {
+                var health = await client.GetHealthStatusAsync(vin);
+                if (health?.payload != null)
+                {
+                    Console.WriteLine("Health status:");
+                    Console.WriteLine($"Oil data           : {health.payload.quantityOfEngOilIcon?.Count ?? 0} entries");
+                    Console.WriteLine($"Warnings           : {health.payload.warning?.Count ?? 0} entries");
+                    Console.WriteLine($"Last update        : {health.payload.wnglastUpdTime}");
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("No health status available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving health status: {ex.Message}");
+            }
+
+            // Request telemetry status
+            try
+            {
+                var telemetry = await client.GetTelemetryStatusAsync(vin);
+                if (telemetry?.payload != null)
+                {
+                    Console.WriteLine("Telemetry status:");
+                    Console.WriteLine($"Distance to empty  : {telemetry.payload.distanceToEmpty?.value} {telemetry.payload.distanceToEmpty?.unit}");
+                    Console.WriteLine($"Odometer           : {telemetry.payload.odometer?.value} {telemetry.payload.odometer?.unit}");
+                    Console.WriteLine($"Timestamp          : {telemetry.payload.timestamp}");
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("No telemetry status available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving telemetry status: {ex.Message}");
+            }
+
+            // Wake the vehicle so the gateway cache is populated (mirrors the official MyT app)
+            try
+            {
+                await client.RefreshRemoteStatusAsync(vin);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Status wake failed (continuing): {ex.Message}");
+            }
+
+            // Request remote status
+            try
+            {
+                var remote = await client.GetRemoteStatusAsync(vin);
+                if (remote?.payload != null)
+                {
+                    var statusPayload = remote.payload;
+                    Console.WriteLine("Vehicle status:");
+                    Console.WriteLine($"Overall status     : {statusPayload.overallStatus}");
+                    Console.WriteLine($"Warning counts     : {statusPayload.overallWarningCounts}");
+                    Console.WriteLine($"Left-hand drive    : {statusPayload.leftHandDrive}");
+                    Console.WriteLine($"Last updated       : {statusPayload.lastUpdateTimestamp}");
+                    PrintDoorStates(statusPayload.doors);
+                    PrintWindowStates(statusPayload.windows);
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("No remote status available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving remote status: {ex.Message}");
+            }
+
+            // Request service history
+            try
+            {
+                var service = await client.GetServiceHistoryAsync(vin);
+                if (service?.payload?.serviceHistories != null && service.payload.serviceHistories.Any())
+                {
+                    Console.WriteLine("Service events:");
+                    foreach (var ev in service.payload.serviceHistories.OrderBy(h => h.serviceDate))
+                    {
+                        if (ev != null)
+                        {
+                            Console.WriteLine($"    {ev.serviceDate}     : {ev.mileage,6} {ev.unit,-2}:   {ev.serviceCategory} - {ev.serviceProvider} (ID {ev.serviceHistoryId})");
+                        }
+                    }
+                    Console.WriteLine();
+                }
+                else
+                {
+                    Console.WriteLine("No service history available.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error retrieving service history: {ex.Message}");
+            }
+        }
+
+        private static async Task WaitWithProgressAsync(int seconds)
+        {
+            for (int i = seconds; i > 0; i--)
+            {
+                Console.Write($"\rWaiting {i} seconds...");
+                await Task.Delay(1000);
+            }
+            Console.WriteLine();
+        }
+
+        private static void PrintDoorStates(VehicleDoors? doors)
+        {
+            if (doors is null)
+                return;
+
+            PrintComponent("Driver door", doors.driver);
+            PrintComponent("Passenger door", doors.passenger);
+            PrintComponent("Rear-left door", doors.rearLeft);
+            PrintComponent("Rear-right door", doors.rearRight);
+            PrintComponent("Rear-back door", doors.rearBack);
+            PrintComponent("Hood", doors.hood);
+        }
+
+        private static void PrintWindowStates(VehicleWindows? windows)
+        {
+            if (windows is null)
+                return;
+
+            PrintComponent("Driver window", windows.driver);
+            PrintComponent("Passenger window", windows.passenger);
+            PrintComponent("Rear-left window", windows.rearLeft);
+            PrintComponent("Rear-right window", windows.rearRight);
+        }
+
+        private static void PrintComponent(string label, DoorState? state)
+        {
+            if (state is null)
+                return;
+
+            Console.WriteLine($"    {label,-20}: lock={state.lockStatus?.status ?? "n/a"}, open={state.openStatus?.status ?? "n/a"}");
+        }
+
+        private static void PrintComponent(string label, ComponentState? state)
+        {
+            if (state is null)
+                return;
+
+            Console.WriteLine($"    {label,-20}: {state.status ?? "n/a"}");
+        }
+
+        private static string ReadPassword()
+        {
+            var password = string.Empty;
+            ConsoleKey key;
+            do
+            {
+                var keyInfo = Console.ReadKey(true);
+                key = keyInfo.Key;
+
+                if (key == ConsoleKey.Backspace && password.Length > 0)
+                {
+                    Console.Write("\b \b");
+                    password = password[0..^1];
+                }
+                else if (!char.IsControl(keyInfo.KeyChar))
+                {
+                    Console.Write("*");
+                    password += keyInfo.KeyChar;
+                }
+            } while (key != ConsoleKey.Enter);
+
+            return password;
+        }
+    }
+}

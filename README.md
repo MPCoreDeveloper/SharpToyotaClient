@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="assets/ToyoCL.png" alt="Posseth Toyota Client logo" width="120" height="120" />
+  <img src="assets/ToyoCL.png" alt="Sharp Toyota Client logo" width="120" height="120" />
 
-# Posseth.Toyota.Client
+# SharpToyotaClient
 
-[![NuGet](https://img.shields.io/nuget/v/Posseth.Toyota.Client.svg?color=blue)](https://www.nuget.org/packages/Posseth.Toyota.Client/)
+[![NuGet](https://img.shields.io/nuget/v/SharpToyotaClient.svg?color=blue)](https://www.nuget.org/packages/SharpToyotaClient/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download)
 [![C#](https://img.shields.io/badge/C%23-14.0-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
@@ -39,28 +39,31 @@ A modern .NET 10 client library for interacting with Toyota's MyToyota Connected
 Install the NuGet package:
 
 ```bash
-dotnet add package Posseth.Toyota.Client
+dotnet add package SharpToyotaClient
 ```
 
 Or via Package Manager:
 
 ```
-Install-Package Posseth.Toyota.Client
+Install-Package SharpToyotaClient
 ```
 
 ## 🚀 Quick Start
 
-> **Security note:** The Toyota API key is a credential and is **not** baked into the library.
-> Provide it through the `TOYOTA_API_KEY` environment variable (read automatically when the
-> client is created without explicit `ToyotaApiSettings`) or via the `ToyotaApi:ApiKey`
+> **Security note:** The client works out of the box with Toyota's **public** OneApp client
+> identifier (`Constants.PUBLIC_API_KEY`). It is not a credential — it ships with the official
+> Toyota app and is present in all public open-source Toyota clients; the SonarCloud S6418
+> finding is explicitly suppressed with justification in the source. If Toyota ever rotates the
+> key, override it via the `TOYOTA_API_KEY` environment variable or the `ToyotaApi:ApiKey`
 > configuration section:
 >
 > ```bash
 > export TOYOTA_API_KEY=your-api-key
+> # PowerShell: $env:TOYOTA_API_KEY = "your-api-key"
 > ```
 
 ```csharp
-using Posseth.Toyota.Client;
+using SharpToyotaClient;
 
 // Create and configure the client
 var client = new MyToyotaClient()
@@ -92,13 +95,13 @@ if (result?.IsSuccess == true)
 
 ## 💉 Dependency Injection
 
-`Posseth.Toyota.Client` ships with built-in support for the [.NET Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options) and `Microsoft.Extensions.DependencyInjection`.
+`SharpToyotaClient` ships with built-in support for the [.NET Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options) and `Microsoft.Extensions.DependencyInjection`.
 
 ### Option A — Inline lambda (recommended for simple setups)
 
 ```csharp
 // Program.cs
-using Posseth.Toyota.Client.Extensions;
+using SharpToyotaClient.Extensions;
 
 builder.Services.AddToyotaClient(options =>
 {
@@ -131,8 +134,8 @@ Then register:
 
 ```csharp
 // Program.cs
-using Posseth.Toyota.Client;
-using Posseth.Toyota.Client.Extensions;
+using SharpToyotaClient;
+using SharpToyotaClient.Extensions;
 
 builder.Services.AddToyotaClient(
     builder.Configuration.GetSection(ToyotaClientOptions.SectionName));
@@ -169,9 +172,9 @@ For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)*
 ## 📁 Project Structure
 
 ```
-Posseth.Toyota.Client/
+SharpToyotaClient/
 ├── src/
-│   └── Posseth.Toyota.Client/          # Main client library
+│   └── SharpToyotaClient/          # Main client library
 │       ├── Extensions/                 # DI extension methods
 │       ├── Interfaces/                 # Public API contracts
 │       ├── Models/                     # API response/request models
@@ -179,9 +182,9 @@ Posseth.Toyota.Client/
 │       ├── Exceptions/                 # Custom exception types
 │       └── ToyotaClientOptions.cs      # DI / Options-pattern configuration
 ├── samples/
-│   └── Posseth.Toyota.Demo.ConsoleApp/ # Example usage
+│   └── SharpToyotaClient.Demo.ConsoleApp/ # Example usage
 ├── tests/
-│   └── Posseth.Toyota.Client.Tests/    # Unit and integration tests
+│   └── SharpToyotaClient.Tests/    # Unit and integration tests
 ├── assets/
 │   └── logo.svg                        # Project logo
 └── docs/                               # Documentation
@@ -220,15 +223,15 @@ dotnet test
 
 ### Vehicle Information
 - Get all associated vehicles
-- Get vehicle association details
 
 ### Electric/EV Status
 - Battery level and charging status
 - Real-time EV status data
+- Charging commands (charge now / scheduled charging)
 
 ### Climate Control
 - Get climate settings and status
-- Start/stop climate control
+- Start/stop climate control (incl. full v2 settings presets)
 - Refresh climate status
 
 ### Remote Commands
@@ -244,7 +247,12 @@ dotnet test
 - Health diagnostics
 - Telemetry data
 - Service history
-- Driving statistics and eco-scores
+
+### Battery & Location Monitor
+- `MonitorDrivingTelemetryAsync()` — polls battery SOC/range + geo location with an adaptive cadence:
+  - **Driving** (odometer changes): every 30s, optional wake
+  - **Charging**: every 2 min, no wake
+  - **Parked**: every 10 min, reads cached data **without ever waking the vehicle** → no 12V-battery drain when the car isn't on a charger
 
 ### Trip Management
 - Trip history with optional route data
@@ -269,7 +277,7 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guid
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
-Copyright © 2026 Michel Posseth (MPCoreDeveloper)
+Copyright © 2026 MPCoreDeveloper
 
 ### Attribution
 
@@ -283,7 +291,7 @@ Use at your own risk. The authors assume no responsibility for any misuse, damag
 
 ## 📞 Support
 
-- 🐛 [Report Issues](https://github.com/MPCoreDeveloper/Posseth.Toyota.Client/issues)
-- 💡 [Request Features](https://github.com/MPCoreDeveloper/Posseth.Toyota.Client/issues)
+- 🐛 [Report Issues](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
+- 💡 [Request Features](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
 - 📖 [View Documentation](docs/)
-- 📧 [Check Discussions](https://github.com/MPCoreDeveloper/Posseth.Toyota.Client/discussions)
+- 📧 [Check Discussions](https://github.com/MPCoreDeveloper/SharpToyotaClient/discussions)

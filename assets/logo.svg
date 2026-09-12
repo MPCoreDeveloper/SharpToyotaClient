@@ -62,14 +62,14 @@
   <!-- Divider line -->
   <line x1="30" y1="154" x2="170" y2="154" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
 
-  <!-- Text: POSSETH -->
+  <!-- Text: SHARP -->
   <text x="100" y="170"
         font-family="'Segoe UI', 'Arial', sans-serif"
         font-size="16"
         font-weight="700"
         fill="white"
         text-anchor="middle"
-        letter-spacing="2">POSSETH</text>
+        letter-spacing="2">SHARP</text>
 
   <!-- Text: TOYOTA CLIENT -->
   <text x="100" y="186"

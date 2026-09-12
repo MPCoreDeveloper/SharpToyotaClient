@@ -25,7 +25,7 @@ A clear and concise description of what actually happens.
 ## Environment
 - **OS**: (e.g., Windows 11, Ubuntu 22.04)
 - **.NET Version**: (e.g., .NET 10)
-- **Posseth.Toyota.Client Version**: (e.g., 1.0.0)
+- **SharpToyotaClient Version**: (e.g., 1.0.0)
 - **MyToyota API Version**: (if applicable)
 
 ## Error Message

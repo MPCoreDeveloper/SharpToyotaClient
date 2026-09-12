@@ -12,7 +12,7 @@ If you discover a security vulnerability in this project, please report it respo
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Instead, please send an email to **abuse@posseth.com** with:
+Instead, please report it via **GitHub's private vulnerability reporting** at https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new with:
 
 - A description of the vulnerability
 - Steps to reproduce the issue
@@ -32,7 +32,7 @@ This library handles authentication tokens for the Toyota Connected Services API
 - **Never commit credentials** — Use environment variables or secure file storage
 - **Token caching** — Cached tokens contain access and refresh tokens. The default cache file (`toyota_credentials_cache_contains_secrets.json`) should be added to `.gitignore`
 - **SSL validation** — The client has an option to bypass SSL validation for development. Never use this in production
-- **API keys** — The `config.json` contains the Toyota API key. This is a publicly known key used by the Toyota OneApp mobile application
+- **API keys** — The client ships with a built-in **public** OneApp client identifier (`Constants.PUBLIC_API_KEY`). It is a publicly distributed key used by the Toyota OneApp mobile application and is not a credential; the SonarCloud S6418 finding is explicitly suppressed with justification in the source. To rotate or override it, set the `ToyotaApi:ApiKey` configuration section or the `TOYOTA_API_KEY` environment variable
 
 ## Best Practices for Users
 

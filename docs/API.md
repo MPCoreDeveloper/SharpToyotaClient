@@ -119,21 +119,6 @@ foreach (var vehicle in vehicles?.Data ?? [])
 }
 ```
 
-### GetVehicleAssociationAsync
-```csharp
-Task<VehicleAssociationResponseModel?> GetVehicleAssociationAsync(CancellationToken cancellationToken = default)
-```
-Retrieves the vehicle association information for the authenticated user.
-
-**Returns:** `VehicleAssociationResponseModel` with association details
-
-**Example:**
-```csharp
-var association = await client.GetVehicleAssociationAsync();
-```
-
----
-
 ## Electric/EV Status
 
 ### GetElectricAsync
@@ -264,8 +249,27 @@ Sends a command to start climate control on the vehicle.
 **Example:**
 ```csharp
 var result = await client.StartClimateControlAsync(vin);
-if (result?.IsSuccess == true)
-    Console.WriteLine("Climate control started");
+```
+
+**With explicit settings (`POST /v2/remote/climate-control`):**
+```csharp
+Task<ClimateControlResponseModel?> StartClimateControlAsync(string vin, ClimateControlSettings settings, CancellationToken cancellationToken = default)
+```
+Only the settings you set are sent; `null` members are omitted and the car falls back to its saved values.
+
+```csharp
+await client.StartClimateControlAsync(vin, new ClimateControlSettings
+{
+    temperature = 21.5,
+    temperatureUnit = "C",
+    heatingOptions = new ClimateHeatingOptions
+    {
+        frontDefroster = "on",
+        steeringHeater = "on"
+    },
+    seatOptions = new ClimateSeatOptions { driverSeat = "high" },
+    duration = 30
+});
 ```
 
 ### StopClimateControlAsync
@@ -338,15 +342,29 @@ if (result?.IsSuccess == true)
 ```csharp
 Task<RemoteStatusResponseModel?> GetRemoteStatusAsync(string vin, CancellationToken cancellationToken = default)
 ```
-Retrieves the current remote service status for the vehicle.
+Retrieves the current vehicle status (`GET /v1/vehicle/status`). Toyota migrated this read from the retired `/v1/global/remote/status` route mid-2026; the payload is now directly typed (per-component door/window lock & open states) and no longer carries location/telemetry.
 
 **Parameters:**
 - `vin` - Vehicle Identification Number
 
-**Returns:** `RemoteStatusResponseModel` with remote service status
+**Returns:** `RemoteStatusResponseModel` with per-component lock/open state
 
 **Example:**
 ```csharp
+var status = await client.GetRemoteStatusAsync(vin);
+```
+
+### RefreshRemoteStatusAsync
+```csharp
+Task<RemoteStatusRefreshResponseModel?> RefreshRemoteStatusAsync(string vin, CancellationToken cancellationToken = default)
+```
+"Wakes" the vehicle (`POST /v1/remote/status`, VIN header, empty body) so the gateway populates its cache before a status read. Mirrors the official MyT app and improves the success rate of `GetRemoteStatusAsync`. Waking uses the car's 12V battery — use sparingly.
+
+**Example:**
+```csharp
+var wake = await client.RefreshRemoteStatusAsync(vin);
+if (wake?.payload?.returnCode == "000000")
+    Console.WriteLine("Vehicle status refreshed");
 var status = await client.GetRemoteStatusAsync(vin);
 ```
 
@@ -441,7 +459,7 @@ var history = await client.GetServiceHistoryAsync(vin);
 
 ---
 
-## Notifications & Statistics
+## Notifications
 
 ### GetNotificationsAsync
 ```csharp
@@ -459,22 +477,75 @@ Retrieves recent notifications for the vehicle.
 var notifications = await client.GetNotificationsAsync(vin);
 ```
 
-### GetDrivingStatisticsAsync
+---
+
+## Charging Commands
+
+### SendChargingCommandAsync
 ```csharp
-Task<DrivingStatisticsResponseModel?> GetDrivingStatisticsAsync(string vin, CancellationToken cancellationToken = default)
+Task<ElectricCommandResponseModel?> SendChargingCommandAsync(
+    string vin,
+    ElectricChargeCommandType command,
+    ReservationCharge? reservationCharge = null,
+    CancellationToken cancellationToken = default)
 ```
-Retrieves driving statistics and eco-scores for the vehicle.
+Sends a charging command via `POST /v1/global/remote/electric/command`.
 
-**Parameters:**
-- `vin` - Vehicle Identification Number
+**Commands:**
+- `ChargeNow` — start charging immediately
+- `ReserveCharge` / `SetChargingTime` — schedule a charging window using `reservationCharge`
 
-**Returns:** `DrivingStatisticsResponseModel` with statistics
+**Returns:** `ElectricCommandResponseModel` — `payload.returnCode == "000000"` means accepted.
 
 **Example:**
 ```csharp
-var stats = await client.GetDrivingStatisticsAsync(vin);
-Console.WriteLine($"Eco Score: {stats?.Data?.EcoScore}");
-Console.WriteLine($"Driving Events: {stats?.Data?.DrivingEvents}");
+await client.SendChargingCommandAsync(vin, ElectricChargeCommandType.ChargeNow);
+
+await client.SendChargingCommandAsync(
+    vin,
+    ElectricChargeCommandType.SetChargingTime,
+    new ReservationCharge
+    {
+        chargeType = "startOnly",
+        day = "THURSDAY",
+        startTime = new ChargeTime { hour = 21, minute = 0 }
+    });
+```
+
+---
+
+## Battery & Location Monitor
+
+### MonitorDrivingTelemetryAsync
+```csharp
+Task MonitorDrivingTelemetryAsync(
+    string vin,
+    Func<DrivingTelemetrySnapshot, Task> onUpdate,
+    DrivingTelemetryOptions? options = null,
+    CancellationToken cancellationToken = default)
+```
+Periodically reports the battery SOC/range the car reports plus its current geo location, with an adaptive cadence based on the derived vehicle mode:
+- **Driving** — frequent polling (default 30s) and an optional remote wake (`WakeVehicleWhileDriving`).
+- **Charging** — moderate polling (default 2 min), no wake.
+- **Parked** — minimal polling (default 10 min). Reads cached gateway data only and **never wakes the vehicle**, so the 12V battery is not drained while the car isn't on a charger.
+
+Movement is detected by comparing consecutive odometer readings; the loop runs until the token is cancelled.
+
+**Example:**
+```csharp
+using var cts = new CancellationTokenSource();
+var monitor = Task.Run(() => client.MonitorDrivingTelemetryAsync(
+    vin,
+    async report =>
+    {
+        Console.WriteLine(
+            $"[{report.Mode}] SOC {report.BatteryLevelPercent}% | range {report.Range?.value} {report.Range?.unit} | " +
+            $"{report.Location?.latitude},{report.Location?.longitude}");
+    },
+    new DrivingTelemetryOptions { PollingIntervalWhileParked = TimeSpan.FromMinutes(5) },
+    cts.Token));
+
+// Later: cts.Cancel(); await monitor; // stops the monitor cleanly
 ```
 
 ---

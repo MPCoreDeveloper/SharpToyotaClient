@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../assets/ToyoCL.png" alt="Posseth Toyota Client logo" width="90" height="90" />
+  <img src="../assets/ToyoCL.png" alt="Sharp Toyota Client logo" width="90" height="90" />
 </div>
 
 # Getting Started
@@ -26,13 +26,13 @@
 Install the NuGet package:
 
 ```bash
-dotnet add package Posseth.Toyota.Client
+dotnet add package SharpToyotaClient
 ```
 
 Or via NuGet Package Manager:
 
 ```
-Install-Package Posseth.Toyota.Client
+Install-Package SharpToyotaClient
 ```
 
 ---
@@ -43,8 +43,8 @@ If you are building a console app or any project that does not use a DI containe
 you can create the client directly using the fluent builder API:
 
 ```csharp
-using Posseth.Toyota.Client.Services;
-using Posseth.Toyota.Client.Interfaces;
+using SharpToyotaClient.Services;
+using SharpToyotaClient.Interfaces;
 
 IMyToyotaClient client = new MyToyotaClient()
     .UseCredentials("your@email.com", "your-password")
@@ -85,7 +85,7 @@ Console.WriteLine($"Battery Level: {electric?.Data?.BatteryLevel}%");
 
 ## Dependency Injection
 
-`Posseth.Toyota.Client` ships with first-class support for the
+`SharpToyotaClient` ships with first-class support for the
 [.NET Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options)
 and `Microsoft.Extensions.DependencyInjection`.
 
@@ -97,7 +97,7 @@ The library exposes `IMyToyotaClient` as the public abstraction and provides
 Add the using directive once in `Program.cs`:
 
 ```csharp
-using Posseth.Toyota.Client.Extensions;
+using SharpToyotaClient.Extensions;
 ```
 
 ---
@@ -141,8 +141,8 @@ Then pass the section to `AddToyotaClient`:
 
 ```csharp
 // Program.cs
-using Posseth.Toyota.Client;
-using Posseth.Toyota.Client.Extensions;
+using SharpToyotaClient;
+using SharpToyotaClient.Extensions;
 
 builder.Services.AddToyotaClient(
     builder.Configuration.GetSection(ToyotaClientOptions.SectionName));
@@ -159,7 +159,7 @@ Once registered, inject `IMyToyotaClient` into any service, controller, or minim
 #### Constructor injection (recommended)
 
 ```csharp
-using Posseth.Toyota.Client.Interfaces;
+using SharpToyotaClient.Interfaces;
 
 public class VehicleService(IMyToyotaClient client)
 {
@@ -194,7 +194,7 @@ If you need to read the configured options elsewhere:
 
 ```csharp
 using Microsoft.Extensions.Options;
-using Posseth.Toyota.Client;
+using SharpToyotaClient;
 
 public class MyDiagnosticsService(IOptions<ToyotaClientOptions> options)
 {

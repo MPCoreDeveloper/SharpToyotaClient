@@ -2,12 +2,12 @@
 
 ## Project Structure
 
-The Posseth.Toyota.Client is a .NET 10 C# client library for interacting with Toyota's MyToyota API.
+The SharpToyotaClient is a .NET 10 C# client library for interacting with Toyota's MyToyota API.
 
 ```
-Posseth.Toyota.Client/
+SharpToyotaClient/
 ├── src/
-│   └── Posseth.Toyota.Client/
+│   └── SharpToyotaClient/
 │       ├── Interfaces/              # Public API contracts
 │       ├── Models/                  # API response/request models
 │       ├── Services/                # Core business logic
@@ -15,9 +15,9 @@ Posseth.Toyota.Client/
 │       ├── Configuration/           # Configuration classes
 │       └── MyToyotaClient.cs        # Main public API entry point
 ├── tests/
-│   └── Posseth.Toyota.Client.Tests/ # Unit and integration tests
+│   └── SharpToyotaClient.Tests/ # Unit and integration tests
 ├── samples/
-│   └── Posseth.Toyota.Demo.ConsoleApp/ # Example usage
+│   └── SharpToyotaClient.Demo.ConsoleApp/ # Example usage
 └── docs/                            # Documentation
 ```
 
@@ -69,11 +69,11 @@ Internal services handling:
 
 ### Vehicle Information
 - `GetVehiclesAsync()` - List all associated vehicles
-- `GetVehicleAssociationAsync()` - Get association details
 
 ### Electric/EV Status
 - `GetElectricAsync()` - EV battery and charging info
 - `GetElectricRealtimeStatusAsync()` - Real-time EV status
+- `SendChargingCommandAsync()` - Charge-now / scheduled charging commands
 
 ### Climate Control
 - `GetClimateSettingsAsync()` - Current climate settings
@@ -95,10 +95,13 @@ Internal services handling:
 - `GetTripsAsync()` - Trip history with optional route data
 - `GetServiceHistoryAsync()` - Service and maintenance records
 
+### Battery & Location Monitor
+- `MonitorDrivingTelemetryAsync()` - Adaptive SOC/range + location polling (frequent while driving, minimal & non-waking while parked to protect the 12V battery)
+
 ### Other
 - `GetNotificationsAsync()` - Recent notifications
-- `GetRemoteStatusAsync()` - Remote service status
-- `GetDrivingStatisticsAsync()` - Eco-scores and statistics
+- `GetRemoteStatusAsync()` - Vehicle status (migrated `/v1/vehicle/status`)
+- `RefreshRemoteStatusAsync()` - "Wake" the vehicle before a status read
 
 ## Configuration Options
 

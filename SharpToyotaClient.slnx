@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/SharpToyotaClient.Demo.Console.App/">
+    <Project Path="src/SharpToyotaClient.Demo.Console.App/SharpToyotaClient.Demo.ConsoleApp.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+</Solution>

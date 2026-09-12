@@ -1,4 +1,4 @@
-# Contributing to Posseth.Toyota.Client
+# Contributing to SharpToyotaClient
 
 First off, thank you for considering contributing! Every contribution helps make this project better for the Toyota Connected Services community.
 
@@ -15,7 +15,7 @@ First off, thank you for considering contributing! Every contribution helps make
 
 ## Code of Conduct
 
-This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to abuse@posseth.com.
+This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to the maintainers via the project's [issue tracker](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues).
 
 ## Getting Started
 
@@ -35,9 +35,9 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 ### Building
 
 ```bash
-git clone https://github.com/<your-username>/Posseth.Toyota.Client.git
-cd Posseth.Toyota.Client
-dotnet build src/Posseth.Toyota.Client/Posseth.Toyota.Client.sln
+git clone https://github.com/<your-username>/SharpToyotaClient.git
+cd SharpToyotaClient
+dotnet build SharpToyotaClient.slnx
 ```
 
 ### Running Tests
@@ -110,7 +110,7 @@ dotnet test
 
 ## Reporting Bugs
 
-Use the [Bug Report](https://github.com/MPCoreDeveloper/Posseth.Toyota.Client/issues/new?template=bug_report.md) template and include:
+Use the [Bug Report](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues/new?template=bug_report.md) template and include:
 
 - .NET version (`dotnet --info`)
 - Steps to reproduce
@@ -119,7 +119,7 @@ Use the [Bug Report](https://github.com/MPCoreDeveloper/Posseth.Toyota.Client/is
 
 ## Suggesting Features
 
-Use the [Feature Request](https://github.com/MPCoreDeveloper/Posseth.Toyota.Client/issues/new?template=feature_request.md) template and include:
+Use the [Feature Request](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues/new?template=feature_request.md) template and include:
 
 - Description of the feature
 - Use case / motivation
