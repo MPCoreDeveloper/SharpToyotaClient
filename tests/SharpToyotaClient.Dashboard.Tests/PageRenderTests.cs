@@ -80,6 +80,8 @@ public sealed class PageRenderTests
 
         Assert.Contains("Download CSV", html, StringComparison.Ordinal);
         Assert.Contains("km/h", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"trips?trip=", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/trips?trip=", html, StringComparison.Ordinal);
         Assert.DoesNotContain("No trips in this period", html, StringComparison.Ordinal);
     }
 

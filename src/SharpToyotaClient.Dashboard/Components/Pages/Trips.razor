@@ -296,7 +296,7 @@
     {
         var (from, to) = ResolveRange();
         return string.Create(CultureInfo.InvariantCulture,
-            $"/trips?trip={Uri.EscapeDataString(trip.TripId)}&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+            $"trips?trip={Uri.EscapeDataString(trip.TripId)}&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
     }
 
     private (DateTimeOffset From, DateTimeOffset To) ResolveRange()
