@@ -71,6 +71,9 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 - **Charging loss, measured or honest** — publish a wallbox kWh counter to
   `toyota/<vin>/input/charger_energy` or type a reading per session in the UI. Without a counter the
   loss is estimated with configurable AC/DC efficiency and explicitly labelled *estimated*.
+- **Automatic outside temperature (optional)** — Toyota never reports the air temperature. Set
+  `WEATHER_PROVIDER=open-meteo` (free, no API key) and the dashboard reads it at the car's position,
+  rounded to ~1 km, or at a fixed home position; your own MQTT sensor still wins while it is fresh.
 - **Toyota EV presets** — pick the exact car per VIN: bZ4X 2022–2024 with 1-phase 6.6 kW or 3-phase
   11 kW, the 2025+ 57.7/73.1 kWh batteries with 11 or 22 kW AC, the bZ4X Touring 74.7 kWh, and the
   C-HR+ 57.7/77 kWh (FWD/AWD). The 2022 Launch Edition preset carries the 20-inch/glass-roof

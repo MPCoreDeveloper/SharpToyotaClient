@@ -11,6 +11,7 @@ using SharpToyotaClient.Dashboard.Endpoints;
 using SharpToyotaClient.Dashboard.Security;
 using SharpToyotaClient.Dashboard.Services;
 using SharpToyotaClient.Dashboard.Services.HomeAssistant;
+using SharpToyotaClient.Dashboard.Services.Weather;
 using SharpCoreDB;
 using SharpToyotaClient.Extensions;
 
@@ -95,6 +96,22 @@ builder.Services.AddOptions<DashboardOptions>()
         options.EnergyLookbackDays = ParseInt(
             Environment.GetEnvironmentVariable("ENERGY_LOOKBACK_DAYS"),
             addOnOptions.EnergyLookbackDays ?? options.EnergyLookbackDays);
+        options.WeatherProvider = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("WEATHER_PROVIDER"),
+            addOnOptions.WeatherProvider,
+            options.WeatherProvider) ?? WeatherProviders.Off;
+        options.WeatherLatitude = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("WEATHER_LATITUDE"),
+            addOnOptions.WeatherLatitude ?? options.WeatherLatitude);
+        options.WeatherLongitude = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("WEATHER_LONGITUDE"),
+            addOnOptions.WeatherLongitude ?? options.WeatherLongitude);
+        options.WeatherCacheMinutes = ParseInt(
+            Environment.GetEnvironmentVariable("WEATHER_CACHE_MINUTES"),
+            addOnOptions.WeatherCacheMinutes ?? options.WeatherCacheMinutes);
+        options.WeatherBaseUrl = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("WEATHER_BASE_URL"),
+            options.WeatherBaseUrl) ?? string.Empty;
     })
     .ValidateOnStart();
 
@@ -143,8 +160,13 @@ builder.Services.AddSingleton<SyncCoordinator>();
 builder.Services.AddSingleton<VehicleCommandService>();
 builder.Services.AddSingleton<RefreshThrottle>();
 builder.Services.AddSingleton<MqttConnection>();
+builder.Services.AddSingleton<IAmbientWeatherClient>(services => new OpenMeteoWeatherClient(
+    new HttpClient { Timeout = TimeSpan.FromSeconds(10) },
+    services.GetService<ILogger<OpenMeteoWeatherClient>>(),
+    services.GetRequiredService<IOptions<DashboardOptions>>().Value.WeatherBaseUrl));
 builder.Services.AddHostedService<VehicleSyncService>();
 builder.Services.AddHostedService<HomeAssistantPublisher>();
+builder.Services.AddHostedService<WeatherProbe>();
 
 // Blazor + optional cookie login + SafeWebCore A+ headers for Blazor/WebSocket apps.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
@@ -336,6 +358,15 @@ static int ParseInt(string? value, int fallback) =>
 static double ParseDouble(string? value, double fallback) =>
     double.TryParse(value, System.Globalization.NumberStyles.Float,
         System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : fallback;
+
+// A weather coordinate has no sensible "fallback": an empty or malformed value must mean "not set",
+// so the probe falls back to the vehicle's own position instead of querying 0,0.
+static double? ParseNullableDouble(string? value, double? fallback) =>
+    !string.IsNullOrWhiteSpace(value) &&
+    double.TryParse(value, System.Globalization.NumberStyles.Float,
+        System.Globalization.CultureInfo.InvariantCulture, out var parsed)
+        ? parsed
+        : fallback;
 
 static bool ParseBool(string? value, bool fallback) =>
     bool.TryParse(value, out var parsed) ? parsed : fallback;

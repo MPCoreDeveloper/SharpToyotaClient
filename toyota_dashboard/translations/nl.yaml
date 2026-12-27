@@ -41,6 +41,24 @@ configuration:
   energy_lookback_days:
     name: Energiehistorie (dagen)
     description: Periode waarin laadsessies en energietrends worden berekend.
+  weather_provider:
+    name: Bron buitentemperatuur
+    description: >-
+      off laat het dashboard passief. open-meteo haalt de luchttemperatuur op bij de positie van de
+      auto voor de temperatuurbuckets; gratis en zonder API-sleutel.
+  weather_latitude:
+    name: Vaste breedtegraad (optioneel)
+    description: >-
+      Gebruik een vaste positie in plaats van de live positie van de auto, bijvoorbeeld je huis.
+      Laat leeg om de auto te volgen.
+  weather_longitude:
+    name: Vaste lengtegraad (optioneel)
+    description: Hoort bij de vaste breedtegraad.
+  weather_cache_minutes:
+    name: Weercache (minuten)
+    description: >-
+      Minimaal aantal minuten tussen twee opvragingen per auto. Je eigen MQTT/API-temperatuur wordt
+      niet overschreven zolang die nieuwer is dan dit.
   mqtt_host:
     name: MQTT-brokerhost
     description: Gebruik core-mosquitto voor de Mosquitto-add-on, of het adres van een andere broker. Laat leeg om MQTT uit te zetten.

@@ -95,7 +95,9 @@ Publish these input topics to improve the calculations:
 - `toyota/<vin>/input/charger_energy` — cumulative kWh from your wallbox. The dashboard takes the delta
   per charging session, so charging loss becomes **measured** instead of estimated.
 - `toyota/<vin>/input/ambient_temperature` — outdoor temperature, used for the temperature/efficiency
-  breakdown on the Energy page.
+  breakdown on the Energy page. Without an outdoor sensor, set `WEATHER_PROVIDER=open-meteo` (or the
+  app option **Ambient temperature source**) and the dashboard fetches the air temperature itself at
+  the car's rounded position; your MQTT value still wins while it is fresh.
 - `toyota/<vin>/input/electricity_price` — updates the €/kWh used for cost.
 
 Example automation (replace `VIN` with the car's VIN):

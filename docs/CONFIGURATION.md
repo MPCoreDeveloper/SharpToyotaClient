@@ -33,6 +33,11 @@ environment/app values.
 | `EV_AC_EFFICIENCY` | `88` | AC efficiency (%) when no meter reading exists |
 | `EV_DC_EFFICIENCY` | `95` | DC efficiency (%) when no meter reading exists |
 | `ENERGY_LOOKBACK_DAYS` | `90` | Snapshot window for session detection (capped at 120) |
+| `WEATHER_PROVIDER` | `off` | Outside-temperature source: `off` or `open-meteo` (free, no API key) |
+| `WEATHER_CACHE_MINUTES` | `30` | Minimum minutes between two lookups per vehicle (5–1440) |
+| `WEATHER_LATITUDE` | unset | Fixed latitude instead of the car's live position |
+| `WEATHER_LONGITUDE` | unset | Fixed longitude instead of the car's live position |
+| `WEATHER_BASE_URL` | Open-Meteo | Self-hosted Open-Meteo or a proxy |
 | `MAP_TILES` | `true` | OpenStreetMap tiles under trip routes |
 | `HOMEASSISTANT__MQTT__HOST` | unset | Broker host; empty disables MQTT |
 | `HOMEASSISTANT__MQTT__PORT` | `1883` | Broker port |
@@ -61,6 +66,8 @@ electricity_price_per_kwh: 0.30
 ev_ac_efficiency: 88
 ev_dc_efficiency: 95
 energy_lookback_days: 90
+weather_provider: "off"
+weather_cache_minutes: 30
 mqtt_host: ""
 mqtt_port: 1883
 mqtt_username: ""
@@ -113,6 +120,36 @@ The reference consumption is 18.3 kWh/100 km for the base bZ4X, 19.4 for the Lau
 20-inch wheels and glass roof, and 16.6–18.7 for the C-HR+ range. The dashboard only auto-detects the
 model; choose the phase/battery preset that matches the car. A per-vehicle capacity override still
 wins from the preset.
+
+## Ambient temperature
+
+Toyota's API does not expose an outside temperature, so the temperature buckets on `/energy` stay
+empty unless something supplies a reading. Two sources exist:
+
+| Source | How it arrives | Notes |
+|--------|----------------|-------|
+| Your own sensor | MQTT `toyota/<vin>/input/ambient_temperature` or `POST /api/vehicles/{vin}/energy/ambient` | Always wins while it is recent |
+| Weather service | `WEATHER_PROVIDER=open-meteo` | Free, no API key, no registration |
+
+The weather probe only runs for **electric** vehicles, asks at most once per
+`WEATHER_CACHE_MINUTES` per vehicle, and skips the request entirely when an ambient reading already
+exists inside that window. That single rule both protects the free API and makes your own sensor
+authoritative: publish a temperature and the probe stays quiet.
+
+Position: the probe uses the vehicle's last known coordinates, rounded to **two decimals** (~1 km)
+before they leave the host, because the model is coarser than that anyway. Set
+`WEATHER_LATITUDE`/`WEATHER_LONGITUDE` to use a fixed position (your home) and never send the car's
+location at all. Coordinates of `0,0` — what some APIs report when there is no fix — are ignored.
+
+```bash
+WEATHER_PROVIDER=open-meteo
+WEATHER_CACHE_MINUTES=30
+WEATHER_LATITUDE=52.09
+WEATHER_LONGITUDE=5.12
+```
+
+Failures are logged as a warning and retried on the next tick; a weather outage never blocks a sync
+or the UI. An unknown provider name is reported once at startup instead of being silently ignored.
 
 ## Storage and retention
 

@@ -82,6 +82,31 @@ public sealed class DashboardOptions
     /// <summary>How many days of history the energy analysis loads per vehicle.</summary>
     public int EnergyLookbackDays { get; set; } = 90;
 
+    /// <summary>
+    /// Provider that supplies the outside air temperature for the temperature buckets.
+    /// </summary>
+    /// <remarks>
+    /// <c>off</c> (default) keeps the dashboard fully passive: temperatures only arrive through MQTT
+    /// or the JSON API. <c>open-meteo</c> adds a free provider that needs no API key or account.
+    /// An unknown value is reported once at startup and keeps the probe idle.
+    /// </remarks>
+    public string WeatherProvider { get; set; } = "off";
+
+    /// <summary>Optional fixed latitude for the weather lookup instead of the vehicle's last position.</summary>
+    public double? WeatherLatitude { get; set; }
+
+    /// <summary>Optional fixed longitude for the weather lookup instead of the vehicle's last position.</summary>
+    public double? WeatherLongitude { get; set; }
+
+    /// <summary>
+    /// Minutes between two weather lookups for one vehicle. Also the age at which your own MQTT/API
+    /// temperature is considered stale enough to be replaced by a weather reading.
+    /// </summary>
+    public int WeatherCacheMinutes { get; set; } = 30;
+
+    /// <summary>Optional base URL of the weather endpoint (self-hosted Open-Meteo or a proxy).</summary>
+    public string WeatherBaseUrl { get; set; } = string.Empty;
+
     /// <summary>Full path of the database file.</summary>
     public string DatabasePath => Path.Combine(DataDirectory, DatabaseFileName);
 

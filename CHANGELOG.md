@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Automatic outside temperature (Open-Meteo)** — `WEATHER_PROVIDER=open-meteo` fills the
+  temperature buckets without an outdoor sensor. Open-Meteo is free and needs no API key or account;
+  the probe reads the air temperature at the car's last known position rounded to two decimals, or at
+  a fixed `WEATHER_LATITUDE`/`WEATHER_LONGITUDE`. It only runs for EVs, asks at most once per
+  `WEATHER_CACHE_MINUTES` (default 30) per vehicle, and skips the lookup whenever an ambient reading
+  already exists in that window — so an MQTT or API temperature stays authoritative. Failures are
+  logged and retried; a weather outage never blocks a sync.
 - **NuGet publishing with Trusted Publishing (OIDC)** — `.github/workflows/publish-nuget.yml` packs
   `SharpToyotaClient` and publishes it with a short-lived key obtained by `NuGet/login@v1`, so no
   `NUGET_API_KEY` secret exists. The job is idempotent (skips versions that are already on

@@ -288,10 +288,15 @@ public sealed class EvAnalyticsService(
         Invalidate(vin);
     }
 
-    /// <summary>Records an ambient temperature reading (MQTT input).</summary>
+    /// <summary>Records an ambient temperature reading from MQTT, the JSON API or the weather probe.</summary>
+    /// <param name="vin">Vehicle.</param>
+    /// <param name="temperatureC">Air temperature in degrees Celsius.</param>
+    /// <param name="source">Origin of the reading; it becomes part of the row id.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
     public async Task AddAmbientTemperatureAsync(
         string vin,
         double temperatureC,
+        string source = "ambient",
         CancellationToken cancellationToken = default)
     {
         if (temperatureC is < -60 or > 60)
@@ -299,8 +304,9 @@ public sealed class EvAnalyticsService(
             throw new ArgumentOutOfRangeException(nameof(temperatureC), "Temperature must be between -60 and 60 °C.");
         }
 
+        var origin = string.IsNullOrWhiteSpace(source) ? "ambient" : source.Trim();
         var moment = DateTimeOffset.UtcNow;
-        var id = $"{vin}:ambient:{moment.ToUnixTimeSeconds()}";
+        var id = $"{vin}:{origin}:{moment.ToUnixTimeSeconds()}";
         await energy
             .AddAmbientTemperatureAsync(
                 new AmbientTemperatureRecord(id, vin, Math.Round(temperatureC, 1), moment),

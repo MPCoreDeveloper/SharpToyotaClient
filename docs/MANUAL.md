@@ -652,7 +652,14 @@ een van de grootste verschillen met een routeplanner: die toont geen vampire dra
 - **Snelheid**: op basis van de gemiddelde snelheid: `< 30`, `30–50`, `50–80`, `80–110`, `≥ 110 km/h`.
 
 Zonder buitentemperatuur-input blijft de temperatuurtabel leeg; dat is normaal. Publiceer een
-weersensor op `toyota/<vin>/input/ambient_temperature` om hem te vullen.
+weersensor op `toyota/<vin>/input/ambient_temperature` om hem te vullen, of zet
+`WEATHER_PROVIDER=open-meteo` (gratis, geen API-sleutel). De dashboard-App haalt de luchttemperatuur
+dan zelf op bij de laatste positie van de auto, afgerond op twee decimalen (~1 km); met
+`WEATHER_LATITUDE` en `WEATHER_LONGITUDE` gebruik je een vaste positie (je huis) en verlaat de
+autolocatie de server helemaal niet. Er wordt maximaal één keer per `WEATHER_CACHE_MINUTES`
+(standaard 30) per auto opgevraagd, en zolang er al een meting binnen dat venster is — bijvoorbeeld
+van je eigen sensor — doet de weerdienst niets. Een storing wordt gelogd en bij de volgende ronde
+opnieuw geprobeerd.
 
 ## 7.8 Accuconditie en trend
 

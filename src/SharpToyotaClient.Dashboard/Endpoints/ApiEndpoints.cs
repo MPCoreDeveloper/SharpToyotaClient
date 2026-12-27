@@ -221,7 +221,7 @@ public static class ApiEndpoints
         {
             try
             {
-                await analytics.AddAmbientTemperatureAsync(vin, request.TempC, cancellationToken).ConfigureAwait(false);
+                await analytics.AddAmbientTemperatureAsync(vin, request.TempC, cancellationToken: cancellationToken).ConfigureAwait(false);
                 return Results.Accepted(value: new { vin, request.TempC });
             }
             catch (ArgumentOutOfRangeException ex)
