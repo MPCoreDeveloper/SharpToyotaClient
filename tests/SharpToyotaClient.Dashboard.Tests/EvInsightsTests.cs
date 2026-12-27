@@ -180,6 +180,27 @@ public sealed class EvInsightsTests
         Assert.Equal(7.2, curve[2].PowerKw!.Value, 1);
     }
 
+    [Fact]
+    public void Full_range_trend_groups_by_month()
+    {
+        var snapshots = new[]
+        {
+            Snap(Now.AddMonths(-1).AddDays(-2), 50, evRangeKm: 200),
+            Snap(Now.AddMonths(-1).AddDays(-1), 50, evRangeKm: 205),
+            Snap(Now.AddMonths(-1), 50, evRangeKm: 210),
+            Snap(Now.AddDays(-3), 50, evRangeKm: 195),
+            Snap(Now.AddDays(-2), 50, evRangeKm: 198),
+            Snap(Now.AddDays(-1), 50, evRangeKm: 201),
+        };
+
+        var trend = EvEnergy.EstimateFullRangeTrend(snapshots, Now);
+
+        Assert.Equal(2, trend.Count);
+        Assert.Equal(410, trend[0].EstimatedFullRangeKm);
+        Assert.Equal(396, trend[1].EstimatedFullRangeKm);
+        Assert.Equal(3, trend[0].Samples);
+    }
+
     private static SnapshotRecord Snap(
         DateTimeOffset at,
         int soc,

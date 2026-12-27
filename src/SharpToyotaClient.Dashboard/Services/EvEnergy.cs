@@ -567,6 +567,42 @@ public static class EvEnergy
         return samples.Count < 3 ? null : Math.Round(samples[samples.Count / 2], 0);
     }
 
+    /// <summary>
+    /// Monthly battery-health trend: the median of `range ÷ SOC%` per month, limited to months with at
+    /// least three samples. A slow decline over a year is a degradation signal; a cold month is not.
+    /// </summary>
+    public static IReadOnlyList<BatteryHealthPoint> EstimateFullRangeTrend(
+        IEnumerable<SnapshotRecord> snapshots,
+        DateTimeOffset? now = null,
+        int months = 12)
+    {
+        ArgumentNullException.ThrowIfNull(snapshots);
+        var cutoff = (now ?? DateTimeOffset.UtcNow).AddMonths(-Math.Clamp(months, 1, 36)).Date;
+
+        return snapshots
+            .Where(snapshot => snapshot.CapturedUtc.UtcDateTime.Date >= cutoff &&
+                               snapshot.EvRangeKm is > 0 &&
+                               snapshot.BatteryLevel is >= 20 and <= 95)
+            .Select(snapshot => new
+            {
+                snapshot.CapturedUtc,
+                Estimate = snapshot.EvRangeKm!.Value / (snapshot.BatteryLevel!.Value / 100d),
+            })
+            .Where(sample => sample.Estimate is >= 100 and <= 1000)
+            .GroupBy(sample => (sample.CapturedUtc.Year, sample.CapturedUtc.Month))
+            .Where(group => group.Count() >= 3)
+            .OrderBy(group => group.Key)
+            .Select(group =>
+            {
+                var values = group.Select(sample => sample.Estimate).OrderBy(value => value).ToList();
+                return new BatteryHealthPoint(
+                    Month: new DateOnly(group.Key.Year, group.Key.Month, 1),
+                    EstimatedFullRangeKm: Math.Round(values[values.Count / 2], 0),
+                    Samples: values.Count);
+            })
+            .ToList();
+    }
+
     /// <summary>Daily driving and charging energy for the bar chart.</summary>
     public static IReadOnlyList<DailyEnergyPoint> BuildDaily(
         IEnumerable<TripEnergyRecord> tripEnergy,

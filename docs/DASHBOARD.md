@@ -117,7 +117,8 @@ capacity (Settings, or `EV_BATTERY_CAPACITY_KWH`):
 - **Temperature/speed buckets** group trips by the nearest ambient reading within six hours and by
   average speed.
 - **Estimated full range** = median of `range ÷ SOC%` for samples between 20% and 95% SOC; a slow
-  decline over months is an early battery-degradation signal.
+  decline over months is an early battery-degradation signal. The Energy page also shows the monthly
+  medians with sample counts and the change since the first month.
 - **Model profile (bZ4X)** — when Toyota's model description matches a known profile, its usable
   capacity (64 kWh), reference consumption (18 kWh/100 km), gross capacity (71.4 kWh) and maximum AC/DC
   power (11/150 kW) become the defaults. A per-vehicle capacity in Settings always wins; the profile

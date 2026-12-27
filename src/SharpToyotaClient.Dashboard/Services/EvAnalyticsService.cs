@@ -192,7 +192,8 @@ public sealed class EvAnalyticsService(
             Budget: budget,
             TemperatureBuckets: EvEnergy.ByTemperature(decorated, periodEnergy, temperatures),
             SpeedBuckets: EvEnergy.BySpeed(decorated, periodEnergy),
-            Daily: EvEnergy.BuildDaily(periodEnergy, periodSessions, periodFrom, now));
+            Daily: EvEnergy.BuildDaily(periodEnergy, periodSessions, periodFrom, now),
+            BatteryHealth: EvEnergy.EstimateFullRangeTrend(history, now));
     }
 
     private static IReadOnlyList<TripRecord> Decorate(

@@ -437,6 +437,39 @@
             decline over months is an early battery-degradation signal; a single cold week is not. Adjust capacity,
             price and efficiency in <a href="/settings">Settings</a>.
         </p>
+
+        @if (_report.BatteryHealth.Count > 1)
+        {
+            var first = _report.BatteryHealth[0];
+            var last = _report.BatteryHealth[^1];
+            var delta = last.EstimatedFullRangeKm - first.EstimatedFullRangeKm;
+
+            <h3 class="mt-2">Full-range trend</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Month</th><th class="num">Estimated range at 100%</th><th class="num">Samples</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var point in _report.BatteryHealth)
+                        {
+                            <tr @key="point.Month">
+                                <td>@point.Month.ToString("MMM yyyy", CultureInfo.CurrentCulture)</td>
+                                <td class="num">@Km(point.EstimatedFullRangeKm)</td>
+                                <td class="num">@point.Samples</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">
+                Change since @first.Month.ToString("MMM yyyy", CultureInfo.CurrentCulture):
+                <span class="badge @(delta < -5 ? "warn" : "ok")">
+                    @((delta >= 0 ? "+" : string.Empty) + delta.ToString("0", CultureInfo.InvariantCulture)) km
+                </span>
+                — a few winter months with fewer samples are noisier than a full year.
+            </p>
+        }
     }
 </div>
 

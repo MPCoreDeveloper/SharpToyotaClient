@@ -179,6 +179,15 @@ public sealed record EfficiencyBucket(
         DistanceKm > 0 ? Math.Round(EnergyKwh / DistanceKm * 100, 1) : null;
 }
 
+/// <summary>One month of the battery-health trend.</summary>
+/// <param name="Month">First day of the month (UTC).</param>
+/// <param name="EstimatedFullRangeKm">Median estimated range at 100% SOC for that month.</param>
+/// <param name="Samples">Number of range/SOC samples the estimate is based on.</param>
+public sealed record BatteryHealthPoint(
+    DateOnly Month,
+    double EstimatedFullRangeKm,
+    int Samples);
+
 /// <summary>One day of the energy chart.</summary>
 /// <param name="Date">Calendar day (UTC).</param>
 /// <param name="DistanceKm">Distance driven.</param>
@@ -236,4 +245,5 @@ public sealed record EvReport(
     EnergyBudget Budget,
     IReadOnlyList<EfficiencyBucket> TemperatureBuckets,
     IReadOnlyList<EfficiencyBucket> SpeedBuckets,
-    IReadOnlyList<DailyEnergyPoint> Daily);
+    IReadOnlyList<DailyEnergyPoint> Daily,
+    IReadOnlyList<BatteryHealthPoint> BatteryHealth);
