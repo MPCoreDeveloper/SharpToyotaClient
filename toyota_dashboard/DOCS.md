@@ -63,6 +63,42 @@ The app declares `services: mqtt:want`, so the Supervisor makes the Mosquitto se
 it is installed. Enter `core-mosquitto` as `mqtt_host` and the MQTT credentials you created for Home
 Assistant. MQTT remains disabled while `mqtt_host` is empty.
 
+## Vehicle profiles
+
+Toyota's API does not report the trim, wheels, roof or on-board charger, so pick the exact car per VIN
+in **Settings → EV energy**. `Automatic` matches the model name and model year; the usable-capacity
+field always wins from the preset, so a calibrated value is possible.
+
+| Preset | Car | Usable / gross kWh | AC | DC |
+|---|---|---|---|---|
+| `bz4x` *(auto)* | bZ4X 2022–2024 | 64.0 / 71.4 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2022-1phase` | bZ4X 2022–2024, early cars | 64.0 / 71.4 | 6.6 kW, 1-phase | 150 kW |
+| `bz4x-2022-launch-edition` | 2022 Launch Edition, 20", glass roof | 64.0 / 71.4 | 6.6 kW, 1-phase | 150 kW |
+| `bz4x-2022-launch-edition-3phase` | same trim with 3-phase charger | 64.0 / 71.4 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2022-awd` | bZ4X 2022–2024 AWD | 64.0 / 71.4 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2025-577` | bZ4X 2025+ 57.7 kWh | 54.0 / 57.7 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2025-731-11` | bZ4X 2025+ 73.1 kWh | 69.0 / 73.1 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2025-731-22` | bZ4X 2025+ 73.1 kWh, high grade | 69.0 / 73.1 | 22 kW, 3-phase | 150 kW |
+| `bz4x-2025-awd-22` | bZ4X 2025+ AWD 73.1 kWh | 69.0 / 73.1 | 22 kW, 3-phase | 150 kW |
+| `bz4x-touring` *(auto)* | bZ4X Touring 2026 | 71.0 / 74.7 | 11 kW, 3-phase | 150 kW |
+| `bz4x-touring-awd-22` | bZ4X Touring 2026 AWD | 71.0 / 74.7 | 22 kW, 3-phase | 150 kW |
+| `chrplus` *(auto)* | C-HR+ 2026 | 54.0 / 57.7 | 11 kW, 3-phase | 150 kW |
+| `chrplus-577` | C-HR+ 57.7 kWh | 54.0 / 57.7 | 11 kW, 3-phase | 150 kW |
+| `chrplus-77-11` | C-HR+ 77 kWh | 72.0 / 77.0 | 11 kW, 3-phase | 150 kW |
+| `chrplus-77-22` | C-HR+ 77 kWh, high grade | 72.0 / 77.0 | 22 kW, 3-phase | 150 kW |
+| `chrplus-77-awd-22` | C-HR+ AWD 77 kWh | 72.0 / 77.0 | 22 kW, 3-phase | 150 kW |
+
+Two clarifications:
+
+- **There is no 64 kWh gross bZ4X.** 64 kWh is the usable part of the 71.4 kWh pack; a 64 kWh gross
+  preset would corrupt every kWh, charging-loss and cost figure.
+- **Toyota ships no 2-phase charger.** It is 6.6 kW single-phase or 11/22 kW three-phase; using two
+  phases of a three-phase supply is a wallbox choice, not a car profile.
+
+The interface ships **system / dark / light / high-contrast** themes and is translated into
+**English, Dutch, German, French and Spanish**. The browser language is used by default; a manual
+choice is remembered in a cookie.
+
 ## Data and backups
 
 The encrypted database, token cache, generated `master.key` and `options.json` live in `/data`.
