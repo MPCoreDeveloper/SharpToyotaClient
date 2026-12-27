@@ -7,7 +7,12 @@ namespace SharpToyotaClient.Dashboard.Services;
 /// <summary>A position on the SVG canvas used to draw a trip route.</summary>
 /// <param name="X">Horizontal position in user units.</param>
 /// <param name="Y">Vertical position in user units.</param>
-public readonly record struct MapPoint(double X, double Y);
+public readonly record struct MapPoint(double X, double Y)
+{
+    /// <summary>True when both coordinates lie within the projection tolerance.</summary>
+    public bool IsNear(double x, double y, double tolerance = 0.05) =>
+        Math.Abs(X - x) < tolerance && Math.Abs(Y - y) < tolerance;
+}
 
 /// <summary>A trip route projected onto a fixed-size SVG canvas.</summary>
 /// <param name="Path">SVG path data (<c>M x,y L x,y …</c>).</param>
@@ -148,7 +153,7 @@ public static class RouteGeometry
             var x = Math.Round(offsetX + ((lon - minLon) * cosMeanLatitude * scale), 1);
             var y = Math.Round(offsetY + ((maxLat - lat) * scale), 1);
 
-            if (pointCount > 0 && x == previous.X && y == previous.Y)
+            if (pointCount > 0 && previous.IsNear(x, y))
             {
                 continue;
             }

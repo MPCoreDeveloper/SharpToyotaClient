@@ -171,21 +171,17 @@ public static class TileMap
     {
         var builder = new StringBuilder(points.Count * 16);
         var projected = new List<MapPoint>(points.Count);
-        var lastX = double.NaN;
-        var lastY = double.NaN;
 
         foreach (var (lat, lon) in points)
         {
             var x = Math.Round(LongitudeToX(lon, worldSize) - originX, 1);
             var y = Math.Round(LatitudeToY(lat, worldSize) - originY, 1);
 
-            if (projected.Count > 0 && x == lastX && y == lastY)
+            if (projected.Count > 0 && projected[^1].IsNear(x, y))
             {
                 continue;
             }
 
-            lastX = x;
-            lastY = y;
             projected.Add(new MapPoint(x, y));
 
             builder.Append(projected.Count == 1 ? 'M' : 'L')
