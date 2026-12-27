@@ -20,7 +20,7 @@ Full app documentation: [`DOCS.md`](DOCS.md). Manual: [`docs/MANUAL.md`](../docs
 
 1. Settings → Apps → Install app → ⋮ → **Repositories** → add this repository URL.
    On older Home Assistant: Settings → Add-ons → Add-on store → ⋮ → **Repositories**.
-2. Install **Sharp Toyota Dashboard**, version **1.3.0** or newer.
+2. Install **Sharp Toyota Dashboard**, version **1.3.1** or newer.
 3. Open the **Configuration** tab and fill in:
    - `toyota_username` / `toyota_password` — your MyToyota (Toyota Connected Services Europe) account.
    - `database_password` — long random string that encrypts `/data/toyotaclient.scdb`.

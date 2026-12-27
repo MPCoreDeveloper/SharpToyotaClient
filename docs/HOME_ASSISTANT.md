@@ -1,7 +1,7 @@
 ﻿# Home Assistant integration
 
 > Full install/use guide: [Dutch](MANUAL.md) / [English](MANUAL-EN.md) ·
-> [PDF NL](SharpToyotaDashboard-Manual-1.3.0.pdf) / [PDF EN](SharpToyotaDashboard-Manual-EN-1.3.0.pdf).
+> [PDF NL](SharpToyotaDashboard-Manual-1.3.1.pdf) / [PDF EN](SharpToyotaDashboard-Manual-EN-1.3.1.pdf).
 > Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
 
 The dashboard publishes **MQTT discovery** payloads, so Home Assistant creates a device per vehicle

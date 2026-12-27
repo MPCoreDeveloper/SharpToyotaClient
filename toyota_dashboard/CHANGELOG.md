@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Keep the per-trip map links inside the Home Assistant ingress prefix.
+
 ## 1.3.0
 
 - Open the dashboard through Home Assistant ingress instead of a fixed host port.
