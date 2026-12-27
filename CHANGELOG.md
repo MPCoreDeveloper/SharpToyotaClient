@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only when no ambient reading exists inside that window — so an MQTT or API reading stays
   authoritative. The configuration is re-read on every tick, so switching providers needs no restart;
   provider failures are logged and retried and never block a sync.
+- **KNMI as a fifth provider, with per-provider API keys** — the Dutch 10-minute station network is
+  available through the KNMI Data Platform EDR API (`knmi`). It needs a free API key, which travels
+  as the raw `Authorization` header KNMI documents. Keys are now stored per provider
+  (`weather.apikey.<provider>`), so KNMI and OpenWeatherMap can both be configured and switched
+  without re-entering anything; a rejected key and an out-of-coverage position produce explicit
+  messages instead of a bare status code.
 - **NuGet publishing with Trusted Publishing (OIDC)** — `.github/workflows/publish-nuget.yml` packs
   `SharpToyotaClient` and publishes it with a short-lived key obtained by `NuGet/login@v1`, so no
   `NUGET_API_KEY` secret exists. The job is idempotent (skips versions that are already on

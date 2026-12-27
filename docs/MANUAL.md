@@ -654,9 +654,10 @@ een van de grootste verschillen met een routeplanner: die toont geen vampire dra
 Zonder buitentemperatuur-input blijft de temperatuurtabel leeg; dat is normaal. Publiceer een
 weersensor op `toyota/<vin>/input/ambient_temperature` om hem te vullen, of kies een provider in
 **Settings → Buitentemperatuur**. Beschikbaar zijn **Open-Meteo** (standaard) en **MET Noorwegen** —
-gratis, wereldwijd en zonder API-sleutel — **Bright Sky (DWD)**, dat alleen Duitsland dekt, en
-**OpenWeatherMap**, dat een gratis sleutel vraagt die versleuteld in de database wordt bewaard. De
-keuze in het scherm wint van `WEATHER_PROVIDER` en werkt binnen vijf minuten zonder herstart.
+gratis, wereldwijd en zonder API-sleutel — **KNMI** met het Nederlandse 10-minutennetwerk,
+**Bright Sky (DWD)**, dat alleen Duitsland dekt, en **OpenWeatherMap**. KNMI en OpenWeatherMap vragen
+een gratis sleutel; die wordt per provider versleuteld in de database bewaard. De keuze in het scherm
+wint van `WEATHER_PROVIDER` en werkt binnen vijf minuten zonder herstart.
 
 De dashboard-App haalt de luchttemperatuur op bij de laatste positie van de auto, afgerond op twee
 decimalen (~1 km); met een vaste breedte- en lengtegraad gebruik je je huis en verlaat de autolocatie

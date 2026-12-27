@@ -172,6 +172,10 @@ builder.Services.AddSingleton<OpenMeteoWeatherClient>(services => new OpenMeteoW
 builder.Services.AddSingleton<BrightSkyWeatherClient>(services => new BrightSkyWeatherClient(
     new HttpClient { Timeout = weatherTimeout },
     services.GetService<ILogger<BrightSkyWeatherClient>>()));
+builder.Services.AddSingleton<KnmiWeatherClient>(services => new KnmiWeatherClient(
+    new HttpClient { Timeout = weatherTimeout },
+    services.GetRequiredService<WeatherSettingsProvider>(),
+    services.GetService<ILogger<KnmiWeatherClient>>()));
 builder.Services.AddSingleton<MetNoWeatherClient>(services => new MetNoWeatherClient(
     new HttpClient { Timeout = weatherTimeout },
     services.GetService<ILogger<MetNoWeatherClient>>()));
@@ -181,6 +185,7 @@ builder.Services.AddSingleton<OpenWeatherMapWeatherClient>(services => new OpenW
     services.GetService<ILogger<OpenWeatherMapWeatherClient>>()));
 builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<OpenMeteoWeatherClient>());
 builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<BrightSkyWeatherClient>());
+builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<KnmiWeatherClient>());
 builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<MetNoWeatherClient>());
 builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<OpenWeatherMapWeatherClient>());
 builder.Services.AddSingleton<AmbientWeatherRegistry>();

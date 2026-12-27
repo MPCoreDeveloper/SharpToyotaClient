@@ -44,9 +44,10 @@ configuration:
   weather_provider:
     name: Bron buitentemperatuur
     description: >-
-      off laat het dashboard passief. open-meteo, brightsky en met-no zijn gratis en hebben geen
-      API-sleutel nodig; openweathermap vraagt een gratis sleutel, die versleuteld wordt bewaard en
-      in Settings wordt ingevoerd.
+      off laat het dashboard passief. open-meteo en met-no zijn gratis en wereldwijd, knmi gebruikt het
+      Nederlandse 10-minutennetwerk, brightsky dekt Duitsland. open-meteo, brightsky en met-no hebben
+      geen API-sleutel nodig; knmi en openweathermap vragen een gratis sleutel, die versleuteld wordt
+      bewaard en in Settings wordt ingevoerd.
   weather_latitude:
     name: Vaste breedtegraad (optioneel)
     description: >-

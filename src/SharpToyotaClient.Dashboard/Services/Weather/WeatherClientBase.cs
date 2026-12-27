@@ -48,7 +48,7 @@ public abstract class WeatherClientBase : IAmbientWeatherClient, IDisposable
         CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, await BuildRequestUriAsync(latitude, longitude, cancellationToken).ConfigureAwait(false));
-        ConfigureRequest(request);
+        await ConfigureRequestAsync(request, cancellationToken).ConfigureAwait(false);
 
         using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
@@ -104,6 +104,20 @@ public abstract class WeatherClientBase : IAmbientWeatherClient, IDisposable
     protected virtual void ConfigureRequest(HttpRequestMessage request)
     {
         // Most providers need nothing extra.
+    }
+
+    /// <summary>
+    /// Asynchronous hook for providers whose headers depend on a stored credential (an API key read
+    /// from the encrypted database). Defaults to <see cref="ConfigureRequest"/>.
+    /// </summary>
+    /// <param name="request">Request that is about to be sent.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    protected virtual ValueTask ConfigureRequestAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
+    {
+        ConfigureRequest(request);
+        return ValueTask.CompletedTask;
     }
 
     /// <summary>

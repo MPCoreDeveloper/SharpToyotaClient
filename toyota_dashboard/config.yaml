@@ -63,7 +63,7 @@ schema:
   ev_ac_efficiency: float(50,100)
   ev_dc_efficiency: float(50,100)
   energy_lookback_days: int(7,120)
-  weather_provider: list(off|open-meteo|brightsky|met-no|openweathermap)
+  weather_provider: list(off|open-meteo|knmi|brightsky|met-no|openweathermap)
   weather_latitude: float(-90,90)
   weather_longitude: float(-180,180)
   weather_cache_minutes: int(5,1440)

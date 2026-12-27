@@ -134,18 +134,23 @@ empty unless something supplies a reading. Two kinds of source exist:
 | Provider | Key | Coverage | API key |
 |----------|-----|----------|---------|
 | Open-Meteo | `open-meteo` (default) | Worldwide | none |
+| KNMI | `knmi` | Netherlands (10-minute stations) | free API key |
 | Bright Sky (DWD) | `brightsky` | Germany (interpolated from DWD stations) | none |
 | MET Norway | `met-no` | Worldwide | none (sends the User-Agent their terms require) |
 | OpenWeatherMap | `openweathermap` | Worldwide | free key, stored encrypted |
+
+Keys are stored per provider under `weather.apikey.<provider>`, so switching between KNMI and
+OpenWeatherMap keeps both keys without re-entering them.
 
 Pick the provider in the UI; the selection is stored in `app_settings` and therefore **wins from the
 environment variables**. `WEATHER_PROVIDER` remains the default for a fresh install, and a change in
 the UI takes effect within five minutes without a restart (the probe re-reads the settings on every
 tick). Bright Sky only has German DWD sources, so a car parked outside Germany gets a clear
 "no source near this position" warning instead of a silent failure — pick Open-Meteo or MET Norway
-for worldwide coverage. The OpenWeatherMap key lives in the encrypted secret store under
-`weather.openweathermap.apikey`, never in plain settings, and the probe pauses with a warning while
-no key is stored.
+for worldwide coverage. KNMI uses the Dutch 10-minute station network through its EDR API and asks
+for a free API key (raw `Authorization` header, no `Bearer`); OpenWeatherMap uses a query parameter.
+Both keys live in the encrypted secret store, never in plain settings, and the probe pauses with a
+warning while the selected provider has no key.
 
 The probe only runs for **electric** vehicles, asks at most once per `WEATHER_CACHE_MINUTES` per
 vehicle, and skips the request entirely when an ambient reading already exists inside that window.

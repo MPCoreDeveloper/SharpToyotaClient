@@ -44,8 +44,10 @@ configuration:
   weather_provider:
     name: Ambient temperature source
     description: >-
-      off keeps the dashboard passive. open-meteo, brightsky and met-no are free and need no API key;
-      openweathermap needs a free key, which is stored encrypted and entered in Settings.
+      off keeps the dashboard passive. open-meteo and met-no are free and worldwide, knmi uses the
+      Dutch 10-minute station network, brightsky covers Germany. open-meteo, brightsky and met-no need
+      no API key; knmi and openweathermap need a free key, which is stored encrypted and entered in
+      Settings.
   weather_latitude:
     name: Fixed latitude (optional)
     description: >-

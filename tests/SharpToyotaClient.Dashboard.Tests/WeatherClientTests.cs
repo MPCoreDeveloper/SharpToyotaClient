@@ -188,8 +188,9 @@ public sealed class WeatherClientTests
     [InlineData(WeatherProviders.OpenMeteo, false)]
     [InlineData(WeatherProviders.BrightSky, false)]
     [InlineData(WeatherProviders.MetNo, false)]
+    [InlineData(WeatherProviders.Knmi, true)]
     [InlineData(WeatherProviders.OpenWeatherMap, true)]
-    public void RequiresApiKey_IsOnlyTrueForOpenWeatherMap(string provider, bool expected)
+    public void RequiresApiKey_IsTrueOnlyForTheKeyedProviders(string provider, bool expected)
     {
         Assert.Equal(expected, WeatherProviders.RequiresApiKey(provider));
     }
@@ -199,7 +200,7 @@ public sealed class WeatherClientTests
     {
         var all = WeatherProviders.All;
 
-        Assert.Equal(4, all.Count);
+        Assert.Equal(5, all.Count);
         Assert.Equal(all.Count, all.Select(info => info.Key).Distinct(StringComparer.Ordinal).Count());
         Assert.All(all, info =>
         {

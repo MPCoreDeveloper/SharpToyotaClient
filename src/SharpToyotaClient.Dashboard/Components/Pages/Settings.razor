@@ -162,7 +162,7 @@
     <div class="grid grid-2">
         <div class="field">
             <label for="weather-provider">@L["settings.ambientProvider"]</label>
-            <select id="weather-provider" @bind="_weatherProvider">
+            <select id="weather-provider" @bind="_weatherProvider" @bind:after="OnWeatherProviderChangedAsync">
                 <option value="off">@L["settings.providerOff"]</option>
                 @foreach (var provider in WeatherProviders.All)
                 {
@@ -328,17 +328,24 @@
 
     private bool WeatherNeedsApiKey => WeatherProviders.RequiresApiKey(_weatherProvider);
 
-    private static string ApiKeyDocsUrl =>
-        WeatherProviders.All.FirstOrDefault(info => info.RequiresApiKey)?.DocsUrl ?? string.Empty;
+    private string ApiKeyDocsUrl => WeatherProviders.Find(_weatherProvider)?.DocsUrl ?? string.Empty;
 
     private string ProviderLabel(string key) => key switch
     {
         WeatherProviders.OpenMeteo => L["settings.providerOpenMeteo"],
+        WeatherProviders.Knmi => L["settings.providerKnmi"],
         WeatherProviders.BrightSky => L["settings.providerBrightSky"],
         WeatherProviders.MetNo => L["settings.providerMetNo"],
         WeatherProviders.OpenWeatherMap => L["settings.providerOpenWeatherMap"],
         _ => key,
     };
+
+    private async Task OnWeatherProviderChangedAsync()
+    {
+        _weatherApiKey = string.Empty;
+        _weatherHasKey = await WeatherSettings.HasApiKeyAsync(
+            WeatherProviders.Normalize(_weatherProvider) ?? WeatherProviders.Off);
+    }
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync() => await ReloadAsync();
@@ -568,7 +575,7 @@
             // An empty field means "keep the stored key"; the Remove button is the explicit way out.
             if (!string.IsNullOrWhiteSpace(_weatherApiKey))
             {
-                await WeatherSettings.SetApiKeyAsync(_weatherApiKey);
+                await WeatherSettings.SetApiKeyAsync(provider, _weatherApiKey);
             }
 
             _message = L["settings.ambientSaved"];
@@ -591,7 +598,9 @@
         _busy = true;
         try
         {
-            await WeatherSettings.SetApiKeyAsync(null);
+            await WeatherSettings.SetApiKeyAsync(
+                WeatherProviders.Normalize(_weatherProvider) ?? WeatherProviders.Off,
+                null);
             _weatherApiKey = string.Empty;
             _weatherHasKey = false;
             _message = L["settings.ambientKeyRemoved"];

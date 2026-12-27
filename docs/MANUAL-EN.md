@@ -652,9 +652,10 @@ the biggest differences from a route planner: those do not show vampire drain or
 Without an ambient-temperature input, the temperature table stays empty; that is normal. Publish a
 weather sensor on `toyota/<vin>/input/ambient_temperature` to fill it, or pick a provider in
 **Settings → Outside temperature**. Available are **Open-Meteo** (default) and **MET Norway** — free,
-worldwide and keyless — **Bright Sky (DWD)**, which covers Germany only, and **OpenWeatherMap**, which
-needs a free key that is stored encrypted in the database. The choice in the UI wins from
-`WEATHER_PROVIDER` and applies within five minutes without a restart.
+worldwide and keyless — **KNMI** with the Dutch 10-minute station network, **Bright Sky (DWD)**, which
+covers Germany only, and **OpenWeatherMap**. KNMI and OpenWeatherMap need a free key; it is stored
+encrypted per provider in the database. The choice in the UI wins from `WEATHER_PROVIDER` and applies
+within five minutes without a restart.
 
 The app then reads the air temperature itself at the car's last position, rounded to two decimals
 (~1 km); with a fixed latitude and longitude you pin your home and the car's location never leaves the

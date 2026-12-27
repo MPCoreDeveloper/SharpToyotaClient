@@ -29,7 +29,7 @@ public sealed class OpenWeatherMapWeatherClient(
         double longitude,
         CancellationToken cancellationToken)
     {
-        _resolvedKey = await settings.GetApiKeyAsync(cancellationToken).ConfigureAwait(false);
+        _resolvedKey = await settings.GetApiKeyAsync(WeatherProviders.OpenWeatherMap, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(_resolvedKey))
         {
             throw new InvalidOperationException(

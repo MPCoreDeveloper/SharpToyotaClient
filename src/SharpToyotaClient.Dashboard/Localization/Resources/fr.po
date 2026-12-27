@@ -1266,3 +1266,6 @@ msgstr "Supprimer la clé API"
 
 msgid "settings.ambientKeyRemoved"
 msgstr "Clé API supprimée."
+
+msgid "settings.providerKnmi"
+msgstr "KNMI — Pays-Bas, clé API gratuite requise"

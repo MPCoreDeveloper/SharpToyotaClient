@@ -1266,3 +1266,6 @@ msgstr "API-Schlüssel entfernen"
 
 msgid "settings.ambientKeyRemoved"
 msgstr "API-Schlüssel entfernt."
+
+msgid "settings.providerKnmi"
+msgstr "KNMI — Niederlande, kostenloser API-Schlüssel nötig"

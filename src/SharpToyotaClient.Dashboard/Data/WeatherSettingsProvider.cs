@@ -64,8 +64,10 @@ public sealed class WeatherSettingsProvider(
     /// <summary>Key of the cache window in minutes.</summary>
     public const string CacheMinutesKey = "weather.cache_minutes";
 
-    /// <summary>Secret name of the OpenWeatherMap API key.</summary>
-    public const string ApiKeySecret = "weather.openweathermap.apikey";
+    /// <summary>Secret name that holds the API key of a provider.</summary>
+    /// <param name="provider">Canonical provider key, e.g. <c>knmi</c> or <c>openweathermap</c>.</param>
+    public static string ApiKeySecret(string provider) =>
+        $"weather.apikey.{WeatherProviders.Normalize(provider) ?? provider.Trim().ToLowerInvariant()}";
 
     /// <summary>Returns the effective configuration.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -89,7 +91,7 @@ public sealed class WeatherSettingsProvider(
             hasPosition ? latitude : null,
             hasPosition ? longitude : null,
             Math.Clamp(cacheMinutes, WeatherProbe.MinCacheMinutes, WeatherProbe.MaxCacheMinutes),
-            await HasApiKeyAsync(cancellationToken).ConfigureAwait(false));
+            await HasApiKeyAsync(provider, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>Stores the picked provider, fixed position and cache window.</summary>
@@ -113,19 +115,26 @@ public sealed class WeatherSettingsProvider(
             cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Returns the stored API key, or <see langword="null"/>.</summary>
-    public Task<string?> GetApiKeyAsync(CancellationToken cancellationToken = default) =>
-        secrets.GetAsync(ApiKeySecret, cancellationToken);
+    /// <summary>Returns the stored API key of a provider, or <see langword="null"/>.</summary>
+    /// <param name="provider">Canonical provider key.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public Task<string?> GetApiKeyAsync(string provider, CancellationToken cancellationToken = default) =>
+        secrets.GetAsync(ApiKeySecret(provider), cancellationToken);
 
-    /// <summary>Stores (or removes, when empty) the API key.</summary>
-    public Task SetApiKeyAsync(string? apiKey, CancellationToken cancellationToken = default) =>
+    /// <summary>Stores (or removes, when empty) the API key of a provider.</summary>
+    /// <param name="provider">Canonical provider key.</param>
+    /// <param name="apiKey">Plain key from the Settings screen; empty removes it.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public Task SetApiKeyAsync(string provider, string? apiKey, CancellationToken cancellationToken = default) =>
         string.IsNullOrWhiteSpace(apiKey)
-            ? secrets.RemoveAsync(ApiKeySecret, cancellationToken)
-            : secrets.SetAsync(ApiKeySecret, apiKey.Trim(), cancellationToken);
+            ? secrets.RemoveAsync(ApiKeySecret(provider), cancellationToken)
+            : secrets.SetAsync(ApiKeySecret(provider), apiKey.Trim(), cancellationToken);
 
-    /// <summary>True when an API key is stored.</summary>
-    public async Task<bool> HasApiKeyAsync(CancellationToken cancellationToken = default) =>
-        !string.IsNullOrWhiteSpace(await GetApiKeyAsync(cancellationToken).ConfigureAwait(false));
+    /// <summary>True when the provider has an API key stored.</summary>
+    /// <param name="provider">Canonical provider key.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task<bool> HasApiKeyAsync(string provider, CancellationToken cancellationToken = default) =>
+        !string.IsNullOrWhiteSpace(await GetApiKeyAsync(provider, cancellationToken).ConfigureAwait(false));
 
     private Task SetOrClearAsync(string key, string? value, CancellationToken cancellationToken) =>
         string.IsNullOrWhiteSpace(value)

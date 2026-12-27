@@ -37,6 +37,9 @@ public static class WeatherProviders
     /// <summary>MET Norway (<c>https://api.met.no</c>): global, free, no API key, needs a User-Agent.</summary>
     public const string MetNo = "met-no";
 
+    /// <summary>KNMI (<c>https://dataplatform.knmi.nl</c>): Dutch 10-minute stations, free API key.</summary>
+    public const string Knmi = "knmi";
+
     /// <summary>OpenWeatherMap: global, free tier, requires an API key.</summary>
     public const string OpenWeatherMap = "openweathermap";
 
@@ -44,6 +47,7 @@ public static class WeatherProviders
     public static IReadOnlyList<WeatherProviderInfo> All { get; } =
     [
         new(OpenMeteo, "Open-Meteo", false, "https://open-meteo.com/en/docs"),
+        new(Knmi, "KNMI (Netherlands)", true, "https://developer.dataplatform.knmi.nl/edr-api"),
         new(BrightSky, "Bright Sky (DWD, Germany)", false, "https://brightsky.dev/docs/"),
         new(MetNo, "MET Norway", false, "https://api.met.no/doc/TermsOfService"),
         new(OpenWeatherMap, "OpenWeatherMap", true, "https://home.openweathermap.org/api_keys"),
@@ -63,6 +67,9 @@ public static class WeatherProviders
         ["met-no"] = MetNo,
         ["metno"] = MetNo,
         ["met.no"] = MetNo,
+        ["knmi"] = Knmi,
+        ["knmi.nl"] = Knmi,
+        ["dataplatform.knmi.nl"] = Knmi,
         ["openweathermap"] = OpenWeatherMap,
         ["openweather"] = OpenWeatherMap,
         ["owm"] = OpenWeatherMap,
