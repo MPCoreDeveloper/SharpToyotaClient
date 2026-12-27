@@ -183,17 +183,17 @@ public sealed class DashboardLocalizer
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         string? id = null;
-        StringBuilder? value = null;
+        var value = new StringBuilder();
 
         void Flush()
         {
-            if (id is not null && value is not null && id.Length > 0)
+            if (id is not null && id.Length > 0)
             {
                 result[id] = value.ToString();
             }
 
             id = null;
-            value = null;
+            value.Clear();
         }
 
         foreach (var rawLine in content.Split('\n'))
@@ -214,7 +214,7 @@ public sealed class DashboardLocalizer
             {
                 Flush();
                 id = Unquote(line[6..]);
-                value = new StringBuilder();
+                value.Clear();
             }
             else if (line.StartsWith("msgstr ", StringComparison.Ordinal))
             {
@@ -223,12 +223,10 @@ public sealed class DashboardLocalizer
                     continue;
                 }
 
-                value ??= new StringBuilder();
                 value.Append(Unquote(line[7..]));
             }
             else if (line.StartsWith('"') && id is not null)
             {
-                value ??= new StringBuilder();
                 value.Append(Unquote(line));
             }
         }

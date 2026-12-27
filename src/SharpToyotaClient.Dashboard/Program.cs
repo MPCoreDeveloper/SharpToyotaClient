@@ -260,7 +260,7 @@ app.MapPost("/preferences/theme", (HttpContext context, IFormCollection form) =>
     context.Response.Cookies.Append(
         UiPreferences.ThemeCookie,
         theme,
-        CreateCookieOptions(context, DateTimeOffset.UtcNow.AddYears(1)));
+        CreateCookieOptions(DateTimeOffset.UtcNow.AddYears(1)));
 
     return Results.Redirect(IngressPath.Combine(
         context.Request,
@@ -274,7 +274,7 @@ app.MapPost("/preferences/culture", (HttpContext context, IFormCollection form) 
     context.Response.Cookies.Append(
         UiPreferences.CultureCookie,
         value,
-        CreateCookieOptions(context, DateTimeOffset.UtcNow.AddYears(1)));
+        CreateCookieOptions(DateTimeOffset.UtcNow.AddYears(1)));
 
     return Results.Redirect(IngressPath.Combine(
         context.Request,
@@ -307,13 +307,14 @@ if (dashboardSettings.RequiresLogin)
 app.Run();
 return 0;
 
-static CookieOptions CreateCookieOptions(HttpContext context, DateTimeOffset expires) => new()
+static CookieOptions CreateCookieOptions(DateTimeOffset expires) => new()
 {
     Expires = expires,
     HttpOnly = true,
     SameSite = SameSiteMode.Lax,
     Path = "/",
-    Secure = context.Request.IsHttps,
+    // UI preference cookies are sent only over HTTPS (directly or through Home Assistant ingress).
+    Secure = true,
 };
 
 static string FirstNonEmpty(params string?[] values)

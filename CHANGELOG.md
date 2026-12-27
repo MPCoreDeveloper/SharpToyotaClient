@@ -56,8 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Complete repository documentation: docs index, configuration reference, dashboard API, dashboard
   architecture, troubleshooting and development guide.
 - Dutch and English end-user manuals (`docs/MANUAL.md`, `docs/MANUAL-EN.md`) and generated
-  **44-page PDFs** with cover, table of contents with page numbers, bZ4X/C-HR+ profiles, worked energy
-  calculations, HA automations and appendices.
+  **33-page PDFs** with cover, table of contents with page numbers, bZ4X/C-HR+ profiles, a UI/themes/
+  languages chapter, worked energy calculations, HA automations and appendices.
 - `scripts/build-manual.py` / `scripts/build-manual.ps1` reproduce both PDFs from Markdown using
   Python-Markdown, headless Chrome/Edge and pypdf/fpdf2 page-number stamping (`--language en`).
 - Offline tests for session detection, measured vs estimated loss, trip energy, the energy budget,
@@ -89,6 +89,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   formatting and sync-message mapping, and updated the page-render tests for the localized UI.
 - Added an English UI client gallery to the README with live-vehicle dark, light and high-contrast
   screenshots (`docs/screenshots/`); VIN and location links are redacted in the published images.
+
+### Fixed
+
+- Preference cookies now always carry the `Secure` flag, and the catalog parser no longer contains
+  unreachable null checks, clearing the SonarCloud quality gate.
 
 ## [1.3.1] - 2026-12-27
 
