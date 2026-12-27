@@ -1,0 +1,2698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharpToyotaDashboard - Installation and User Guide v1.2.0</title>
+<meta name="author" content="MPCoreDeveloper">
+<meta name="description" content="Installation and user guide for SharpToyotaDashboard, an EV-first Toyota dashboard with bZ4X profiles, charging-loss analysis and Home Assistant MQTT.">
+<style>
+/* Print stylesheet for the SharpToyotaDashboard manual (A4, Chrome headless). */
+:root {
+  --red: #d40f28;
+  --red-dark: #8f0a1b;
+  --ink: #101827;
+  --muted: #5b6b82;
+  --line: #d9e0ea;
+  --soft: #f4f6fa;
+  --info: #1f6feb;
+}
+
+@page {
+  size: A4;
+  margin: 17mm 15mm 20mm;
+}
+
+@page :first {
+  margin: 0;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.45;
+}
+
+a { color: var(--red-dark); text-decoration: none; }
+
+p { margin: 0 0 2.2mm; }
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  line-height: 1.2;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 19pt;
+  margin: 0 0 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid var(--red);
+  page-break-before: always;
+  break-before: page;
+}
+
+main h1:first-of-type {
+  page-break-before: auto;
+  break-before: auto;
+}
+
+h2 { font-size: 13pt; margin: 6mm 0 2mm; color: var(--red-dark); }
+h3 { font-size: 10.8pt; margin: 4.5mm 0 1.5mm; }
+h4 { font-size: 9.8pt; margin: 3.5mm 0 1mm; color: var(--muted); }
+
+ul, ol { margin: 0 0 2.4mm 5mm; padding: 0; }
+li { margin: 0.6mm 0; }
+
+strong { color: var(--ink); }
+
+code {
+  font-family: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  font-size: 8.4pt;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.2mm 1mm;
+}
+
+pre {
+  background: #0f1725;
+  color: #e8eef8;
+  border-radius: 2.5mm;
+  padding: 3mm 3.5mm;
+  margin: 2mm 0 3mm;
+  font-size: 7.9pt;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 3.5mm;
+  font-size: 8.2pt;
+}
+
+thead { display: table-header-group; }
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 1.4mm 1.8mm;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+th {
+  background: #eef2f9;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+tbody tr:nth-child(even) td { background: #fafbfd; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+
+blockquote {
+  margin: 2.5mm 0;
+  padding: 2.5mm 3.5mm;
+  border-left: 3px solid var(--red);
+  background: #fff5f6;
+  color: #3a2430;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+blockquote p:last-child { margin-bottom: 0; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4mm 0;
+}
+
+/* ---------- cover ---------- */
+.cover {
+  min-height: 297mm;
+  padding: 26mm 22mm 20mm;
+  color: #fff;
+  background:
+    radial-gradient(120mm 80mm at 85% 0%, rgba(212, 15, 40, .55), transparent 65%),
+    radial-gradient(90mm 70mm at 0% 100%, rgba(31, 111, 235, .35), transparent 60%),
+    linear-gradient(160deg, #0b1220 0%, #111c30 55%, #0a101b 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-after: always;
+  break-after: page;
+}
+
+.cover .kicker {
+  color: #ff7a88;
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.cover h1 {
+  color: #fff;
+  border: 0;
+  font-size: 35pt;
+  line-height: 1.05;
+  margin: 7mm 0 4mm;
+  padding: 0;
+  page-break-before: auto;
+}
+
+.cover .subtitle {
+  color: #c9d4e5;
+  font-size: 15pt;
+  max-width: 150mm;
+  line-height: 1.35;
+}
+
+.cover .version {
+  margin-top: 6mm;
+  color: #ffb3bd;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 9.5pt;
+}
+
+.cover .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.2mm;
+  margin-top: 9mm;
+}
+
+.cover .chips span {
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .07);
+  border-radius: 999px;
+  padding: 1.3mm 3.2mm;
+  font-size: 8.2pt;
+  color: #e8eef8;
+}
+
+.cover .foot {
+  color: #8fa1bd;
+  font-size: 8.2pt;
+  line-height: 1.5;
+}
+
+.cover .foot strong { color: #e8eef8; }
+.cover .rule { height: 2px; width: 34mm; background: var(--red); margin-bottom: 6mm; }
+
+/* ---------- table of contents ---------- */
+.toc-page {
+  page-break-after: always;
+  break-after: page;
+}
+
+.toc-page h2 {
+  font-size: 20pt;
+  color: var(--ink);
+  border-bottom: 2px solid var(--red);
+  padding-bottom: 2mm;
+  margin-top: 0;
+}
+
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 3mm;
+  align-items: baseline;
+  border-bottom: 1px dotted #c8d1de;
+  padding: 0.25mm 0;
+  font-size: 8.8pt;
+  line-height: 1.3;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.toc li > ul {
+  grid-column: 1 / -1;
+  margin: 0.25mm 0 0.6mm 4mm;
+  border-bottom: 0;
+}
+
+.toc a { color: var(--ink); }
+
+.toc > ul > li.toc-l1 {
+  margin-top: 1.8mm;
+  padding-top: 0.7mm;
+  font-weight: 650;
+  font-size: 9.4pt;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc > ul > li.toc-l1:first-child { margin-top: 0; }
+
+.toc li.toc-l2 { padding-left: 2.5mm; }
+
+.toc-page-no {
+  color: var(--muted);
+  font-size: 7.8pt;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- content helpers ---------- */
+.manual-meta {
+  color: var(--muted);
+  font-size: 8.4pt;
+  margin-bottom: 4mm;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.3mm 2mm;
+  background: #eef2f9;
+  border: 1px solid var(--line);
+  font-size: 7.6pt;
+  color: var(--muted);
+}
+
+.page-break { page-break-before: always; }
+.no-break { page-break-inside: avoid; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+
+</style>
+</head>
+<body>
+<section class="cover">
+  <div>
+    <div class="kicker">EV-first Toyota dashboard</div>
+    <h1>SharpToyotaDashboard</h1>
+    <div class="subtitle">Installation and User Guide</div>
+    <div class="version">v1.2.0 &middot; 27-12-2026 &middot; English</div>
+    <div class="chips">
+      <span>Charging loss</span>
+      <span>kWh/100 km</span>
+      <span>Energy budget</span>
+      <span>Charging curve</span>
+      <span>Home Assistant MQTT</span>
+      <span>Toyota bZ4X</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="rule"></div>
+    <strong>Built for EV drivers who look beyond SOC and range.</strong><br>
+    Self-hosted in one container, with an encrypted SharpCoreDB database.<br>
+    Unofficial community project, not affiliated with Toyota Motor Corporation.
+  </div>
+</section>
+
+<section class="toc-page">
+  <h2>Contents</h2>
+  <div class="toc"><ul><li class="toc-l1"><a href="#1-introduction">1. Introduction</a><span class="toc-page-no">5</span><ul><li class="toc-l2"><a href="#11-who-this-is-for">1.1 Who this is for</a><span class="toc-page-no">5</span></li><li class="toc-l2"><a href="#12-what-it-is-and-is-not">1.2 What it is and is not</a><span class="toc-page-no">5</span></li><li class="toc-l2"><a href="#13-status-and-disclaimer">1.3 Status and disclaimer</a><span class="toc-page-no">5</span></li></ul></li><li class="toc-l1"><a href="#2-features-at-a-glance">2. Features at a glance</a><span class="toc-page-no">6</span><ul><li class="toc-l2"><a href="#21-ev-first-dashboard">2.1 EV-first dashboard</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#22-energy-and-charging">2.2 Energy and charging</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#23-ev-profiles-bz4x-bz4x-touring-c-hr">2.3 EV profiles (bZ4X, bZ4X Touring, C-HR+)</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#24-home-assistant-and-api">2.4 Home Assistant and API</a><span class="toc-page-no">7</span></li><li class="toc-l2"><a href="#25-operations">2.5 Operations</a><span class="toc-page-no">7</span></li></ul></li><li class="toc-l1"><a href="#3-architecture-at-a-glance">3. Architecture at a glance</a><span class="toc-page-no">8</span><ul><li class="toc-l2"><a href="#31-components">3.1 Components</a><span class="toc-page-no">8</span></li><li class="toc-l2"><a href="#32-main-components">3.2 Main components</a><span class="toc-page-no">8</span></li><li class="toc-l2"><a href="#33-one-synchronisation-cycle">3.3 One synchronisation cycle</a><span class="toc-page-no">9</span></li><li class="toc-l2"><a href="#34-why-sharpcoredb-and-why-the-warm-up">3.4 Why SharpCoreDB and why the warm-up?</a><span class="toc-page-no">9</span></li><li class="toc-l2"><a href="#35-caching-and-background-work">3.5 Caching and background work</a><span class="toc-page-no">9</span></li></ul></li><li class="toc-l1"><a href="#4-installation">4. Installation</a><span class="toc-page-no">10</span><ul><li class="toc-l2"><a href="#41-requirements">4.1 Requirements</a><span class="toc-page-no">10</span></li><li class="toc-l2"><a href="#42-published-image">4.2 Published image</a><span class="toc-page-no">10</span></li><li class="toc-l2"><a href="#43-docker-compose">4.3 Docker Compose</a><span class="toc-page-no">10</span></li><li class="toc-l2"><a href="#44-home-assistant-add-on">4.4 Home Assistant add-on</a><span class="toc-page-no">11</span></li><li class="toc-l2"><a href="#45-reverse-proxy-and-tls">4.5 Reverse proxy and TLS</a><span class="toc-page-no">12</span></li><li class="toc-l2"><a href="#46-first-start">4.6 First start</a><span class="toc-page-no">12</span></li></ul></li><li class="toc-l1"><a href="#5-first-configuration">5. First configuration</a><span class="toc-page-no">13</span><ul><li class="toc-l2"><a href="#51-toyota-account">5.1 Toyota account</a><span class="toc-page-no">13</span></li><li class="toc-l2"><a href="#52-database-and-master-key">5.2 Database and master key</a><span class="toc-page-no">13</span></li><li class="toc-l2"><a href="#53-ev-settings">5.3 EV settings</a><span class="toc-page-no">13</span></li><li class="toc-l2"><a href="#54-mqtt-and-home-assistant">5.4 MQTT and Home Assistant</a><span class="toc-page-no">14</span></li><li class="toc-l2"><a href="#55-remote-commands-optional-and-risky">5.5 Remote commands (optional and risky)</a><span class="toc-page-no">14</span></li></ul></li><li class="toc-l1"><a href="#6-using-the-dashboard">6. Using the dashboard</a><span class="toc-page-no">15</span><ul><li class="toc-l2"><a href="#61-overview">6.1 Overview (/)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#62-energy-energy">6.2 Energy (/energy)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#63-trips-trips">6.3 Trips (/trips)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#64-statistics-statistics">6.4 Statistics (/statistics)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#65-settings-settings">6.5 Settings (/settings)</a><span class="toc-page-no">16</span></li><li class="toc-l2"><a href="#66-login-and-unlock">6.6 Login and unlock</a><span class="toc-page-no">16</span></li></ul></li><li class="toc-l1"><a href="#7-the-energy-model">7. The energy model</a><span class="toc-page-no">17</span><ul><li class="toc-l2"><a href="#71-what-toyota-does-and-does-not-provide">7.1 What Toyota does and does not provide</a><span class="toc-page-no">17</span></li><li class="toc-l2"><a href="#72-detecting-charging-sessions">7.2 Detecting charging sessions</a><span class="toc-page-no">17</span></li><li class="toc-l2"><a href="#73-charging-loss-measured-or-estimated">7.3 Charging loss: measured or estimated</a><span class="toc-page-no">17</span></li><li class="toc-l2"><a href="#74-worked-example-bz4x">7.4 Worked example (bZ4X)</a><span class="toc-page-no">18</span></li><li class="toc-l2"><a href="#75-energy-per-trip">7.5 Energy per trip</a><span class="toc-page-no">18</span></li><li class="toc-l2"><a href="#76-the-energy-budget">7.6 The energy budget</a><span class="toc-page-no">18</span></li><li class="toc-l2"><a href="#77-temperature-and-speed-buckets">7.7 Temperature and speed buckets</a><span class="toc-page-no">19</span></li><li class="toc-l2"><a href="#78-battery-condition-and-trend">7.8 Battery condition and trend</a><span class="toc-page-no">19</span></li><li class="toc-l2"><a href="#79-ev-profile-charging-curve-and-80-eta">7.9 EV profile, charging curve and 80% ETA</a><span class="toc-page-no">19</span></li></ul></li><li class="toc-l1"><a href="#8-measuring-charging-loss-in-practice">8. Measuring charging loss in practice</a><span class="toc-page-no">20</span><ul><li class="toc-l2"><a href="#81-without-a-charger-meter">8.1 Without a charger meter</a><span class="toc-page-no">20</span></li><li class="toc-l2"><a href="#82-wallbox-counter-via-mqtt-recommended">8.2 Wallbox counter via MQTT (recommended)</a><span class="toc-page-no">20</span></li><li class="toc-l2"><a href="#83-manual-meter-reading-per-session">8.3 Manual meter reading per session</a><span class="toc-page-no">20</span></li><li class="toc-l2"><a href="#84-what-is-normal">8.4 What is normal?</a><span class="toc-page-no">21</span></li><li class="toc-l2"><a href="#85-checklist-for-reliable-charging-loss">8.5 Checklist for reliable charging loss</a><span class="toc-page-no">21</span></li></ul></li><li class="toc-l1"><a href="#9-home-assistant-and-mqtt">9. Home Assistant and MQTT</a><span class="toc-page-no">22</span><ul><li class="toc-l2"><a href="#91-connecting">9.1 Connecting</a><span class="toc-page-no">22</span></li><li class="toc-l2"><a href="#92-entities">9.2 Entities</a><span class="toc-page-no">22</span></li><li class="toc-l2"><a href="#93-topics-and-the-json-dump">9.3 Topics and the JSON dump</a><span class="toc-page-no">23</span></li><li class="toc-l2"><a href="#94-input-topics">9.4 Input topics</a><span class="toc-page-no">24</span></li><li class="toc-l2"><a href="#95-example-automations">9.5 Example automations</a><span class="toc-page-no">24</span></li><li class="toc-l2"><a href="#96-mqtt-troubleshooting">9.6 MQTT troubleshooting</a><span class="toc-page-no">25</span></li></ul></li><li class="toc-l1"><a href="#10-json-api">10. JSON API</a><span class="toc-page-no">27</span><ul><li class="toc-l2"><a href="#101-authentication-and-errors">10.1 Authentication and errors</a><span class="toc-page-no">27</span></li><li class="toc-l2"><a href="#102-endpoints">10.2 Endpoints</a><span class="toc-page-no">27</span></li><li class="toc-l2"><a href="#103-examples">10.3 Examples</a><span class="toc-page-no">27</span></li></ul></li><li class="toc-l1"><a href="#11-configuration-reference">11. Configuration reference</a><span class="toc-page-no">29</span><ul><li class="toc-l2"><a href="#111-environment-variables">11.1 Environment variables</a><span class="toc-page-no">29</span></li><li class="toc-l2"><a href="#112-add-on-options">11.2 Add-on options</a><span class="toc-page-no">30</span></li><li class="toc-l2"><a href="#113-precedence">11.3 Precedence</a><span class="toc-page-no">30</span></li><li class="toc-l2"><a href="#114-retention-and-storage">11.4 Retention and storage</a><span class="toc-page-no">30</span></li><li class="toc-l2"><a href="#115-recommended-tuning">11.5 Recommended tuning</a><span class="toc-page-no">31</span></li></ul></li><li class="toc-l1"><a href="#12-management-backup-and-upgrades">12. Management, backup and upgrades</a><span class="toc-page-no">32</span><ul><li class="toc-l2"><a href="#121-logs-and-health">12.1 Logs and health</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#122-backup-and-restore">12.2 Backup and restore</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#123-upgrading">12.3 Upgrading</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#124-resource-usage-and-database-size">12.4 Resource usage and database size</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#125-resetting">12.5 Resetting</a><span class="toc-page-no">33</span></li></ul></li><li class="toc-l1"><a href="#13-security-and-privacy">13. Security and privacy</a><span class="toc-page-no">34</span><ul><li class="toc-l2"><a href="#131-database-and-secrets">13.1 Database and secrets</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#132-web-security">13.2 Web security</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#133-what-leaves-the-container">13.3 What leaves the container?</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#134-toyota-api-and-12v-battery">13.4 Toyota API and 12V battery</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#135-reporting-vulnerabilities">13.5 Reporting vulnerabilities</a><span class="toc-page-no">34</span></li></ul></li><li class="toc-l1"><a href="#14-troubleshooting">14. Troubleshooting</a><span class="toc-page-no">35</span><ul><li class="toc-l2"><a href="#141-symptoms-and-solutions">14.1 Symptoms and solutions</a><span class="toc-page-no">35</span></li><li class="toc-l2"><a href="#142-useful-commands">14.2 Useful commands</a><span class="toc-page-no">35</span></li><li class="toc-l2"><a href="#143-common-misconceptions">14.3 Common misconceptions</a><span class="toc-page-no">35</span></li></ul></li><li class="toc-l1"><a href="#15-development-and-tests">15. Development and tests</a><span class="toc-page-no">37</span><ul><li class="toc-l2"><a href="#151-requirements">15.1 Requirements</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#152-building-and-testing">15.2 Building and testing</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#153-running-locally">15.3 Running locally</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#154-project-structure">15.4 Project structure</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#155-regenerating-the-manual">15.5 Regenerating the manual</a><span class="toc-page-no">38</span></li><li class="toc-l2"><a href="#156-publishing-the-container">15.6 Publishing the container</a><span class="toc-page-no">38</span></li><li class="toc-l2"><a href="#157-conventions">15.7 Conventions</a><span class="toc-page-no">38</span></li></ul></li><li class="toc-l1"><a href="#16-faq-and-glossary">16. FAQ and glossary</a><span class="toc-page-no">39</span><ul><li class="toc-l2"><a href="#161-frequently-asked-questions">16.1 Frequently asked questions</a><span class="toc-page-no">39</span></li><li class="toc-l2"><a href="#162-glossary">16.2 Glossary</a><span class="toc-page-no">39</span></li></ul></li><li class="toc-l1"><a href="#appendix-a-first-installation-checklist">Appendix A — First-installation checklist</a><span class="toc-page-no">41</span></li><li class="toc-l1"><a href="#appendix-b-mqtt-quick-reference">Appendix B — MQTT quick reference</a><span class="toc-page-no">42</span></li><li class="toc-l1"><a href="#appendix-c-api-quick-reference">Appendix C — API quick reference</a><span class="toc-page-no">43</span></li><li class="toc-l1"><a href="#appendix-d-links-and-disclaimer">Appendix D — Links and disclaimer</a><span class="toc-page-no">44</span></li></ul></div>
+</section>
+
+<main>
+<div class="manual-meta">Version 1.2.0 &middot; generated on 27-12-2026 &middot; bZ4X as example profile</div>
+<h1 id="1-introduction">1. Introduction</h1>
+<p><strong>SharpToyotaDashboard</strong> is a self-hosted dashboard for Toyota Connected Services with an
+<strong>electric-first</strong> focus. It reads your car's status through the MyToyota API, stores the history
+encrypted and turns it into insights the official app does not provide: kWh per trip, charging loss,
+an energy budget, charging curves and a battery-health trend.</p>
+<p>This guide uses the <strong>Toyota bZ4X</strong> as the example. The dashboard works with any Toyota that exposes
+usable EV data through the MyToyota/Connected Services API; the selected EV profile only supplies
+sensible defaults (usable battery capacity, reference consumption and maximum charging power).</p>
+<blockquote>
+<p><strong>In short.</strong> No legacy fuel figures: measure and calculate with state of charge (SOC), battery
+capacity, charging times and actual charging energy. That shows what a trip costs, where energy
+goes and how much is lost between the charger and the battery.</p>
+</blockquote>
+<h2 id="11-who-this-is-for">1.1 Who this is for</h2>
+<ul>
+<li>EV drivers who want more than SOC, range and a charging status.</li>
+<li>bZ4X drivers who want to track real consumption, the DC charging curve and charging loss.</li>
+<li>Home Assistant users who want the car as a device with sensors and a complete JSON dump.</li>
+<li>Self-hosters with a Raspberry Pi, NAS or small server and Docker/Compose.</li>
+<li>Developers who want to extend the .NET client and Blazor dashboard.</li>
+</ul>
+<h2 id="12-what-it-is-and-is-not">1.2 What it is and is not</h2>
+<table>
+<thead>
+<tr>
+<th>It is</th>
+<th>It is not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A self-hosted web app in one container</td>
+<td>A route planner such as ABRP</td>
+</tr>
+<tr>
+<td>A measured/calculated energy accounting based on SOC</td>
+<td>A BMS readout with real kWh counters</td>
+</tr>
+<tr>
+<td>A Home Assistant device through MQTT discovery</td>
+<td>An official Toyota product</td>
+</tr>
+<tr>
+<td>A dashboard for one or more vehicles on one account</td>
+<td>A multi-tenant SaaS platform</td>
+</tr>
+<tr>
+<td>An archive with encrypted history</td>
+<td>A replacement for the MyToyota app for lock/horn</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-status-and-disclaimer">1.3 Status and disclaimer</h2>
+<p>This is an independent community project. It is <strong>not</strong> affiliated with, approved by or supported by
+Toyota Motor Corporation. Toyota may change endpoints, limits or fields; use the dashboard within the
+terms of your Toyota account and respect rate limits. The authors are not responsible for damage,
+blocked accounts or incorrect calculations.</p>
+<h1 id="2-features-at-a-glance">2. Features at a glance</h1>
+<h2 id="21-ev-first-dashboard">2.1 EV-first dashboard</h2>
+<ul>
+<li><strong>No petrol/ICE fields</strong> in the UI, JSON API, CSV export or MQTT discovery.</li>
+<li>Live SOC, range, charging status, remaining time, climate, lock state, doors/windows and location.</li>
+<li>Multiple vehicles on one account, each with its own history, profile and MQTT device.</li>
+<li>Optional remote commands (lock, climate, <code>charge_now</code>) that are <strong>off</strong> by default.</li>
+</ul>
+<h2 id="22-energy-and-charging">2.2 Energy and charging</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consumption</td>
+<td>kWh/100 km per period, per month and per trip</td>
+</tr>
+<tr>
+<td>Charging sessions</td>
+<td>Start/end SOC, duration, battery kWh, metered kWh, loss, efficiency, average/peak power, AC/DC, cost</td>
+</tr>
+<tr>
+<td>Charging loss</td>
+<td>Measured through a wallbox counter or manual reading; otherwise honestly labelled as an estimate</td>
+</tr>
+<tr>
+<td>Energy budget</td>
+<td>Split across driving, climate, standby/vampire drain and charging loss</td>
+</tr>
+<tr>
+<td>Charging curve</td>
+<td>Power against SOC per session; on a bZ4X the DC taper is visible</td>
+</tr>
+<tr>
+<td>Charging time</td>
+<td>Live estimate to 80% and 100% based on the current average power</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>Consumption in temperature buckets, using an external ambient temperature via MQTT</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Consumption in speed buckets based on average trip speed</td>
+</tr>
+<tr>
+<td>Battery condition</td>
+<td>Estimated full range per month (median) and the change since the first month</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Per session and per 100 km with a configurable €/kWh</td>
+</tr>
+</tbody>
+</table>
+<h2 id="23-ev-profiles-bz4x-bz4x-touring-c-hr">2.3 EV profiles (bZ4X, bZ4X Touring, C-HR+)</h2>
+<p>Toyota does not expose the trim, wheels, roof or on-board charger through the API. In
+<strong>Settings → EV energy</strong> you therefore choose a profile per car; <strong>Automatic</strong> uses the model name and
+model year (a 2025+ bZ4X defaults to 73.1 kWh / 11 kW). A profile fills the usable battery capacity,
+reference consumption and maximum AC/DC charging power. The capacity field remains editable: a
+calibrated value wins from the profile.</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Usable</th>
+<th>Gross</th>
+<th>AC</th>
+<th>DC</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bZ4X 2022–2024 (automatic)</td>
+<td>64.0 kWh</td>
+<td>71.4 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>18.3</td>
+</tr>
+<tr>
+<td>bZ4X 2022–2024 · 1-phase</td>
+<td>64.0 kWh</td>
+<td>71.4 kWh</td>
+<td>6.6 kW · 1-phase</td>
+<td>150 kW</td>
+<td>18.3</td>
+</tr>
+<tr>
+<td><strong>bZ4X 2022 Launch Edition · 20" · glass roof</strong></td>
+<td><strong>64.0 kWh</strong></td>
+<td><strong>71.4 kWh</strong></td>
+<td><strong>6.6 kW · 1-phase</strong></td>
+<td><strong>150 kW</strong></td>
+<td><strong>19.4</strong></td>
+</tr>
+<tr>
+<td>bZ4X 2022 Launch Edition · 20" · glass roof · 3-phase</td>
+<td>64.0 kWh</td>
+<td>71.4 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>19.4</td>
+</tr>
+<tr>
+<td>bZ4X 2022–2024 AWD</td>
+<td>64.0 kWh</td>
+<td>71.4 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>18.6</td>
+</tr>
+<tr>
+<td>bZ4X 2025+ · 57.7 kWh</td>
+<td>54.0 kWh</td>
+<td>57.7 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>17.7</td>
+</tr>
+<tr>
+<td>bZ4X 2025+ · 73.1 kWh · 11 kW</td>
+<td>69.0 kWh</td>
+<td>73.1 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>17.9</td>
+</tr>
+<tr>
+<td>bZ4X 2025+ · 73.1 kWh · 22 kW</td>
+<td>69.0 kWh</td>
+<td>73.1 kWh</td>
+<td>22 kW · 3-phase</td>
+<td>150 kW</td>
+<td>17.9</td>
+</tr>
+<tr>
+<td>bZ4X 2025+ AWD · 73.1 kWh · 22 kW</td>
+<td>69.0 kWh</td>
+<td>73.1 kWh</td>
+<td>22 kW · 3-phase</td>
+<td>150 kW</td>
+<td>18.4</td>
+</tr>
+<tr>
+<td>bZ4X Touring 2026</td>
+<td>71.0 kWh</td>
+<td>74.7 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>17.8</td>
+</tr>
+<tr>
+<td>bZ4X Touring 2026 AWD · 22 kW</td>
+<td>71.0 kWh</td>
+<td>74.7 kWh</td>
+<td>22 kW · 3-phase</td>
+<td>150 kW</td>
+<td>18.4</td>
+</tr>
+<tr>
+<td>C-HR+ · 57.7 kWh</td>
+<td>54.0 kWh</td>
+<td>57.7 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>16.6</td>
+</tr>
+<tr>
+<td>C-HR+ · 77 kWh · 11 kW</td>
+<td>72.0 kWh</td>
+<td>77.0 kWh</td>
+<td>11 kW · 3-phase</td>
+<td>150 kW</td>
+<td>16.7</td>
+</tr>
+<tr>
+<td>C-HR+ · 77 kWh · 22 kW</td>
+<td>72.0 kWh</td>
+<td>77.0 kWh</td>
+<td>22 kW · 3-phase</td>
+<td>150 kW</td>
+<td>16.7</td>
+</tr>
+<tr>
+<td>C-HR+ AWD · 77 kWh · 22 kW</td>
+<td>72.0 kWh</td>
+<td>77.0 kWh</td>
+<td>22 kW · 3-phase</td>
+<td>150 kW</td>
+<td>18.7</td>
+</tr>
+</tbody>
+</table>
+<p>The reference is the measured EV Database average in kWh/100 km. The <strong>Launch Edition</strong> uses the
+Enode annual calibration of 19.4 kWh/100 km with 20-inch wheels and glass roof. The 22 kW charger is a
+high-grade option: on the bZ4X 73.1 kWh and the C-HR+ 77 kWh. The 57.7 kWh Icon and lower trims have
+11 kW.</p>
+<blockquote>
+<p>Sources: Toyota bZ4X technical specifications (2022, 2025, 2026) and C-HR+ (2026), supplemented
+with EV Database specifications for the European market (MY22–24, MY25 and MY26).</p>
+<p><strong>64 kWh is usable, not gross.</strong> The first bZ4X has a 71.4 kWh gross pack and about 64 kWh usable.
+There is no bZ4X with 64 kWh gross. The <strong>77 kWh</strong> is the gross C-HR+ battery (72 kWh usable); the
+bZ4X facelift has 57.7 or 73.1 kWh gross and the Touring 74.7 kWh gross.</p>
+<p>Toyota offers a <strong>1-phase 6.6 kW</strong> or <strong>3-phase 11/22 kW</strong> charger. A separate 2-phase specification
+does not exist; choose 1-phase for early cars and 3-phase for later or higher trims.</p>
+</blockquote>
+<h2 id="24-home-assistant-and-api">2.4 Home Assistant and API</h2>
+<ul>
+<li>MQTT discovery: automatically one device per car with EV sensors.</li>
+<li><strong>Full JSON dump</strong> on <code>toyota/&lt;vin&gt;/state</code> (retained) for templates and Node-RED.</li>
+<li>Input topics for charger meter, ambient temperature and electricity price.</li>
+<li>JSON API for vehicles, snapshots, trips, energy, sessions, charging curves and commands.</li>
+<li>CSV export of trips with <code>energy_kwh</code> and <code>kwh_per_100km</code>.</li>
+</ul>
+<h2 id="25-operations">2.5 Operations</h2>
+<ul>
+<li>One container, non-root, <code>/data</code> volume, health check, A+ security headers.</li>
+<li>Multi-arch image (<code>linux/amd64</code>, <code>linux/arm64</code>) on GHCR.</li>
+<li>Home Assistant add-on using the same image.</li>
+<li>Encrypted SharpCoreDB database; credentials encrypted with an extra layer.</li>
+<li>Optional login with one dashboard password.</li>
+</ul>
+<h1 id="3-architecture-at-a-glance">3. Architecture at a glance</h1>
+<h2 id="31-components">3.1 Components</h2>
+<pre><code class="language-text">                    +-----------------------------+
+                    |  Toyota Connected Services  |
+                    +--------------+--------------+
+                                   | HTTPS (JSON)
+                                   v
+                    +-----------------------------+
+                    |  SharpToyotaClient (C#)     |
+                    |  login, tokens, endpoints   |
+                    +--------------+--------------+
+                                   |
+                                   v
++------------------+    +-----------------------------+    +----------------------+
+| Blazor Server UI |&lt;--&gt;|  SyncCoordinator            |&lt;--&gt;|  SharpCoreDB (.scdb) |
+| Home / Energy    |    |  status, trips, retention   |    |  AES-256-GCM         |
+| Trips / Stats    |    +--------------+--------------+    +----------------------+
+| Settings         |                   |
++------------------+                   v
+                          +-----------------------------+
+                          |  EvAnalyticsService         |
+                          |  sessions, kWh, loss,       |
+                          |  budget, curves, cache      |
+                          +--------------+--------------+
+                                         |
+                                         v
+                          +-----------------------------+
+                          | HomeAssistantPublisher      |
+                          | discovery, state, JSON dump |
+                          +--------------+--------------+
+                                         | MQTT
+                                         v
+                          +-----------------------------+
+                          | Mosquitto -&gt; Home Assistant |
+                          +-----------------------------+
+</code></pre>
+<h2 id="32-main-components">3.2 Main components</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SharpToyotaClient</code></td>
+<td>Toyota login, tokens, endpoints and models</td>
+</tr>
+<tr>
+<td><code>SyncCoordinator</code></td>
+<td>One cycle: vehicles, snapshots, trips, retention, audit</td>
+</tr>
+<tr>
+<td><code>VehicleSyncService</code></td>
+<td>Background timer (default every 5 minutes)</td>
+</tr>
+<tr>
+<td><code>SnapshotRepository</code></td>
+<td>Point-in-time status, energy history and daily trend</td>
+</tr>
+<tr>
+<td><code>TripRepository</code></td>
+<td>Trips, routes and weekly statistics</td>
+</tr>
+<tr>
+<td><code>EvEnergy</code></td>
+<td>Pure calculations: sessions, kWh, loss, budget, buckets, curve, trend</td>
+</tr>
+<tr>
+<td><code>EvAnalyticsService</code></td>
+<td>Orchestrates analyses, writes derived tables, caches reports</td>
+</tr>
+<tr>
+<td><code>EnergyRepository</code></td>
+<td>Sessions, trip energy, meter readings, temperatures, overrides</td>
+</tr>
+<tr>
+<td><code>HomeAssistantPublisher</code></td>
+<td>MQTT discovery, states, JSON dump and input topics</td>
+</tr>
+<tr>
+<td><code>DashboardDatabase</code></td>
+<td>One encrypted database instance behind one semaphore</td>
+</tr>
+<tr>
+<td><code>SafeWebCore</code></td>
+<td>CSP nonce, HSTS, A+ headers and diagnostics</td>
+</tr>
+</tbody>
+</table>
+<h2 id="33-one-synchronisation-cycle">3.3 One synchronisation cycle</h2>
+<ol>
+<li>Check the Toyota session and sign in again when needed.</li>
+<li>Fetch vehicles and upsert them into <code>vehicles</code>.</li>
+<li>Per vehicle, fetch electric status, telemetry, location, doors/windows and climate.</li>
+<li>Store one snapshot (only when there is usable data).</li>
+<li>Import trips when the last trip sync is older than six hours.</li>
+<li><code>EvAnalyticsService.RefreshAsync</code> rebuilds charging sessions and trip energy.</li>
+<li>Prune old snapshots, sessions, meter readings and temperatures according to retention.</li>
+<li>Write one <code>sync_runs</code> audit row.</li>
+<li>MQTT publishing and the UI react to <code>CycleCompleted</code>.</li>
+</ol>
+<p>Errors in Toyota, MQTT or the analysis must never delete stored data; they are logged and the next
+cycle tries again.</p>
+<h2 id="34-why-sharpcoredb-and-why-the-warm-up">3.4 Why SharpCoreDB and why the warm-up?</h2>
+<p>The database is one encrypted <code>.scdb</code> file without native dependencies. SharpCoreDB does not build
+physical indexes in the single-file layout, so every dashboard query is deliberately <strong>bounded</strong>: per
+vehicle, with a <code>LIMIT</code>, inside a window and with retention.</p>
+<p>SharpCoreDB loads a table cache lazily on the first read. If that first read happens inside Blazor's
+renderer synchronisation context, the loader can wait on its own continuation (deadlock). Therefore
+<code>DashboardSchema.Apply</code> reads every table once when the database opens, outside the UI context. That is
+not a performance trick but a correctness measure.</p>
+<h2 id="35-caching-and-background-work">3.5 Caching and background work</h2>
+<ul>
+<li>Energy reports are cached for 45 seconds per vehicle/period.</li>
+<li>A manual refresh or a new meter reading invalidates the cache immediately.</li>
+<li>The MQTT publisher uses the same cache, so HA sees the same figures as the UI.</li>
+<li>The UI never makes a direct Toyota call; everything comes from the database.</li>
+</ul>
+<h1 id="4-installation">4. Installation</h1>
+<h2 id="41-requirements">4.1 Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker</td>
+<td>Docker Engine or Docker Desktop</td>
+</tr>
+<tr>
+<td>Docker Compose</td>
+<td>v2 (<code>docker compose</code>)</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>amd64 or arm64 (Raspberry Pi 4/5 with 64-bit OS, NAS, mini-PC)</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>512 MB minimum, 1 GB comfortable</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>1 GB plus history; snapshots grow with sync frequency</td>
+</tr>
+<tr>
+<td>Toyota account</td>
+<td>MyToyota / Toyota Connected Services Europe</td>
+</tr>
+<tr>
+<td>MQTT</td>
+<td>Optional: Mosquitto or another broker</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Outbound HTTPS to Toyota; optional MQTT to your broker</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-published-image">4.2 Published image</h2>
+<p>The image is public on GitHub Container Registry and multi-arch:</p>
+<pre><code class="language-bash">docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>latest</code></td>
+<td>newest build of <code>master</code></td>
+</tr>
+<tr>
+<td><code>1.2.0</code></td>
+<td>version from the dashboard csproj</td>
+</tr>
+<tr>
+<td><code>sha-&lt;commit&gt;</code></td>
+<td>immutable build of one commit</td>
+</tr>
+</tbody>
+</table>
+<p>The multi-arch index (amd64 + arm64) has digest
+<code>sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32</code>.
+The package is public; no registry login is needed to run it.</p>
+<h2 id="43-docker-compose">4.3 Docker Compose</h2>
+<p>Create a directory containing <code>compose.yaml</code> and <code>.env</code>:</p>
+<pre><code class="language-yaml">services:
+  toyota-dashboard:
+    image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+    container_name: toyota-dashboard
+    restart: unless-stopped
+    ports:
+      - &quot;8080:8080&quot;
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      HOMEASSISTANT__MQTT__HOST: mosquitto
+      HOMEASSISTANT__MQTT__PORT: &quot;1883&quot;
+      HOMEASSISTANT__MQTT__DISCOVERY_PREFIX: homeassistant
+      HOMEASSISTANT__MQTT__BASE_TOPIC: toyota
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;dotnet&quot;, &quot;SharpToyotaClient.Dashboard.dll&quot;, &quot;--healthcheck&quot;]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 25s
+    security_opt:
+      - no-new-privileges:true
+</code></pre>
+<p><code>.env</code>:</p>
+<pre><code class="language-env">TOYOTA_USERNAME=you@example.com
+TOYOTA_PASSWORD=your-password
+SHARPCOREDB_PASSWORD=change-me-to-a-long-random-string
+# Optional:
+# DASHBOARD_PASSWORD=your-ui-password
+# EV_BATTERY_CAPACITY_KWH=64
+# ELECTRICITY_PRICE_PER_KWH=0.30
+# EV_AC_EFFICIENCY=88
+# EV_DC_EFFICIENCY=95
+</code></pre>
+<p>Start:</p>
+<pre><code class="language-bash">docker compose up -d
+docker compose logs -f
+</code></pre>
+<p>Then open <a href="http://localhost:8080">http://localhost:8080</a>.</p>
+<blockquote>
+<p><strong>Note:</strong> the container runs as the non-root <code>app</code> user and writes only to <code>/data</code>. Without
+<code>SHARPCOREDB_PASSWORD</code> the app generates a <code>master.key</code> in <code>/data</code>; with your own password the key
+stays outside the data volume. Keep that password safe: without it the database cannot be opened.</p>
+</blockquote>
+<h2 id="44-home-assistant-add-on">4.4 Home Assistant add-on</h2>
+<ol>
+<li>Home Assistant → <strong>Settings → Add-ons → Add-on store → ⋮ → Repositories</strong>.</li>
+<li>Add the repository URL: <code>https://github.com/MPCoreDeveloper/SharpToyotaClient</code>.</li>
+<li>Install <strong>Sharp Toyota Dashboard</strong>.</li>
+<li>On the <strong>Configuration</strong> tab, enter your Toyota account, database password and optional MQTT.</li>
+<li>Start the add-on and click <strong>Open Web UI</strong>.</li>
+</ol>
+<p>The add-on uses the same image and reads <code>/data/options.json</code>; environment variables still win from
+the add-on options. See <a href="HOME_ASSISTANT.md">HOME_ASSISTANT.md</a> for all options and topics.</p>
+<h2 id="45-reverse-proxy-and-tls">4.5 Reverse proxy and TLS</h2>
+<p>The container listens on <strong>8080</strong> over HTTP. Terminate TLS in Caddy, Traefik, nginx or HA ingress.
+The app trusts <code>X-Forwarded-For</code> and <code>X-Forwarded-Proto</code>. HSTS is sent in Production; enable it only
+when the whole domain uses HTTPS.</p>
+<h2 id="46-first-start">4.6 First start</h2>
+<ol>
+<li>Check <code>docker compose logs</code> for <code>Application started</code> and <code>Now listening on</code>.</li>
+<li>Open <code>/healthz</code>; it should return <code>200</code> (and <code>degraded</code> without Toyota credentials).</li>
+<li>Go to <strong>Settings</strong> and save your Toyota account, or use the environment variables.</li>
+<li>Wait for the first sync (a few seconds) or press <strong>Refresh now</strong>.</li>
+<li>Then configure <strong>EV energy</strong>: profile per car, capacity, price, AC/DC efficiency.</li>
+<li>Optional: configure MQTT for Home Assistant.</li>
+</ol>
+<h1 id="5-first-configuration">5. First configuration</h1>
+<h2 id="51-toyota-account">5.1 Toyota account</h2>
+<p>You can configure the account in two ways:</p>
+<ol>
+<li><strong>Settings → Toyota account</strong> in the UI (recommended): e-mail and password are stored encrypted in
+   the database, with an extra AES-256-GCM layer on top of the database encryption.</li>
+<li><strong>Environment variables</strong> in <code>.env</code>: <code>TOYOTA_USERNAME</code> and <code>TOYOTA_PASSWORD</code>.</li>
+</ol>
+<p>The precedence is:</p>
+<pre><code class="language-text">Settings (database)  &gt;  environment  &gt;  add-on options  &gt;  appsettings.json
+</code></pre>
+<p>The dashboard never logs passwords, tokens or the database key. A stored password is never shown
+again; "Remove stored account" lets the env/config values apply again.</p>
+<h2 id="52-database-and-master-key">5.2 Database and master key</h2>
+<p>The SharpCoreDB database (<code>/data/toyotaclient.scdb</code>) is encrypted with AES-256-GCM. The master key
+comes from, in order:</p>
+<ol>
+<li><code>SHARPCOREDB_PASSWORD</code> (strongest: key outside the data volume).</li>
+<li>The add-on option <code>database_password</code>.</li>
+<li><code>/data/master.key</code> (owner-only, generated or remembered).</li>
+<li>Otherwise the app starts <strong>locked</strong> and asks for the password on <code>/unlock</code>; <code>/api/*</code> returns <code>423</code>.</li>
+</ol>
+<p>Without <code>SHARPCOREDB_PASSWORD</code>, a new installation automatically generates a key in <code>master.key</code>.
+That works, but the key then sits next to the database. For production: set a long random password
+and delete <code>master.key</code>.</p>
+<blockquote>
+<p><strong>Backup tip:</strong> store <code>SHARPCOREDB_PASSWORD</code> in your password manager. Without that password (or
+<code>master.key</code>) the database is permanently unreadable.</p>
+</blockquote>
+<h2 id="53-ev-settings">5.3 EV settings</h2>
+<p>Go to <strong>Settings → EV energy</strong>. These values drive every kWh, loss and cost calculation.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EV profile per car</td>
+<td>Automatic (model/year detection)</td>
+<td>Fills capacity, reference and AC/DC; choose the exact trim</td>
+</tr>
+<tr>
+<td>Usable battery capacity</td>
+<td>64.0 kWh (bZ4X profile)</td>
+<td>Net kWh; the basis of every calculation</td>
+</tr>
+<tr>
+<td>Electricity price</td>
+<td>€ 0.30/kWh</td>
+<td>For session and €/100 km cost</td>
+</tr>
+<tr>
+<td>AC efficiency</td>
+<td>88%</td>
+<td>Estimate when there is no charger meter</td>
+</tr>
+<tr>
+<td>DC efficiency</td>
+<td>95%</td>
+<td>Estimate when there is no charger meter</td>
+</tr>
+</tbody>
+</table>
+<p>Choose an <strong>EV profile</strong> such as <strong>bZ4X 2022 Launch Edition · 20" · glass roof</strong> for the early
+1-phase car at 19.4 kWh/100 km, or a <strong>2025+ 73.1 kWh · 22 kW</strong> profile for the facelift. The profile
+is stored per VIN as <code>energy.profile.&lt;VIN&gt;</code>; <strong>Automatic</strong> clears that choice and uses the model name
+and year. The capacity field fills with the profile value and remains manually overridable. See
+<a href="#23-ev-profiles-bz4x-bz4x-touring-c-hr">2.3</a> for the complete preset list.</p>
+<p>The profile also supplies the reference consumption (18.3 kWh/100 km for the standard bZ4X), maximum
+AC (11 kW) and DC (150 kW) for the comparison and the charging-curve explanation. A per-vehicle
+override always wins.</p>
+<blockquote>
+<p><strong>Why manual?</strong> Toyota does not expose usable net capacity or kWh counters through the API. Without
+the right capacity, kWh, loss and cost are systematically wrong. A 10% capacity error produces a
+10% error in every kWh calculation.</p>
+</blockquote>
+<h2 id="54-mqtt-and-home-assistant">5.4 MQTT and Home Assistant</h2>
+<p>Enter your broker in <strong>Settings → Home Assistant MQTT</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td><code>core-mosquitto</code> (HA add-on) or <code>192.168.1.10</code></td>
+</tr>
+<tr>
+<td>Port</td>
+<td><code>1883</code></td>
+</tr>
+<tr>
+<td>Username/password</td>
+<td>your MQTT credentials</td>
+</tr>
+<tr>
+<td>Discovery prefix</td>
+<td><code>homeassistant</code></td>
+</tr>
+<tr>
+<td>State topic prefix</td>
+<td><code>toyota</code></td>
+</tr>
+</tbody>
+</table>
+<p>The publisher reconnects within about 15 seconds; no restart is required. Without a broker, the rest
+of the dashboard keeps working.</p>
+<h2 id="55-remote-commands-optional-and-risky">5.5 Remote commands (optional and risky)</h2>
+<p><code>ENABLE_REMOTE_COMMANDS=true</code> adds lock, climate and <code>charge_now</code> actions to the UI, API and MQTT.
+This is <strong>off</strong> by default. The UI always asks for explicit confirmation and every action is audited in
+<code>sync_runs</code>. Use it only when you understand the physical consequences.</p>
+<h1 id="6-using-the-dashboard">6. Using the dashboard</h1>
+<h2 id="61-overview">6.1 Overview (<code>/</code>)</h2>
+<p>One card per vehicle with:</p>
+<ul>
+<li>SOC ring, electric range, odometer and time to full.</li>
+<li>Charging status, climate status, lock state and open doors/windows.</li>
+<li>Location with a link to OpenStreetMap.</li>
+<li>30-day EV metrics: consumption, energy charged, charging loss and energy cost.</li>
+<li><strong>Refresh</strong> (gateway cache) and optional <strong>Lock/Unlock/Climate</strong> with confirmation.</li>
+</ul>
+<p>A <strong>Stale</strong> badge appears when the newest snapshot is older than 30 minutes. The dashboard then keeps
+showing the last known values.</p>
+<h2 id="62-energy-energy">6.2 Energy (<code>/energy</code>)</h2>
+<p>This page is the heart of the EV dashboard.</p>
+<ol>
+<li><strong>Choose vehicle and period</strong> (30 days, 90 days, 1 year) and optionally press <strong>Recompute now</strong>.</li>
+<li><strong>Summary</strong>: distance, kWh/100 km, energy charged, metered kWh, charging loss, cost and estimated
+   full range.</li>
+<li><strong>Profile comparison</strong>: your consumption next to the selected reference, with the difference in
+   percent.</li>
+<li><strong>Charging time</strong>: for an open session, an estimate to 80% and 100%.</li>
+<li><strong>Where the energy went</strong>: driving, climate, standby and charging loss, each in kWh and percent.</li>
+<li><strong>AC vs DC</strong>: sessions, battery kWh, metered kWh, loss, peak power and how many sessions were
+   measured.</li>
+<li><strong>Daily chart</strong>: driving versus charging per day (last 60 days with data).</li>
+<li><strong>Per month</strong>: distance, consumption, energy charged, loss, cost and €/100 km.</li>
+<li><strong>Charging sessions</strong>: start/end SOC, duration, battery kWh, metered kWh with source badge, loss,
+   power, cost and an input field for a manual meter reading. <strong>Curve</strong> opens the charging curve.</li>
+<li><strong>By temperature / By average speed</strong>: consumption in buckets.</li>
+<li><strong>Battery condition</strong>: estimated full range and a monthly trend with sample count.</li>
+</ol>
+<blockquote>
+<p><strong>Charging-curve caveat:</strong> the car reports SOC in 1% steps. An AC curve is therefore coarse; the DC
+taper of a bZ4X is clearly visible because several percent are added per interval.</p>
+</blockquote>
+<h2 id="63-trips-trips">6.3 Trips (<code>/trips</code>)</h2>
+<ul>
+<li>Filter by vehicle and date range.</li>
+<li>Table with distance, duration, average/maximum speed, energy (kWh) and kWh/100 km.</li>
+<li><strong>Map</strong> on a trip: GPS track over OpenStreetMap with start/end markers.</li>
+<li><strong>Download CSV</strong> with <code>energy_kwh</code> and <code>kwh_per_100km</code>.</li>
+<li>Shareable link to a trip (<code>/trips?trip=…&amp;from=…&amp;to=…</code>).</li>
+</ul>
+<h2 id="64-statistics-statistics">6.4 Statistics (<code>/statistics</code>)</h2>
+<ul>
+<li>Range trend from daily snapshots.</li>
+<li>Weekly totals (distance and driving time).</li>
+<li>Service reminder based on the odometer trend and <code>SERVICE_INTERVAL_KM</code>.</li>
+<li>Recurring routes: trips with the same start and end points (within 500 m), compared by distance,
+  duration and kWh/100 km.</li>
+</ul>
+<h2 id="65-settings-settings">6.5 Settings (<code>/settings</code>)</h2>
+<ul>
+<li><strong>Toyota account</strong>: save/remove, effective source and masked user.</li>
+<li><strong>Home Assistant MQTT</strong>: broker, prefixes and connection status.</li>
+<li><strong>EV energy</strong>: profile and capacity per car, price, AC/DC efficiency.</li>
+<li><strong>Runtime</strong>: data directory, database path, master-key origin, sync interval, retention and command
+  state.</li>
+<li><strong>Recent sync runs</strong>: audit of the last fifteen cycles.</li>
+<li><strong>Integration endpoints</strong>: overview of the available API routes.</li>
+</ul>
+<h2 id="66-login-and-unlock">6.6 Login and unlock</h2>
+<ul>
+<li>With <code>DASHBOARD_PASSWORD</code>, the UI asks for a password (cookie, 12-hour sliding expiry).</li>
+<li>Without a password, the dashboard is open on a trusted network; the UI says so explicitly.</li>
+<li>When the database exists but no master key is available, <code>/unlock</code> opens. Only <code>/unlock</code>, <code>/login</code>,
+  <code>/healthz</code>, <code>/auth/*</code> and static assets work then; the API returns <code>423 Locked</code>.</li>
+</ul>
+<h1 id="7-the-energy-model">7. The energy model</h1>
+<h2 id="71-what-toyota-does-and-does-not-provide">7.1 What Toyota does and does not provide</h2>
+<p>The electric payload includes:</p>
+<ul>
+<li><code>batteryLevel</code> (SOC in %)</li>
+<li><code>evRange</code> and <code>evRangeWithAc</code> (range)</li>
+<li><code>chargingStatus</code> (for example <code>CHARGING</code>, <code>NOT_CHARGING</code>, <code>CHARGE_COMPLETE</code>)</li>
+<li><code>remainingChargeTime</code></li>
+<li><code>chargingSchedules</code> and <code>nextChargingEvent</code></li>
+</ul>
+<p>The trips endpoint provides length, duration, speeds and a <code>fuelConsumption</code> field. The latter is
+<strong>fuel</strong>, not electric energy; it is usually empty for EVs. There is therefore <strong>no kWh counter</strong> and
+no charging-session object.</p>
+<p>The dashboard solves that with an explicit model:</p>
+<pre><code class="language-text">battery energy (kWh) = ΔSOC% / 100 × usable battery capacity (kWh)
+</code></pre>
+<p>That is why capacity in Settings is so important. Every kWh, loss, cost and range trend depends on it.</p>
+<h2 id="72-detecting-charging-sessions">7.2 Detecting charging sessions</h2>
+<p>A session is a contiguous series of snapshots with an active charging status.</p>
+<ul>
+<li><strong>Start</strong>: first snapshot with <code>CHARGING</code>.</li>
+<li><strong>End</strong>: first non-charging snapshot (<code>NOT_CHARGING</code>, <code>CHARGE_COMPLETE</code>, <code>PLUGGED_IN</code>, …).</li>
+<li><strong>Gap</strong>: more than six hours without snapshots closes the session as <em>incomplete</em>, and a later
+  charging snapshot starts a new session.</li>
+<li><strong>SOC</strong>: the first and last point <em>with</em> SOC inside the session. This prevents losing a session when
+  Toyota's first <code>CHARGING</code> snapshot has no SOC yet.</li>
+<li><strong>Duration</strong>: from first to last snapshot, at least one minute.</li>
+<li><strong>Average power</strong>: battery kWh divided by duration.</li>
+<li><strong>Peak power</strong>: highest power between two consecutive snapshots (at most two hours apart).</li>
+<li><strong>AC/DC</strong>: a session with an average or peak of ≥ 30 kW is classified as DC; otherwise AC. This is a
+  heuristic, not a charger readout.</li>
+<li><strong>Open session</strong>: while the car charges, <code>EndedUtc</code> is empty and the UI shows a <strong>live</strong> badge.</li>
+</ul>
+<p>Sessions are rebuilt from snapshots on every analysis. A manual meter reading lives in a separate
+override table and survives that rebuild.</p>
+<h2 id="73-charging-loss-measured-or-estimated">7.3 Charging loss: measured or estimated</h2>
+<p><strong>Battery energy</strong> is the SOC increase × capacity. <strong>Metered energy</strong> is what came out of the charger.
+The difference is charging loss:</p>
+<pre><code class="language-text">loss (kWh)     = metered − battery
+efficiency (%) = battery / metered × 100
+loss (%)       = loss / metered × 100
+</code></pre>
+<p>Three sources, in this order:</p>
+<ol>
+<li><strong>Manual override</strong> per session (UI or API). Takes precedence.</li>
+<li><strong>Wallbox counter</strong> via MQTT or API: a cumulative kWh counter. The dashboard takes the last reading
+   before the session start and the first reading after the session end. A counter reset or a gap of
+   more than 36 hours is rejected.</li>
+<li><strong>Estimate</strong> with the AC/DC efficiency from Settings. The session then gets the <code>estimated</code> badge.</li>
+</ol>
+<blockquote>
+<p><strong>Honesty first.</strong> An estimated loss is not a measurement. Without a wallbox counter, <code>estimated</code> is
+the best estimate, but it can differ by a few percentage points. The UI, API and JSON dump therefore
+always state the source.</p>
+</blockquote>
+<h2 id="74-worked-example-bz4x">7.4 Worked example (bZ4X)</h2>
+<p>Assumptions: 64 kWh usable, 30% to 70%, 2 hours 35 minutes, wallbox 28.4 kWh, € 0.30/kWh.</p>
+<pre><code class="language-text">battery    = (70 - 30) / 100 × 64      = 25.6 kWh
+metered    = 28.4 kWh (measured)
+loss       = 28.4 - 25.6               = 2.8 kWh
+efficiency = 25.6 / 28.4 × 100         = 90.1%
+loss %     = 2.8 / 28.4 × 100          = 9.9%
+cost       = 28.4 × 0.30               = € 8.52
+avg power  = 25.6 / (155/60)           = 9.9 kW (AC)
+</code></pre>
+<p>At 19.4 kWh/100 km (Launch Edition reference), 25.6 kWh corresponds to about <strong>132 km</strong> of range.
+The cost per 100 km is then about <strong>€ 5.82</strong>. This is exactly the kind of figure the car app does not
+show.</p>
+<h2 id="75-energy-per-trip">7.5 Energy per trip</h2>
+<p>For every trip, the dashboard looks for:</p>
+<ul>
+<li>the last snapshot <strong>before</strong> the start (at most 6 hours old);</li>
+<li>the first snapshot <strong>after</strong> the end (at most 8 hours later).</li>
+</ul>
+<p>The SOC difference × capacity is the trip energy. It is accepted only when the implied consumption is
+between <strong>3 and 60 kWh/100 km</strong>. Otherwise the SOC step is too coarse (short trip) or the data too old,
+and the dashboard falls back to distance × the profile reference (18.3 standard, 19.4 Launch Edition).
+That row gets the <code>estimate</code> method.</p>
+<blockquote>
+<p><strong>1% resolution.</strong> The car reports SOC in whole percent. On a short trip, one percent is already
+0.64 kWh; the method is then less accurate. Longer trips and multiple snapshots improve it.</p>
+</blockquote>
+<h2 id="76-the-energy-budget">7.6 The energy budget</h2>
+<p>The budget splits energy across four categories:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Driving</strong></td>
+<td>Sum of trip energy</td>
+</tr>
+<tr>
+<td><strong>Climate</strong></td>
+<td>SOC drop while parked and climate active</td>
+</tr>
+<tr>
+<td><strong>Standby</strong></td>
+<td>SOC drop while parked without climate (vampire drain)</td>
+</tr>
+<tr>
+<td><strong>Charging loss</strong></td>
+<td>Measured or estimated losses from charging sessions</td>
+</tr>
+</tbody>
+</table>
+<p>An interval counts only when:</p>
+<ul>
+<li>SOC exists on both sides;</li>
+<li>the time between snapshots is positive and at most 12 hours;</li>
+<li>the car is not charging;</li>
+<li>the odometer moved no more than 0.3 km.</li>
+</ul>
+<p>This prevents double-counting driving kilometres and keeps climate and standby visible. It is one of
+the biggest differences from a route planner: those do not show vampire drain or preconditioning.</p>
+<h2 id="77-temperature-and-speed-buckets">7.7 Temperature and speed buckets</h2>
+<ul>
+<li><strong>Temperature</strong>: per trip, the nearest ambient temperature within 6 hours is used. Buckets:
+  <code>&lt; 0 °C</code>, <code>0–10 °C</code>, <code>10–20 °C</code>, <code>20–30 °C</code>, <code>≥ 30 °C</code>.</li>
+<li><strong>Speed</strong>: based on average speed: <code>&lt; 30</code>, <code>30–50</code>, <code>50–80</code>, <code>80–110</code>, <code>≥ 110 km/h</code>.</li>
+</ul>
+<p>Without an ambient-temperature input, the temperature table stays empty; that is normal. Publish a
+weather sensor on <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> to fill it.</p>
+<h2 id="78-battery-condition-and-trend">7.8 Battery condition and trend</h2>
+<p>The estimated full range is:</p>
+<pre><code class="language-text">estimated range at 100% = reported range / (SOC / 100)
+</code></pre>
+<p>The dashboard takes the median of the last 45 days, using only samples between 20% and 95% SOC and
+results between 100 and 1000 km. That filters extreme estimates at 100% or nearly empty.</p>
+<p>The <strong>monthly trend</strong> groups the same samples by month and shows only months with at least three
+samples. A slow decline over months is a signal; one cold week is not. This is an estimate based on
+range and SOC, <strong>not a BMS State-of-Health measurement</strong>.</p>
+<h2 id="79-ev-profile-charging-curve-and-80-eta">7.9 EV profile, charging curve and 80% ETA</h2>
+<p>The selected EV profile supplies:</p>
+<ul>
+<li>64 kWh usable / 71.4 kWh gross for the standard bZ4X (or 54/57.7, 69/73.1, 71/74.7 or 72/77 kWh
+  for the facelift, Touring and C-HR+);</li>
+<li>18.3 kWh/100 km reference for the standard bZ4X, 19.4 for the 2022 Launch Edition with 20-inch
+  wheels and glass roof;</li>
+<li>6.6 kW 1-phase or 11/22 kW 3-phase AC and 150 kW DC.</li>
+</ul>
+<p>The Energy page compares your period consumption with the reference and shows the difference in
+percent. The <strong>charging curve</strong> calculates battery power per interval and plots it against SOC. On a
+bZ4X DC session you see the taper above roughly 60–70%; on AC the line is flatter and coarser.</p>
+<p>For an open session, the dashboard estimates the remaining time:</p>
+<pre><code class="language-text">minutes to target = (target% - current%) / 100 × capacity / average power × 60
+</code></pre>
+<p>The 80% estimate is often more useful for DC practice than Toyota's 100% estimate. It is an
+approximation based on the average power so far; the taper can extend the remaining time.</p>
+<h1 id="8-measuring-charging-loss-in-practice">8. Measuring charging loss in practice</h1>
+<h2 id="81-without-a-charger-meter">8.1 Without a charger meter</h2>
+<p>Without a wallbox counter or manual reading, the dashboard uses the AC/DC efficiency from Settings:</p>
+<ul>
+<li><strong>AC</strong> default 88% → about 12% loss.</li>
+<li><strong>DC</strong> default 95% → about 5% loss.</li>
+</ul>
+<p>The session gets the <strong>estimated</strong> badge. That is an assumption, not a measurement. The values are
+deliberately realistic, but can differ per charger, cable, temperature and SOC range.</p>
+<h2 id="82-wallbox-counter-via-mqtt-recommended">8.2 Wallbox counter via MQTT (recommended)</h2>
+<p>Feed the dashboard a <strong>cumulative</strong> kWh counter from your charger. This can be a Home Assistant
+sensor, an EVSE integration or a Modbus reading.</p>
+<p>Topic:</p>
+<pre><code class="language-text">toyota/&lt;vin&gt;/input/charger_energy
+</code></pre>
+<p>Payload: one number in kWh, for example <code>12453.7</code>.</p>
+<p>Home Assistant automation:</p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - feed wallbox counter
+    trigger:
+      - platform: time_pattern
+        minutes: &quot;/5&quot;
+    action:
+      - service: mqtt.publish
+        data:
+          topic: toyota/VIN/input/charger_energy
+          payload: &quot;{{ states('sensor.wallbox_total_energy') }}&quot;
+</code></pre>
+<p>Requirements:</p>
+<ul>
+<li>The sensor must be <strong>cumulative</strong> (total kWh), not the consumption of the current session.</li>
+<li>The value must be in <strong>kWh</strong>, not Wh.</li>
+<li>Update at least every 5–15 minutes, so there is a reading before and after the session.</li>
+<li>On a counter reset or a gap of more than 36 hours, the dashboard ignores that delta and falls back
+  to the estimate.</li>
+</ul>
+<p>The dashboard takes the last reading <strong>before</strong> the session start and the first reading <strong>after</strong> the
+end. The difference is the metered energy. This also works when you connect the car later or
+disconnect it earlier.</p>
+<h2 id="83-manual-meter-reading-per-session">8.3 Manual meter reading per session</h2>
+<p>On <code>/energy</code>, every session has a <strong>Meter (kWh)</strong> input field. Enter the value your charger or energy
+meter reported for that session, or leave it empty to use the estimate again.</p>
+<p>Via the API:</p>
+<pre><code class="language-bash">curl -X POST http://localhost:8080/api/vehicles/&lt;VIN&gt;/charging/&lt;SESSION_ID&gt;/meter \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;meterKwh&quot;: 28.4}'
+</code></pre>
+<p>The session then gets the <strong>manual</strong> badge and the loss is actually calculated. The override survives
+a recalculation of the sessions.</p>
+<h2 id="84-what-is-normal">8.4 What is normal?</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Typical loss</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC at home, 11 kW</td>
+<td>8–15%</td>
+<td>Charger, cable, on-board charger, BMS, standby</td>
+</tr>
+<tr>
+<td>AC 1-phase, 3.7 kW</td>
+<td>10–18%</td>
+<td>Fixed overhead weighs relatively heavily</td>
+</tr>
+<tr>
+<td>DC fast charging</td>
+<td>3–10%</td>
+<td>Cooling and charging strategy; taper above 60–70%</td>
+</tr>
+<tr>
+<td>Cold pack</td>
+<td>Higher</td>
+<td>Pre-heating costs energy; charging loss rises</td>
+</tr>
+<tr>
+<td>Very high SOC</td>
+<td>Higher</td>
+<td>Balancing and finishing cost time/energy</td>
+</tr>
+</tbody>
+</table>
+<p>A negative loss is impossible; the dashboard clamps at zero. A suspiciously high loss often points to
+a wrong meter (Wh instead of kWh), a non-cumulative sensor or a wrong battery capacity.</p>
+<h2 id="85-checklist-for-reliable-charging-loss">8.5 Checklist for reliable charging loss</h2>
+<ul>
+<li>[ ] Usable capacity is correct for your car/trim.</li>
+<li>[ ] Wallbox sensor is cumulative and in kWh.</li>
+<li>[ ] The sensor updates more often than the average session duration.</li>
+<li>[ ] No counter reset during the measurement period.</li>
+<li>[ ] AC and DC sessions are not mixed up.</li>
+<li>[ ] For a fair comparison, use the same source (meter/manual/estimate).</li>
+</ul>
+<h1 id="9-home-assistant-and-mqtt">9. Home Assistant and MQTT</h1>
+<h2 id="91-connecting">9.1 Connecting</h2>
+<p>Enter your broker in <strong>Settings → Home Assistant MQTT</strong> (recommended) or through environment
+variables:</p>
+<pre><code class="language-env">HOMEASSISTANT__MQTT__HOST=core-mosquitto
+HOMEASSISTANT__MQTT__PORT=1883
+HOMEASSISTANT__MQTT__USERNAME=mqtt
+HOMEASSISTANT__MQTT__PASSWORD=your-broker-password
+HOMEASSISTANT__MQTT__DISCOVERY_PREFIX=homeassistant
+HOMEASSISTANT__MQTT__BASE_TOPIC=toyota
+</code></pre>
+<p>After connecting, the entities appear within seconds under <strong>Settings → Devices &amp; services → MQTT</strong>.
+The publisher reconnects automatically and subscribes to the input topics again after a reconnect.</p>
+<h2 id="92-entities">9.2 Entities</h2>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Type</th>
+<th>Unit/class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Battery level</td>
+<td>sensor</td>
+<td><code>%</code>, battery</td>
+</tr>
+<tr>
+<td>Electric range</td>
+<td>sensor</td>
+<td><code>km</code>, distance</td>
+</tr>
+<tr>
+<td>Odometer</td>
+<td>sensor</td>
+<td><code>km</code>, distance, total_increasing</td>
+</tr>
+<tr>
+<td>Charging status</td>
+<td>sensor</td>
+<td>raw Toyota status</td>
+</tr>
+<tr>
+<td>Minutes to full</td>
+<td>sensor</td>
+<td><code>min</code>, duration</td>
+</tr>
+<tr>
+<td>Charging power</td>
+<td>sensor</td>
+<td><code>kW</code>, power (only during an open session)</td>
+</tr>
+<tr>
+<td>Climate target</td>
+<td>sensor</td>
+<td><code>°C</code>, temperature</td>
+</tr>
+<tr>
+<td>Location name</td>
+<td>sensor</td>
+<td>reverse-geocoded name</td>
+</tr>
+<tr>
+<td>Consumption</td>
+<td>sensor</td>
+<td><code>kWh/100 km</code> (30 days)</td>
+</tr>
+<tr>
+<td>Charging loss</td>
+<td>sensor</td>
+<td><code>%</code> (30 days)</td>
+</tr>
+<tr>
+<td>Energy cost</td>
+<td>sensor</td>
+<td><code>€/100 km</code> (30 days)</td>
+</tr>
+<tr>
+<td>Energy charged / driven / standby / climate</td>
+<td>sensor</td>
+<td><code>kWh</code>, energy</td>
+</tr>
+<tr>
+<td>Last charge energy / loss</td>
+<td>sensor</td>
+<td><code>kWh</code> / <code>%</code></td>
+</tr>
+<tr>
+<td>Estimated full range</td>
+<td>sensor</td>
+<td><code>km</code>, distance</td>
+</tr>
+<tr>
+<td>Locked</td>
+<td>binary_sensor</td>
+<td>lock</td>
+</tr>
+<tr>
+<td>Climate running</td>
+<td>binary_sensor</td>
+<td>power</td>
+</tr>
+<tr>
+<td>Charging</td>
+<td>binary_sensor</td>
+<td>battery_charging</td>
+</tr>
+<tr>
+<td>Door open / window open</td>
+<td>binary_sensor</td>
+<td>door / window</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>device_tracker</td>
+<td>GPS (<code>lat,lon</code>)</td>
+</tr>
+<tr>
+<td>Doors (lock)</td>
+<td>lock</td>
+<td>only with remote commands</td>
+</tr>
+<tr>
+<td>Climate control</td>
+<td>switch</td>
+<td>only with remote commands</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>button</td>
+<td>only with remote commands</td>
+</tr>
+</tbody>
+</table>
+<p>The derived energy sensors cover the <strong>last 30 days</strong>. The full JSON dump contains the same summary
+plus the calculation timestamp.</p>
+<h2 id="93-topics-and-the-json-dump">9.3 Topics and the JSON dump</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Direction</th>
+<th>Retained</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>homeassistant/&lt;component&gt;/toyota_&lt;vin&gt;/&lt;object&gt;/config</code></td>
+<td>→</td>
+<td>yes</td>
+<td>discovery</td>
+</tr>
+<tr>
+<td><code>toyota/bridge/availability</code></td>
+<td>→</td>
+<td>yes</td>
+<td><code>online</code> / <code>offline</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/sensor/&lt;object&gt;</code></td>
+<td>→</td>
+<td>yes</td>
+<td>value</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/binary_sensor/&lt;object&gt;</code></td>
+<td>→</td>
+<td>yes</td>
+<td><code>ON</code> / <code>OFF</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/device_tracker/location</code></td>
+<td>→</td>
+<td>yes</td>
+<td><code>lat,lon</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/lock/state</code></td>
+<td>→</td>
+<td>yes</td>
+<td><code>LOCKED</code> / <code>UNLOCKED</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/lock/set</code></td>
+<td>←</td>
+<td>no</td>
+<td><code>LOCK</code> / <code>UNLOCK</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/switch/climate/set</code></td>
+<td>←</td>
+<td>no</td>
+<td><code>ON</code> / <code>OFF</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/state</code></td>
+<td>→</td>
+<td>yes</td>
+<td>full JSON dump</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/charger_energy</code></td>
+<td>←</td>
+<td>no</td>
+<td>cumulative kWh</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/ambient_temperature</code></td>
+<td>←</td>
+<td>no</td>
+<td>°C</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/electricity_price</code></td>
+<td>←</td>
+<td>no</td>
+<td>€/kWh</td>
+</tr>
+</tbody>
+</table>
+<p>The JSON dump is intended for templates and Node-RED. Short form:</p>
+<pre><code class="language-json">{
+  &quot;schema&quot;: 1,
+  &quot;vin&quot;: &quot;VIN&quot;,
+  &quot;name&quot;: &quot;My bZ4X&quot;,
+  &quot;capturedUtc&quot;: &quot;2026-12-27T15:00:00+00:00&quot;,
+  &quot;batteryLevel&quot;: 62,
+  &quot;evRangeKm&quot;: 271,
+  &quot;odometerKm&quot;: 18432.1,
+  &quot;chargingStatus&quot;: &quot;NOT_CHARGING&quot;,
+  &quot;locked&quot;: true,
+  &quot;energy&quot;: {
+    &quot;sessionCount&quot;: 6,
+    &quot;chargedKwh&quot;: 184.2,
+    &quot;meteredKwh&quot;: 202.8,
+    &quot;lossKwh&quot;: 18.6,
+    &quot;lossPercent&quot;: 9.2,
+    &quot;drivingKwh&quot;: 161.7,
+    &quot;kWhPer100Km&quot;: 17.9,
+    &quot;cost&quot;: 60.84,
+    &quot;costPer100Km&quot;: 6.73,
+    &quot;estimatedFullRangeKm&quot;: 436,
+    &quot;computedUtc&quot;: &quot;2026-12-27T15:00:02+00:00&quot;
+  }
+}
+</code></pre>
+<h2 id="94-input-topics">9.4 Input topics</h2>
+<p>Three topics feed the analysis:</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Payload</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/charger_energy</code></td>
+<td>cumulative kWh</td>
+<td>Measured charging loss per session</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/ambient_temperature</code></td>
+<td>°C</td>
+<td>Temperature buckets on the Energy page</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/electricity_price</code></td>
+<td>€/kWh</td>
+<td>Updates the price used for cost</td>
+</tr>
+</tbody>
+</table>
+<p>Example automation:</p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - feed wallbox and temperature
+    trigger:
+      - platform: time_pattern
+        minutes: &quot;/5&quot;
+    action:
+      - service: mqtt.publish
+        data:
+          topic: toyota/VIN/input/charger_energy
+          payload: &quot;{{ states('sensor.wallbox_total_energy') | float(0) }}&quot;
+      - service: mqtt.publish
+        data:
+          topic: toyota/VIN/input/ambient_temperature
+          payload: &quot;{{ states('sensor.outdoor_temperature') | float(0) }}&quot;
+</code></pre>
+<p>Replace <code>VIN</code> with your car's VIN, exactly as used in the state topics.</p>
+<h2 id="95-example-automations">9.5 Example automations</h2>
+<p><strong>Notification when charging is complete:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - charge complete
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.my_bz4x_charging
+        from: &quot;on&quot;
+        to: &quot;off&quot;
+        for: &quot;00:02:00&quot;
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: &quot;bZ4X&quot;
+          message: &gt;-
+            Charging complete at {{ states('sensor.my_bz4x_battery_level') }}%.
+            Last session: {{ states('sensor.my_bz4x_last_charge_kwh') }} kWh,
+            loss {{ states('sensor.my_bz4x_last_charge_loss_pct') }}%.
+</code></pre>
+<p><strong>Warning for high charging loss:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - high charging loss
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.my_bz4x_last_charge_loss_pct
+        above: 15
+        for: &quot;00:05:00&quot;
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          message: &quot;Charging loss above 15%. Check the wallbox meter or battery capacity.&quot;
+</code></pre>
+<p><strong>Pre-heat on weekdays:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - preheat before commute
+    trigger:
+      - platform: time
+        at: &quot;07:15:00&quot;
+    condition:
+      - condition: time
+        weekday: [mon, tue, wed, thu, fri]
+      - condition: numeric_state
+        entity_id: sensor.my_bz4x_battery_level
+        above: 30
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.my_bz4x_climate_control
+</code></pre>
+<p><strong>80% reminder during DC charging:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - 80 percent reached
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.my_bz4x_battery_level
+        above: 79
+    condition:
+      - condition: state
+        entity_id: binary_sensor.my_bz4x_charging
+        state: &quot;on&quot;
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          message: &quot;bZ4X is above 80%. Stop fast charging if that was your plan.&quot;
+</code></pre>
+<h2 id="96-mqtt-troubleshooting">9.6 MQTT troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No device</td>
+<td><code>docker logs</code> for <code>MQTT connected</code>; <code>mosquitto_sub -t 'homeassistant/#' -v</code></td>
+</tr>
+<tr>
+<td>Entities unavailable</td>
+<td>Container stopped or broker gone; availability is <code>offline</code></td>
+</tr>
+<tr>
+<td>No lock/switch</td>
+<td><code>ENABLE_REMOTE_COMMANDS=true</code> and whether the car supports it</td>
+</tr>
+<tr>
+<td>Meter readings not arriving</td>
+<td>Topic exactly <code>toyota/&lt;VIN&gt;/input/charger_energy</code>; payload numeric in kWh</td>
+</tr>
+<tr>
+<td>Loss stays estimated</td>
+<td>No reading before/after the session, or wrong topic; check the session source</td>
+</tr>
+<tr>
+<td>Duplicate devices</td>
+<td>Two containers with the same client ID; give each instance a unique ID</td>
+</tr>
+</tbody>
+</table>
+<h1 id="10-json-api">10. JSON API</h1>
+<h2 id="101-authentication-and-errors">10.1 Authentication and errors</h2>
+<ul>
+<li><code>/healthz</code> is always anonymous.</li>
+<li>Without <code>DASHBOARD_PASSWORD</code>, the API is open on your trusted network.</li>
+<li>With <code>DASHBOARD_PASSWORD</code>, the same cookie session and authorisation as the UI apply.</li>
+<li>A locked database returns <code>423 Locked</code> with a short JSON message.</li>
+<li>Errors have the form <code>{"error":"code","message":"..."}</code>.</li>
+<li>Rate limiting: manual refresh is 60 seconds per vehicle; Toyota limits remain respected.</li>
+</ul>
+<h2 id="102-endpoints">10.2 Endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/healthz</code></td>
+<td>liveness, <code>status</code>, master-key origin</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles</code></td>
+<td>stored vehicles</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/latest</code></td>
+<td>newest snapshot</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/trips?from=&amp;to=&amp;limit=</code></td>
+<td>trips with energy</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/trips.csv?from=&amp;to=</code></td>
+<td>CSV export</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/energy?days=30</code></td>
+<td>energy report</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/charging/sessions?days=90&amp;limit=</code></td>
+<td>charging sessions</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/charging/{sessionId}/curve</code></td>
+<td>charging curve</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/charging/{sessionId}/meter</code></td>
+<td>manual meter reading</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/energy/charger</code></td>
+<td>cumulative charger meter</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/energy/ambient</code></td>
+<td>ambient temperature</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/refresh?wake=true</code></td>
+<td>manual refresh</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/commands</code></td>
+<td>remote command (opt-in)</td>
+</tr>
+</tbody>
+</table>
+<p>Dates are <code>YYYY-MM-DD</code>; <code>from</code> and <code>to</code> are inclusive. <code>days</code> is a period in days (1–365).</p>
+<h2 id="103-examples">10.3 Examples</h2>
+<p><strong>Vehicles and latest status:</strong></p>
+<pre><code class="language-bash">curl -s http://localhost:8080/api/vehicles | jq
+curl -s http://localhost:8080/api/vehicles/VIN/latest | jq
+</code></pre>
+<p><strong>Trips with energy:</strong></p>
+<pre><code class="language-bash">curl -s &quot;http://localhost:8080/api/vehicles/VIN/trips?from=2026-12-01&amp;to=2026-12-27&amp;limit=50&quot; | jq
+curl -s &quot;http://localhost:8080/api/vehicles/VIN/trips.csv?from=2026-12-01&amp;to=2026-12-27&quot; -o trips.csv
+</code></pre>
+<p><strong>Energy report:</strong></p>
+<pre><code class="language-bash">curl -s &quot;http://localhost:8080/api/vehicles/VIN/energy?days=30&quot; | jq '.summary, .budget'
+</code></pre>
+<p>Short response:</p>
+<pre><code class="language-json">{
+  &quot;summary&quot;: {
+    &quot;sessionCount&quot;: 6,
+    &quot;chargedKwh&quot;: 184.2,
+    &quot;meteredKwh&quot;: 202.8,
+    &quot;lossKwh&quot;: 18.6,
+    &quot;lossPercent&quot;: 9.2,
+    &quot;drivingKwh&quot;: 161.7,
+    &quot;distanceKm&quot;: 903.4,
+    &quot;kwhPer100Km&quot;: 17.9,
+    &quot;cost&quot;: 60.84,
+    &quot;costPer100Km&quot;: 6.73,
+    &quot;lastSessionKwh&quot;: 25.6,
+    &quot;lastSessionLossPercent&quot;: 9.9,
+    &quot;lastSessionPowerKw&quot;: 9.9,
+    &quot;estimatedFullRangeKm&quot;: 436,
+    &quot;lastSessionIsOpen&quot;: false
+  },
+  &quot;budget&quot;: {
+    &quot;drivingKwh&quot;: 161.7,
+    &quot;climateKwh&quot;: 4.8,
+    &quot;standbyKwh&quot;: 9.1,
+    &quot;chargingLossKwh&quot;: 18.6,
+    &quot;totalKwh&quot;: 194.2
+  }
+}
+</code></pre>
+<p><strong>Sessions and curve:</strong></p>
+<pre><code class="language-bash">curl -s &quot;http://localhost:8080/api/vehicles/VIN/charging/sessions?days=90&amp;limit=20&quot; | jq
+curl -s &quot;http://localhost:8080/api/vehicles/VIN/charging/SESSION_ID/curve&quot; | jq '.count, .points[0:3]'
+</code></pre>
+<p><strong>Meter readings and temperature:</strong></p>
+<pre><code class="language-bash">curl -X POST http://localhost:8080/api/vehicles/VIN/charging/SESSION_ID/meter \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;meterKwh&quot;: 28.4}'
+
+curl -X POST http://localhost:8080/api/vehicles/VIN/energy/charger \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;kwh&quot;: 12453.7, &quot;source&quot;: &quot;charger&quot;}'
+
+curl -X POST http://localhost:8080/api/vehicles/VIN/energy/ambient \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;tempC&quot;: 7.5}'
+</code></pre>
+<p><strong>Refresh and commands:</strong></p>
+<pre><code class="language-bash">curl -X POST &quot;http://localhost:8080/api/vehicles/VIN/refresh?wake=false&quot;
+curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;command&quot;:&quot;lock&quot;}'
+</code></pre>
+<p>Remote commands return <code>403</code> when <code>ENABLE_REMOTE_COMMANDS</code> is off and <code>502</code> on a Toyota error.</p>
+<h1 id="11-configuration-reference">11. Configuration reference</h1>
+<h2 id="111-environment-variables">11.1 Environment variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TOYOTA_USERNAME</code></td>
+<td>—</td>
+<td>MyToyota e-mail</td>
+</tr>
+<tr>
+<td><code>TOYOTA_PASSWORD</code></td>
+<td>—</td>
+<td>MyToyota password</td>
+</tr>
+<tr>
+<td><code>TOYOTA_API_KEY</code></td>
+<td>public OneApp key</td>
+<td>Override if Toyota rotates it</td>
+</tr>
+<tr>
+<td><code>TOYOTA_TIMEOUT_SECONDS</code></td>
+<td><code>60</code></td>
+<td>HTTP timeout</td>
+</tr>
+<tr>
+<td><code>DASHBOARD_DATA_DIR</code></td>
+<td><code>/data</code></td>
+<td>Database, token cache and master.key</td>
+</tr>
+<tr>
+<td><code>SHARPCOREDB_PASSWORD</code></td>
+<td>unset</td>
+<td>Master key; strongest option</td>
+</tr>
+<tr>
+<td><code>DASHBOARD_PASSWORD</code></td>
+<td>unset</td>
+<td>UI/API login</td>
+</tr>
+<tr>
+<td><code>ENABLE_REMOTE_COMMANDS</code></td>
+<td><code>false</code></td>
+<td>Lock/climate/charge_now</td>
+</tr>
+<tr>
+<td><code>SYNC_INTERVAL_MINUTES</code></td>
+<td><code>5</code></td>
+<td>Poll interval</td>
+</tr>
+<tr>
+<td><code>TRIP_LOOKBACK_DAYS</code></td>
+<td><code>30</code></td>
+<td>Trip import window</td>
+</tr>
+<tr>
+<td><code>SNAPSHOT_RETENTION_DAYS</code></td>
+<td><code>365</code></td>
+<td>Snapshot retention</td>
+</tr>
+<tr>
+<td><code>SERVICE_INTERVAL_KM</code></td>
+<td><code>15000</code></td>
+<td>Service reminder</td>
+</tr>
+<tr>
+<td><code>EV_BATTERY_CAPACITY_KWH</code></td>
+<td><code>64</code></td>
+<td>Fallback capacity</td>
+</tr>
+<tr>
+<td><code>ELECTRICITY_PRICE_PER_KWH</code></td>
+<td><code>0.30</code></td>
+<td>Price per kWh</td>
+</tr>
+<tr>
+<td><code>EV_AC_EFFICIENCY</code></td>
+<td><code>88</code></td>
+<td>AC efficiency (%)</td>
+</tr>
+<tr>
+<td><code>EV_DC_EFFICIENCY</code></td>
+<td><code>95</code></td>
+<td>DC efficiency (%)</td>
+</tr>
+<tr>
+<td><code>ENERGY_LOOKBACK_DAYS</code></td>
+<td><code>90</code></td>
+<td>Analysis window (max. 120)</td>
+</tr>
+<tr>
+<td><code>MAP_TILES</code></td>
+<td><code>true</code></td>
+<td>OSM tiles under the route map</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__HOST</code></td>
+<td>unset</td>
+<td>Broker host; empty = off</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__PORT</code></td>
+<td><code>1883</code></td>
+<td>Broker port</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__USERNAME</code></td>
+<td>unset</td>
+<td>Broker user</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__PASSWORD</code></td>
+<td>unset</td>
+<td>Broker password</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__DISCOVERY_PREFIX</code></td>
+<td><code>homeassistant</code></td>
+<td>Discovery prefix</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__BASE_TOPIC</code></td>
+<td><code>toyota</code></td>
+<td>State prefix</td>
+</tr>
+<tr>
+<td><code>TZ</code></td>
+<td>system</td>
+<td>Local-time display</td>
+</tr>
+<tr>
+<td><code>ASPNETCORE_HTTP_PORTS</code></td>
+<td><code>8080</code></td>
+<td>Listen port in the container</td>
+</tr>
+</tbody>
+</table>
+<p>Development only: <code>TOYOTA_CREDENTIALS_DIR</code> points to a directory with
+<code>ToyotaClientUsername.txt</code> and <code>ToyotaClientPassword.txt</code>; in Production this is ignored.</p>
+<h2 id="112-add-on-options">11.2 Add-on options</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toyota_username</code> / <code>toyota_password</code></td>
+<td>str/password</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>database_password</code></td>
+<td>password</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>dashboard_password</code></td>
+<td>password</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>enable_remote_commands</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>sync_interval_minutes</code></td>
+<td>int 1–1440</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>trip_lookback_days</code></td>
+<td>int 1–120</td>
+<td><code>30</code></td>
+</tr>
+<tr>
+<td><code>snapshot_retention_days</code></td>
+<td>int 7–3650</td>
+<td><code>365</code></td>
+</tr>
+<tr>
+<td><code>service_interval_km</code></td>
+<td>int</td>
+<td><code>15000</code></td>
+</tr>
+<tr>
+<td><code>ev_battery_capacity_kwh</code></td>
+<td>float 5–250</td>
+<td><code>64</code></td>
+</tr>
+<tr>
+<td><code>electricity_price_per_kwh</code></td>
+<td>float 0–10</td>
+<td><code>0.30</code></td>
+</tr>
+<tr>
+<td><code>ev_ac_efficiency</code></td>
+<td>float 50–100</td>
+<td><code>88</code></td>
+</tr>
+<tr>
+<td><code>ev_dc_efficiency</code></td>
+<td>float 50–100</td>
+<td><code>95</code></td>
+</tr>
+<tr>
+<td><code>energy_lookback_days</code></td>
+<td>int 7–120</td>
+<td><code>90</code></td>
+</tr>
+<tr>
+<td><code>mqtt_host</code></td>
+<td>str</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>mqtt_port</code></td>
+<td>port</td>
+<td><code>1883</code></td>
+</tr>
+<tr>
+<td><code>mqtt_username</code> / <code>mqtt_password</code></td>
+<td>str/password</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>mqtt_discovery_prefix</code></td>
+<td>str</td>
+<td><code>homeassistant</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="113-precedence">11.3 Precedence</h2>
+<pre><code class="language-text">Settings in the database
+    &gt; environment variables
+        &gt; add-on options (/data/options.json)
+            &gt; appsettings.json
+</code></pre>
+<p>The UI shows the effective source under <strong>Toyota account</strong>. A stored account overrides the env
+values; "Remove stored account" disables them again.</p>
+<h2 id="114-retention-and-storage">11.4 Retention and storage</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Retention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshots</td>
+<td><code>SNAPSHOT_RETENTION_DAYS</code> (365)</td>
+</tr>
+<tr>
+<td>Sync runs</td>
+<td>30 days</td>
+</tr>
+<tr>
+<td>Sessions, meter readings, temperatures</td>
+<td>follow snapshot retention</td>
+</tr>
+<tr>
+<td>Trips</td>
+<td>unlimited (small)</td>
+</tr>
+<tr>
+<td>Overrides</td>
+<td>kept</td>
+</tr>
+</tbody>
+</table>
+<p>At 5-minute polling, about 288 snapshots per day are produced. Increase the interval to 10–15 minutes
+to save Toyota limits or disk space; charging sessions and trips keep working, only the resolution
+gets coarser.</p>
+<h2 id="115-recommended-tuning">11.5 Recommended tuning</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raspberry Pi / NAS</td>
+<td><code>SYNC_INTERVAL_MINUTES=10</code>, retention 365</td>
+</tr>
+<tr>
+<td>Energy analysis only</td>
+<td><code>ENERGY_LOOKBACK_DAYS=90</code>, <code>MAP_TILES=false</code></td>
+</tr>
+<tr>
+<td>Heavy user / many trips</td>
+<td>retention 730, but watch DB size</td>
+</tr>
+<tr>
+<td>Toyota rate limit</td>
+<td>interval 10–15 min; no <code>wake</code> in the background</td>
+</tr>
+<tr>
+<td>Two cars</td>
+<td>one account, both VINs; separate capacity per car</td>
+</tr>
+<tr>
+<td>Frequently changing price</td>
+<td>publish <code>electricity_price</code> via MQTT</td>
+</tr>
+</tbody>
+</table>
+<h1 id="12-management-backup-and-upgrades">12. Management, backup and upgrades</h1>
+<h2 id="121-logs-and-health">12.1 Logs and health</h2>
+<pre><code class="language-bash">docker compose logs -f --tail=200
+curl -s http://localhost:8080/healthz | jq
+</code></pre>
+<p><code>/healthz</code> reports, among other things:</p>
+<ul>
+<li><code>status</code>: <code>healthy</code>, <code>degraded</code> or <code>locked</code>;</li>
+<li>the master-key origin (<code>Environment</code>, <code>Configuration</code>, <code>KeyFile</code>, <code>GeneratedKeyFile</code>, <code>Missing</code>);</li>
+<li>whether the database is reachable.</li>
+</ul>
+<p>The container health check uses the same route through <code>dotnet … --healthcheck</code>; there is no curl in
+the image.</p>
+<h2 id="122-backup-and-restore">12.2 Backup and restore</h2>
+<p>Stop the container so the database file is consistent:</p>
+<pre><code class="language-bash">docker compose stop
+tar -czf toyota-backup-$(date +%F).tgz data/
+docker compose start
+</code></pre>
+<p>Restore:</p>
+<pre><code class="language-bash">docker compose stop
+tar -xzf toyota-backup-YYYY-MM-DD.tgz
+docker compose start
+</code></pre>
+<p>The database is AES-256-GCM encrypted. Without <code>SHARPCOREDB_PASSWORD</code> or <code>master.key</code>, a backup
+cannot be opened. Store the key separately from the backup.</p>
+<h2 id="123-upgrading">12.3 Upgrading</h2>
+<pre><code class="language-bash">docker compose pull
+docker compose up -d
+</code></pre>
+<p>The schema is applied idempotently at startup. New tables appear automatically; existing snapshots
+and trips are preserved. Always make a backup before a large jump.</p>
+<p>The published image has tags:</p>
+<ul>
+<li><code>latest</code> — newest <code>master</code>;</li>
+<li><code>1.2.0</code> — version;</li>
+<li><code>sha-&lt;commit&gt;</code> — reproducible.</li>
+</ul>
+<p>For production, prefer a version tag or digest over <code>latest</code>.</p>
+<h2 id="124-resource-usage-and-database-size">12.4 Resource usage and database size</h2>
+<ul>
+<li>Image: about 398 MB.</li>
+<li>RAM: 150–400 MB in normal use, depending on Blazor sessions.</li>
+<li>Database: mostly snapshots. 5-minute polling ≈ 288 rows per day; 365 days ≈ 105k rows.</li>
+<li>Increase the interval or lower retention if disk space is a problem.</li>
+<li>Do not run two containers on the same <code>/data</code> directory; SharpCoreDB is single-writer.</li>
+</ul>
+<h2 id="125-resetting">12.5 Resetting</h2>
+<p>For a full reset, remove the container and the data directory. This is irreversible:</p>
+<pre><code class="language-bash">docker compose down
+rm -rf data/        # note: database + master.key are gone
+docker compose up -d
+</code></pre>
+<h1 id="13-security-and-privacy">13. Security and privacy</h1>
+<h2 id="131-database-and-secrets">13.1 Database and secrets</h2>
+<ul>
+<li>SharpCoreDB file: AES-256-GCM.</li>
+<li>Toyota and MQTT passwords: extra AES-256-GCM layer with PBKDF2-SHA256 (210,000 iterations,
+  per-install salt), on top of the database encryption.</li>
+<li>Passwords are never logged, never shown again and never returned by the API.</li>
+<li>The master key comes from env, add-on option, <code>master.key</code> or the unlock screen.</li>
+<li>Without a key the app starts <strong>locked</strong>; the API answers <code>423</code>.</li>
+</ul>
+<h2 id="132-web-security">13.2 Web security</h2>
+<ul>
+<li>SafeWebCore Blazor/WebSocket preset: CSP with nonce, HSTS, frame-ancestors, A+ headers.</li>
+<li>No third-party assets except optional OpenStreetMap tiles.</li>
+<li><code>MAP_TILES=false</code> removes the CSP exception and the external tile requests.</li>
+<li>No inline styles; the gauge and charts use SVG/progress elements.</li>
+<li>Optional cookie login with constant-time comparison and 12-hour sliding expiry.</li>
+<li>Remote commands are opt-in and require confirmation.</li>
+</ul>
+<h2 id="133-what-leaves-the-container">13.3 What leaves the container?</h2>
+<table>
+<thead>
+<tr>
+<th>Destination</th>
+<th>When</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toyota</td>
+<td>every sync</td>
+<td>account, VIN, status</td>
+</tr>
+<tr>
+<td>MQTT broker</td>
+<td>on publish</td>
+<td>status, energy, location in the JSON dump</td>
+</tr>
+<tr>
+<td>OpenStreetMap</td>
+<td>when you open a route and <code>MAP_TILES=true</code></td>
+<td>tile requests with the raw map area</td>
+</tr>
+<tr>
+<td>Weather/charger</td>
+<td>only when you publish it</td>
+<td>temperature/kWh via MQTT</td>
+</tr>
+</tbody>
+</table>
+<p>There is no analytics, telemetry or cloud service from the authors. The JSON dump contains location
+and energy; only use an MQTT broker you trust.</p>
+<h2 id="134-toyota-api-and-12v-battery">13.4 Toyota API and 12V battery</h2>
+<ul>
+<li>The dashboard reads the gateway cache by default; it does not wake the car for every poll.</li>
+<li>Only a manual refresh with <code>wake=true</code> requests a real wake.</li>
+<li>Polling too aggressively can cause Toyota rate limits or 12V drain. Use 5–15 minutes.</li>
+<li>Remote commands can physically operate the car; use them deliberately.</li>
+</ul>
+<h2 id="135-reporting-vulnerabilities">13.5 Reporting vulnerabilities</h2>
+<p>Report security issues privately via
+<a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new">https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new</a>, not in a public issue.
+See <a href="../SECURITY.md">SECURITY.md</a>.</p>
+<h1 id="14-troubleshooting">14. Troubleshooting</h1>
+<h2 id="141-symptoms-and-solutions">14.1 Symptoms and solutions</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toyota login fails</td>
+<td>wrong password, MFA, region</td>
+<td>check the MyToyota website; use an EU account; inspect logs</td>
+</tr>
+<tr>
+<td>No vehicles</td>
+<td>account without a car or API error</td>
+<td><code>/api/vehicles</code>, logs for 401/403</td>
+</tr>
+<tr>
+<td>Everything stays empty</td>
+<td>first sync not finished</td>
+<td>wait or press <strong>Refresh now</strong></td>
+</tr>
+<tr>
+<td><code>Stale</code> badge</td>
+<td>car asleep or stale gateway cache</td>
+<td>manual refresh; do not force a 12V wake</td>
+</tr>
+<tr>
+<td>Database locked</td>
+<td>no master key</td>
+<td><code>SHARPCOREDB_PASSWORD</code> or <code>/unlock</code></td>
+</tr>
+<tr>
+<td>Wrong master password</td>
+<td>different key than at creation</td>
+<td>use the original key; the database cannot be opened without it</td>
+</tr>
+<tr>
+<td>API <code>423</code></td>
+<td>database locked</td>
+<td>unlock in the UI</td>
+</tr>
+<tr>
+<td>API <code>401</code></td>
+<td>login required</td>
+<td>sign in or remove <code>DASHBOARD_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Refresh <code>429</code></td>
+<td>throttle</td>
+<td>wait 60 seconds</td>
+</tr>
+<tr>
+<td>No MQTT device</td>
+<td>broker/credentials/discovery</td>
+<td>logs for <code>MQTT connected</code>; <code>mosquitto_sub</code></td>
+</tr>
+<tr>
+<td>No charging sessions</td>
+<td>no active <code>CHARGING</code> snapshot</td>
+<td>check sync interval and Toyota status</td>
+</tr>
+<tr>
+<td>Loss stays <code>estimated</code></td>
+<td>no meter reading before/after session</td>
+<td>wallbox counter or manual value</td>
+</tr>
+<tr>
+<td>No temperature buckets</td>
+<td>no ambient input</td>
+<td>publish <code>input/ambient_temperature</code></td>
+</tr>
+<tr>
+<td>No charging curve</td>
+<td>too few snapshots/SOC steps</td>
+<td>check after a longer session; DC works better</td>
+</tr>
+<tr>
+<td>Container unhealthy</td>
+<td>app not starting or DB/port</td>
+<td><code>docker logs</code>, <code>/healthz</code>, data directory permissions</td>
+</tr>
+<tr>
+<td>Port unreachable</td>
+<td>host port taken/firewall</td>
+<td>choose another host port, check firewall</td>
+</tr>
+<tr>
+<td>High CPU/memory</td>
+<td>too-short sync, large DB, many tabs</td>
+<td>raise interval, lower retention, restart container</td>
+</tr>
+<tr>
+<td>Remote command <code>403</code></td>
+<td>commands off</td>
+<td><code>ENABLE_REMOTE_COMMANDS=true</code></td>
+</tr>
+<tr>
+<td>HA add-on no UI</td>
+<td>ingress/port</td>
+<td>Open Web UI; check add-on log</td>
+</tr>
+</tbody>
+</table>
+<h2 id="142-useful-commands">14.2 Useful commands</h2>
+<pre><code class="language-bash">docker compose ps
+docker compose logs -f --tail=200
+docker exec -it toyota-dashboard dotnet SharpToyotaClient.Dashboard.dll --healthcheck
+curl -s http://localhost:8080/healthz | jq
+curl -s http://localhost:8080/api/vehicles | jq
+mosquitto_sub -h &lt;broker&gt; -t 'homeassistant/#' -v
+mosquitto_sub -h &lt;broker&gt; -t 'toyota/&lt;vin&gt;/state' -v
+</code></pre>
+<h2 id="143-common-misconceptions">14.3 Common misconceptions</h2>
+<ul>
+<li><strong>"The loss is 0%"</strong> — there is no meter and the estimate is (almost) equal to battery energy;
+  check the source badge.</li>
+<li><strong>"My consumption is 12 kWh/100 km"</strong> — check the capacity; a too-low capacity produces too-low kWh
+  and therefore too-low consumption.</li>
+<li><strong>"The curve is empty"</strong> — SOC changes in whole percent; a short AC session has too few positive
+  intervals.</li>
+<li><strong>"The car is offline"</strong> — Toyota's gateway cache can be stale; the dashboard shows that as stale,
+  not as an error.</li>
+</ul>
+<h1 id="15-development-and-tests">15. Development and tests</h1>
+<h2 id="151-requirements">15.1 Requirements</h2>
+<ul>
+<li>.NET SDK <strong>11.0.101</strong> (see <code>global.json</code>)</li>
+<li>C# 15</li>
+<li>Node is not needed for the dashboard UI</li>
+<li>Python 3 with <code>markdown</code>, <code>pypdf</code> and <code>fpdf2</code> for the PDF manual</li>
+<li>Chrome or Edge for PDF generation</li>
+</ul>
+<h2 id="152-building-and-testing">15.2 Building and testing</h2>
+<pre><code class="language-bash">dotnet build SharpToyotaClient.slnx
+dotnet test tests/SharpToyotaClient.Dashboard.Tests
+dotnet test tests/SharpToyotaClient.Tests --filter &quot;FullyQualifiedName~OfflineUnitTests&quot;
+</code></pre>
+<p>The dashboard suite contains 119 offline tests (EV engine, repositories, MQTT payloads, page
+rendering, security). The client suite has 10 offline unit tests; integration tests require Toyota
+credentials.</p>
+<h2 id="153-running-locally">15.3 Running locally</h2>
+<pre><code class="language-powershell">.\scripts\run-dashboard-dev.ps1
+</code></pre>
+<p>Or manually:</p>
+<pre><code class="language-powershell">$env:SHARPCOREDB_PASSWORD = &quot;local-dev-password&quot;
+$env:DASHBOARD_DATA_DIR   = &quot;$env:TEMP\toyota-dash-data&quot;
+dotnet run --project src/SharpToyotaClient.Dashboard
+</code></pre>
+<p>Without Toyota credentials the app still starts; <code>/healthz</code> is <code>degraded</code> and the sync fails with a
+clear message.</p>
+<h2 id="154-project-structure">15.4 Project structure</h2>
+<pre><code class="language-text">src/
+  SharpToyotaClient/                 # Toyota client library
+  SharpToyotaClient.Dashboard/       # Blazor + SharpCoreDB + MQTT
+    Components/Pages/                # Home, Energy, Trips, Statistics, Settings
+    Data/                            # records, schema, repositories, EV profiles
+    Services/                        # sync, EV engine, analytics, HA
+    Endpoints/                       # JSON API and health
+  SharpToyotaClient.Demo.Console.App/
+tests/
+  SharpToyotaClient.Tests/
+  SharpToyotaClient.Dashboard.Tests/
+docs/
+  MANUAL.md                          # Dutch manual source
+  MANUAL-EN.md                       # English manual source
+  manual.css                         # print stylesheet
+  *.md                               # detailed documentation
+scripts/
+  build-manual.py                    # Markdown -&gt; HTML -&gt; PDF
+  build-manual.ps1
+</code></pre>
+<h2 id="155-regenerating-the-manual">15.5 Regenerating the manual</h2>
+<p>Dutch PDF (default):</p>
+<pre><code class="language-powershell">python scripts/build-manual.py
+# or:
+.\scripts\build-manual.ps1
+</code></pre>
+<p>English PDF:</p>
+<pre><code class="language-powershell">python scripts/build-manual.py --language en
+</code></pre>
+<p>The script reads the version from the dashboard csproj, writes <code>docs/manual.html</code> (or
+<code>docs/manual-en.html</code>), prints to PDF with Chrome/Edge, stamps page numbers and writes
+<code>docs/SharpToyotaDashboard-Manual-&lt;version&gt;.pdf</code> or
+<code>docs/SharpToyotaDashboard-Manual-EN-&lt;version&gt;.pdf</code>.</p>
+<p>Options:</p>
+<pre><code class="language-bash">python scripts/build-manual.py --output docs/manual-preview.pdf --no-stamp
+python scripts/build-manual.py --language en --output docs/manual-en-preview.pdf --no-stamp
+python scripts/build-manual.py --browser &quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;
+</code></pre>
+<h2 id="156-publishing-the-container">15.6 Publishing the container</h2>
+<p>The workflow <code>.github/workflows/container.yml</code> builds and pushes on a push to <code>master</code>:</p>
+<ul>
+<li>platforms <code>linux/amd64</code> and <code>linux/arm64</code>;</li>
+<li>tags <code>latest</code>, version and <code>sha-&lt;commit&gt;</code>;</li>
+<li>the GHCR package is made public;</li>
+<li>buildx cache through GitHub Actions.</li>
+</ul>
+<p>Locally:</p>
+<pre><code class="language-bash">docker build -t ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:dev .
+docker run --rm -p 8080:8080 -e SHARPCOREDB_PASSWORD=test ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:dev
+</code></pre>
+<h2 id="157-conventions">15.7 Conventions</h2>
+<ul>
+<li>Async all the way, <code>CancellationToken</code> on all I/O.</li>
+<li>Nullable reference types enabled.</li>
+<li>XML docs on public types/methods.</li>
+<li>Pure calculations in <code>EvEnergy</code>; no database/network in that class.</li>
+<li>New derived data belongs in a repository and must be idempotently reconstructable.</li>
+<li>New MQTT payloads and pages get offline tests.</li>
+</ul>
+<h1 id="16-faq-and-glossary">16. FAQ and glossary</h1>
+<h2 id="161-frequently-asked-questions">16.1 Frequently asked questions</h2>
+<p><strong>Does this work with a Toyota EV other than the bZ4X?</strong>
+Yes, as long as the MyToyota API provides usable EV status. The dashboard uses a generic model; the
+EV profile only fills defaults (choose the correct trim or set the usable capacity per car).</p>
+<p><strong>Does it work with a hybrid or petrol car?</strong>
+Technically the client can fetch data, but the dashboard is EV-first: fuel fields are not shown or
+exported. Without SOC/charging data the energy views stay empty.</p>
+<p><strong>Does it plan routes like ABRP?</strong>
+No. It measures and analyses your actual use, charging loss, charging curve and battery condition. It
+is a dashboard, not a route planner.</p>
+<p><strong>How accurate is it?</strong>
+The biggest uncertainties are battery capacity and 1% SOC resolution. With a correct capacity and a
+wallbox counter, charging loss is well measurable; without a meter it is an estimate.</p>
+<p><strong>Does it send data to the cloud?</strong>
+Only to Toyota (for the API), your own MQTT broker and optionally OpenStreetMap for map tiles. There
+is no analytics or telemetry service from the authors.</p>
+<p><strong>Does it increase 12V drain?</strong>
+The dashboard reads the gateway cache by default and does not wake the car for every poll. Only a
+manual refresh with <code>wake=true</code> requests a real wake. Polling too frequently is unwise anyway.</p>
+<p><strong>Why is my charging loss 0 or estimated?</strong>
+Without a wallbox counter or manual meter reading there is no measured energy. The badge shows the
+source. See chapter 8.</p>
+<p><strong>Can I track multiple cars?</strong>
+Yes, on one Toyota account. Each vehicle gets its own snapshots, sessions, profile and MQTT device.</p>
+<p><strong>Does it work as a Home Assistant app?</strong>
+Yes, as an add-on and as a standalone Docker container with MQTT discovery.</p>
+<p><strong>Can I use it without MQTT?</strong>
+Yes. The web app and API work fully; only the HA integration and input topics are unavailable.</p>
+<p><strong>How do I export data?</strong>
+Trips as CSV through the button or <code>/api/vehicles/{vin}/trips.csv</code>. The full JSON state is on MQTT.</p>
+<p><strong>How do I delete everything?</strong>
+Stop the container and remove the data directory. That erases database, key and history. Make a
+backup first.</p>
+<p><strong>Do I need to update the container every time?</strong>
+No. <code>docker compose pull &amp;&amp; docker compose up -d</code> is enough; the workflow publishes new images.</p>
+<p><strong>Why is fuel consumption not in the CSV?</strong>
+Because the dashboard is EV-first. The CSV contains <code>energy_kwh</code> and <code>kwh_per_100km</code>.</p>
+<h2 id="162-glossary">16.2 Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SOC</strong></td>
+<td>State of Charge: battery percentage</td>
+</tr>
+<tr>
+<td><strong>Usable / gross</strong></td>
+<td>Net kWh you can use vs. total pack capacity</td>
+</tr>
+<tr>
+<td><strong>kWh/100 km</strong></td>
+<td>Energy consumption, the EV counterpart of l/100 km</td>
+</tr>
+<tr>
+<td><strong>AC / DC</strong></td>
+<td>Alternating current (home/wallbox) vs. direct current (fast charging)</td>
+</tr>
+<tr>
+<td><strong>Charging loss</strong></td>
+<td>Energy delivered by the charger that does not reach the battery</td>
+</tr>
+<tr>
+<td><strong>Meter reading</strong></td>
+<td>Cumulative kWh counter of the charger</td>
+</tr>
+<tr>
+<td><strong>Vampire drain / standby</strong></td>
+<td>Energy loss while the car is parked</td>
+</tr>
+<tr>
+<td><strong>Preconditioning</strong></td>
+<td>Preparing climate/battery before departure or fast charging</td>
+</tr>
+<tr>
+<td><strong>Taper</strong></td>
+<td>Reduction of charging power at higher SOC</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>Lightweight messaging protocol for HA and IoT</td>
+</tr>
+<tr>
+<td><strong>Retained</strong></td>
+<td>Broker keeps the last message for new subscribers</td>
+</tr>
+<tr>
+<td><strong>Discovery</strong></td>
+<td>HA creates entities automatically from a config topic</td>
+</tr>
+<tr>
+<td><strong>JSON dump</strong></td>
+<td>Complete state of one car on one topic</td>
+</tr>
+<tr>
+<td><strong>Snapshot</strong></td>
+<td>One status measurement at a point in time</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>Continuous charging period</td>
+</tr>
+<tr>
+<td><strong>Bucket</strong></td>
+<td>Grouped temperature or speed class</td>
+</tr>
+<tr>
+<td><strong>Master key</strong></td>
+<td>Password that decrypts the database</td>
+</tr>
+<tr>
+<td><strong>Retention</strong></td>
+<td>How long history is kept</td>
+</tr>
+<tr>
+<td><strong>WLTP / reference</strong></td>
+<td>Standardised consumption as a comparison point</td>
+</tr>
+<tr>
+<td><strong>BMS / SoH</strong></td>
+<td>Battery Management System / State of Health; the dashboard only estimates indirectly</td>
+</tr>
+</tbody>
+</table>
+<h1 id="appendix-a-first-installation-checklist">Appendix A — First-installation checklist</h1>
+<ul>
+<li>[ ] Docker/Compose present; correct architecture (amd64/arm64).</li>
+<li>[ ] <code>.env</code> with Toyota account and a strong <code>SHARPCOREDB_PASSWORD</code>.</li>
+<li>[ ] <code>docker compose up -d</code> and <code>/healthz</code> = 200.</li>
+<li>[ ] First sync returns a vehicle and a snapshot.</li>
+<li>[ ] <strong>Settings → EV energy</strong>: profile, capacity, price, AC/DC efficiency.</li>
+<li>[ ] Optional: MQTT configured and the HA device appeared.</li>
+<li>[ ] Optional: wallbox counter on <code>input/charger_energy</code>.</li>
+<li>[ ] Optional: ambient temperature on <code>input/ambient_temperature</code>.</li>
+<li>[ ] Backup of <code>data/</code> and the master key made.</li>
+<li>[ ] Remote commands enabled only if you really need them.</li>
+</ul>
+<h1 id="appendix-b-mqtt-quick-reference">Appendix B — MQTT quick reference</h1>
+<pre><code class="language-text">State:     toyota/&lt;vin&gt;/sensor/&lt;object&gt;
+Binary:    toyota/&lt;vin&gt;/binary_sensor/&lt;object&gt;
+Location:  toyota/&lt;vin&gt;/device_tracker/location
+Lock:      toyota/&lt;vin&gt;/lock/state  /  set
+Climate:   toyota/&lt;vin&gt;/switch/climate/state  /  set
+Refresh:   toyota/&lt;vin&gt;/button/refresh/set
+Dump:      toyota/&lt;vin&gt;/state
+Inputs:    toyota/&lt;vin&gt;/input/charger_energy
+           toyota/&lt;vin&gt;/input/ambient_temperature
+           toyota/&lt;vin&gt;/input/electricity_price
+Bridge:    toyota/bridge/availability
+</code></pre>
+<h1 id="appendix-c-api-quick-reference">Appendix C — API quick reference</h1>
+<pre><code class="language-text">GET  /healthz
+GET  /api/vehicles
+GET  /api/vehicles/{vin}/latest
+GET  /api/vehicles/{vin}/trips?from=&amp;to=&amp;limit=
+GET  /api/vehicles/{vin}/trips.csv?from=&amp;to=
+GET  /api/vehicles/{vin}/energy?days=30
+GET  /api/vehicles/{vin}/charging/sessions?days=90&amp;limit=
+GET  /api/vehicles/{vin}/charging/{sessionId}/curve
+POST /api/vehicles/{vin}/charging/{sessionId}/meter     {&quot;meterKwh&quot;: 28.4}
+POST /api/vehicles/{vin}/energy/charger                 {&quot;kwh&quot;: 12453.7, &quot;source&quot;: &quot;charger&quot;}
+POST /api/vehicles/{vin}/energy/ambient                 {&quot;tempC&quot;: 7.5}
+POST /api/vehicles/{vin}/refresh?wake=true
+POST /api/vehicles/{vin}/commands                       {&quot;command&quot;: &quot;lock&quot;}
+</code></pre>
+<h1 id="appendix-d-links-and-disclaimer">Appendix D — Links and disclaimer</h1>
+<ul>
+<li>Repository: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient">https://github.com/MPCoreDeveloper/SharpToyotaClient</a></li>
+<li>Container: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/pkgs/container/sharp-toyota-dashboard">https://github.com/MPCoreDeveloper/SharpToyotaClient/pkgs/container/sharp-toyota-dashboard</a></li>
+<li>Issues: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/issues">https://github.com/MPCoreDeveloper/SharpToyotaClient/issues</a></li>
+<li>Security: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new">https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new</a></li>
+<li>Home Assistant: <a href="https://www.home-assistant.io/">https://www.home-assistant.io/</a></li>
+<li>OpenStreetMap: <a href="https://www.openstreetmap.org/copyright">https://www.openstreetmap.org/copyright</a></li>
+</ul>
+<p>This is an independent community project and is not affiliated with, approved by or supported by
+Toyota Motor Corporation. All product names and trademarks are the property of their respective
+owners. Use at your own risk and within the terms of Toyota Connected Services.</p>
+</main>
+</body>
+</html>

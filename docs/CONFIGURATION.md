@@ -76,12 +76,40 @@ The add-on reads `/data/options.json` directly; no s6-overlay or bashio is invol
 |------|--------|
 | Toyota account | e-mail/password (encrypted with an extra AES-GCM layer) |
 | Home Assistant MQTT | host, port, user, password, discovery prefix, base topic |
-| EV energy | usable capacity **per vehicle**, price, AC/DC efficiency |
+| EV energy | EV profile **per vehicle**, usable capacity, price, AC/DC efficiency |
 | Runtime | read-only: paths, key origin, intervals, retention, command state |
 
-Per-vehicle capacity is stored as `energy.capacity_kwh.<VIN>`; a global default lives under
+The selected profile is stored as `energy.profile.<VIN>`; an empty or unknown key falls back to model
+and model-year detection (a 2025+ bZ4X defaults to the 73.1 kWh/11 kW facelift). Per-vehicle capacity
+is stored as `energy.capacity_kwh.<VIN>`; a global default lives under
 `energy.capacity_kwh.default`. Price and efficiency use `energy.price_per_kwh`,
 `energy.ac_efficiency_pct` and `energy.dc_efficiency_pct`.
+
+### EV profile presets
+
+| Key | Vehicle | Usable / gross | AC | DC |
+|-----|---------|----------------|----|----|
+| `bz4x` | bZ4X 2022–2024 (auto) | 64.0 / 71.4 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2022-1phase` | bZ4X 2022–2024 launch | 64.0 / 71.4 | 6.6 kW, 1-phase | 150 kW |
+| `bz4x-2022-launch-edition` | bZ4X 2022 Launch Edition, 20", glass roof | 64.0 / 71.4 | 6.6 kW, 1-phase | 150 kW |
+| `bz4x-2022-launch-edition-3phase` | bZ4X 2022 Launch Edition, 20", glass roof | 64.0 / 71.4 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2022-awd` | bZ4X 2022–2024 AWD | 64.0 / 71.4 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2025-577` | bZ4X 2025+ 57.7 kWh | 54.0 / 57.7 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2025-731-11` | bZ4X 2025+ 73.1 kWh | 69.0 / 73.1 | 11 kW, 3-phase | 150 kW |
+| `bz4x-2025-731-22` | bZ4X 2025+ 73.1 kWh | 69.0 / 73.1 | 22 kW, 3-phase | 150 kW |
+| `bz4x-2025-awd-22` | bZ4X 2025+ AWD 73.1 kWh | 69.0 / 73.1 | 22 kW, 3-phase | 150 kW |
+| `bz4x-touring` | bZ4X Touring 2026 (auto) | 71.0 / 74.7 | 11 kW, 3-phase | 150 kW |
+| `bz4x-touring-awd-22` | bZ4X Touring 2026 AWD | 71.0 / 74.7 | 22 kW, 3-phase | 150 kW |
+| `chrplus` | C-HR+ (auto) | 54.0 / 57.7 | 11 kW, 3-phase | 150 kW |
+| `chrplus-577` | C-HR+ 57.7 kWh | 54.0 / 57.7 | 11 kW, 3-phase | 150 kW |
+| `chrplus-77-11` | C-HR+ 77 kWh | 72.0 / 77.0 | 11 kW, 3-phase | 150 kW |
+| `chrplus-77-22` | C-HR+ 77 kWh | 72.0 / 77.0 | 22 kW, 3-phase | 150 kW |
+| `chrplus-77-awd-22` | C-HR+ AWD 77 kWh | 72.0 / 77.0 | 22 kW, 3-phase | 150 kW |
+
+The reference consumption is 18.3 kWh/100 km for the base bZ4X, 19.4 for the Launch Edition with
+20-inch wheels and glass roof, and 16.6–18.7 for the C-HR+ range. The dashboard only auto-detects the
+model; choose the phase/battery preset that matches the car. A per-vehicle capacity override still
+wins from the preset.
 
 ## Storage and retention
 
@@ -112,7 +140,8 @@ repository query is bounded per vehicle with a `LIMIT`; see
 ## Precedence examples
 
 - Saved Toyota credentials in Settings win from `TOYOTA_USERNAME`/`TOYOTA_PASSWORD`.
-- A per-vehicle capacity wins from the bZ4X profile and `EV_BATTERY_CAPACITY_KWH`.
+- A selected EV profile wins from model detection; a per-vehicle capacity wins from both the profile and
+  `EV_BATTERY_CAPACITY_KWH`.
 - An MQTT electricity price updates `energy.price_per_kwh` in the database and wins from the env value.
 - Environment variables always win from add-on options, which win from `appsettings.json`.
 

@@ -166,7 +166,13 @@ public sealed class EvAnalyticsService(
             .GetSessionsAsync(vin, analysisFrom.AddDays(-2), now, 2000, cancellationToken)
             .ConfigureAwait(false);
 
-        var derived = EvEnergy.EstimateTripEnergy(vin, tripList, history, parameters, now: now);
+        var derived = EvEnergy.EstimateTripEnergy(
+            vin,
+            tripList,
+            history,
+            parameters,
+            fallbackKwhPer100Km: parameters.ReferenceKwhPer100Km ?? EvEnergy.DefaultConsumptionKwhPer100Km,
+            now: now);
         await energy.UpsertTripEnergyAsync(derived, cancellationToken).ConfigureAwait(false);
 
         var periodSessions = allSessions.Where(session => session.StartedUtc >= periodFrom).ToList();

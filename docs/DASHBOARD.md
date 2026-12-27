@@ -4,8 +4,9 @@ A self-hosted web UI for the Toyota Connected Services API, built on the `SharpT
 in this repository. Inspired by [myvehicle-dashboard-for-toyota](https://github.com/stone17/myvehicle-dashboard-for-toyota),
 implemented in modern C# instead of Python.
 
-> **Documentation map:** [manual PDF](SharpToyotaDashboard-Manual-1.2.0.pdf) ·
-> [Dutch manual source](MANUAL.md) · [architecture](DASHBOARD-ARCHITECTURE.md) ·
+> **Documentation map:** [manual PDF (NL)](SharpToyotaDashboard-Manual-1.2.0.pdf) ·
+> [manual PDF (EN)](SharpToyotaDashboard-Manual-EN-1.2.0.pdf) ·
+> [Dutch manual](MANUAL.md) · [English manual](MANUAL-EN.md) · [architecture](DASHBOARD-ARCHITECTURE.md) ·
 > [HTTP API](DASHBOARD-API.md) · [configuration](CONFIGURATION.md) ·
 > [troubleshooting](TROUBLESHOOTING.md) · [development](DEVELOPMENT.md)
 
@@ -114,8 +115,9 @@ capacity (Settings, or `EV_BATTERY_CAPACITY_KWH`):
   `efficiency = battery / metered`; without one, metered energy is `battery / efficiency` and the
   session is labelled `estimated`.
 - **Trip energy** = SOC change between the last snapshot before the trip and the first one after it,
-  accepted only when it implies 3–60 kWh/100 km; otherwise distance × 18 kWh/100 km is used and the
-  row is marked `estimate`.
+  accepted only when it implies 3–60 kWh/100 km; otherwise distance × the profile reference (18.3
+  kWh/100 km for the bZ4X, 19.4 for the Launch Edition, 18.0 without a profile) is used and the row is
+  marked `estimate`.
 - **Energy budget** = driving (trip energy) + climate/standby (SOC drops while parked, split by
   climate state) + charging loss. That surfaces vampire drain and preconditioning separately, which
   route planners do not show.
@@ -124,10 +126,12 @@ capacity (Settings, or `EV_BATTERY_CAPACITY_KWH`):
 - **Estimated full range** = median of `range ÷ SOC%` for samples between 20% and 95% SOC; a slow
   decline over months is an early battery-degradation signal. The Energy page also shows the monthly
   medians with sample counts and the change since the first month.
-- **Model profile (bZ4X)** — when Toyota's model description matches a known profile, its usable
-  capacity (64 kWh), reference consumption (18 kWh/100 km), gross capacity (71.4 kWh) and maximum AC/DC
-  power (11/150 kW) become the defaults. A per-vehicle capacity in Settings always wins; the profile
-  only makes the first report useful without configuration.
+- **EV profile** — Settings stores a per-vehicle profile (`energy.profile.<VIN>`). Automatic mode
+  detects the base model (bZ4X, bZ4X Touring, C-HR+) and supplies usable/gross capacity, reference
+  consumption and maximum AC/DC power. Picker-only presets cover the 2022 1-phase 6.6 kW and 3-phase
+  11 kW cars, the 2025+ 57.7/73.1 kWh batteries with 11 or 22 kW AC, the Touring 74.7 kWh and the
+  C-HR+ 57.7/77 kWh (including AWD). A per-vehicle capacity always wins; the profile only makes the
+  first report useful without configuration.
 - **Charging curve** — for each session the dashboard derives the battery power between consecutive
   snapshots and plots it against SOC (`GET /api/vehicles/{vin}/charging/{sessionId}/curve`). On a bZ4X
   this shows the DC taper above ~60–70%; AC curves are coarser because the car reports SOC in 1% steps.

@@ -15,12 +15,14 @@ The repository also ships **SharpToyotaDashboard**: a self-hosted Blazor dashboa
 add-on) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
 file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/SafeWebCore).
 
-**Nederlandse handleiding:** [PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
-[Markdown](docs/MANUAL.md) · [documentatie-index](docs/README.md)
+**Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
+[English PDF](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf) ·
+[Markdown NL](docs/MANUAL.md) · [Markdown EN](docs/MANUAL-EN.md) ·
+[documentatie-index](docs/README.md)
 
 </div>
 
-## ðŸš— Dashboard (EV-first, new in 2.0)
+## 🚗 Dashboard (EV-first, new in 2.0)
 
 ```bash
 cp .env.example .env          # TOYOTA_USERNAME, TOYOTA_PASSWORD, SHARPCOREDB_PASSWORD
@@ -42,10 +44,11 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 - **Charging loss, measured or honest** — publish a wallbox kWh counter to
   `toyota/<vin>/input/charger_energy` or type a reading per session in the UI. Without a counter the
   loss is estimated with configurable AC/DC efficiency and explicitly labelled *estimated*.
-- **bZ4X-aware** — the known bZ4X profile (64 kWh usable / 71.4 kWh gross, 18 kWh/100 km reference,
-  11 kW AC / 150 kW DC) fills the defaults; override capacity per car in Settings. Every session has a
-  **charging curve** (power vs. SOC) so the DC taper is visible, and the Energy page splits AC and DC
-  loss and peak power.
+- **Toyota EV presets** — pick the exact car per VIN: bZ4X 2022–2024 with 1-phase 6.6 kW or 3-phase
+  11 kW, the 2025+ 57.7/73.1 kWh batteries with 11 or 22 kW AC, the bZ4X Touring 74.7 kWh, and the
+  C-HR+ 57.7/77 kWh (FWD/AWD). The 2022 Launch Edition preset carries the 20-inch/glass-roof
+  calibration of **19.4 kWh/100 km**. Every session has a **charging curve** (power vs. SOC) so the DC
+  taper is visible, and the Energy page splits AC and DC loss and peak power.
 - **Trips** — route map over OpenStreetMap tiles, CSV export with `energy_kwh` and `kwh_per_100km`,
   recurring-route comparison and a service reminder from the odometer trend.
 - Credentials are entered in **Settings** and stored in the encrypted SharpCoreDB (master password from
@@ -63,32 +66,35 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 |----------|---------|----------|
 | Usable battery | **64.0 kWh** | every kWh/loss/cost calculation |
 | Gross battery | 71.4 kWh | reference only |
-| Reference consumption | **18.0 kWh/100 km** | period comparison |
-| Max AC / DC | 11 kW / 150 kW | session context, DC taper |
+| Reference consumption | **18.3 kWh/100 km** | period comparison |
+| Max AC / DC | 11 kW (3-phase) / 150 kW | session context, DC taper |
 
-Override the usable capacity per vehicle when your model year or variant differs.
+Choose a 1-phase, Launch Edition, facelift, Touring or C-HR+ preset in Settings when the car differs;
+the usable capacity stays editable for a calibrated value.
 
 Docs: [Dashboard](docs/DASHBOARD.md) · [Dashboard API](docs/DASHBOARD-API.md) ·
 [Architecture](docs/DASHBOARD-ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) ·
 [Docker](docs/DOCKER.md) · [Home Assistant](docs/HOME_ASSISTANT.md) ·
-[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
+[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF (NL)](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
+[Manual PDF (EN)](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf) ·
 [Spec & plan](specs/001-toyota-dashboard/spec.md)
 
-## ðŸ“‹ Table of Contents
+## 📋 Table of Contents
 
 - [Dashboard](#-dashboard-ev-first-new-in-20)
-- [Manual (PDF)](docs/SharpToyotaDashboard-Manual-1.2.0.pdf)
-- [Features](#features)
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Dependency Injection](#dependency-injection)
-- [Documentation](#documentation)
+- [Manual (PDF, NL)](docs/SharpToyotaDashboard-Manual-1.2.0.pdf)
+- [Manual (PDF, EN)](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf)
+- [Features](#-features)
+- [Installation](#-installation)
+- [Quick Start](#-quick-start)
+- [Dependency Injection](#-dependency-injection)
+- [Documentation](#-documentation)
 - [Container image](#container-image)
-- [Contributing](#contributing)
-- [License](#license)
-- [Disclaimer](#disclaimer)
+- [Contributing](#-contributing)
+- [License](#-license)
+- [Disclaimer](#-disclaimer)
 
-## âœ¨ Features
+## ✨ Features
 
 - **Async-First**: All operations are fully asynchronous with cancellation token support
 - **Fluent Configuration**: Easy, chainable builder pattern for client setup
@@ -99,7 +105,7 @@ Docs: [Dashboard](docs/DASHBOARD.md) · [Dashboard API](docs/DASHBOARD-API.md) �
 - **Error Handling**: Precise exceptions for different failure scenarios
 - **Performance**: Built with .NET 11 and C# 15 for optimal performance
 
-## ðŸ“¦ Installation
+## 📦 Installation
 
 Install the NuGet package:
 
@@ -113,7 +119,7 @@ Or via Package Manager:
 Install-Package SharpToyotaClient
 ```
 
-## ðŸš€ Quick Start
+## 🚀 Quick Start
 
 > **Security note:** The client works out of the box with Toyota's **public** OneApp client
 > identifier (`Constants.PUBLIC_API_KEY`). It is not a credential — it ships with the official
@@ -158,7 +164,7 @@ if (result?.IsSuccess == true)
     Console.WriteLine("Climate control started");
 ```
 
-## ðŸ’‰ Dependency Injection
+## 💉 Dependency Injection
 
 `SharpToyotaClient` ships with built-in support for the [.NET Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options) and `Microsoft.Extensions.DependencyInjection`.
 
@@ -228,12 +234,13 @@ public class VehicleService(IMyToyotaClient client)
 
 For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**.
 
-## ðŸ“š Documentation
+## 📚 Documentation
 
 | Document | Contents |
 |----------|----------|
 | [Documentation index](docs/README.md) | Start page for every doc |
 | [Manual (Dutch)](docs/MANUAL.md) · [PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) | Installatie- en gebruikershandleiding |
+| [Manual (English)](docs/MANUAL-EN.md) · [PDF](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf) | Installation and user guide |
 | [Dashboard](docs/DASHBOARD.md) | Pages, EV model, calculations, JSON API |
 | [Dashboard architecture](docs/DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, MQTT design |
 | [Dashboard API](docs/DASHBOARD-API.md) | HTTP endpoints and examples |
@@ -246,7 +253,7 @@ For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)*
 | [API Reference](docs/API.md) | `IMyToyotaClient` reference |
 | [Architecture (library)](docs/ARCHITECTURE.md) | Client library design |
 
-## ðŸ“ Project Structure
+## 📁 Project Structure
 
 ```
 SharpToyotaClient/
@@ -286,13 +293,13 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 - Runs as non-root `app`, listens on `8080`, persists only `/data`, built-in health check
 
 
-## ðŸ› ï¸ Requirements
+## 🛠️ Requirements
 
 - **.NET 11+** or later
 - **C# 15** (or later)
 - **Toyota Connected Services Account**
 
-## ðŸ§ª Testing
+## 🧪 Testing
 
 To run the test suite:
 
@@ -315,7 +322,7 @@ export TOYOTA_API_KEY=your-api-key
 dotnet test
 ```
 
-## ðŸŽ¯ Supported Features
+## 🎯 Supported Features
 
 ### Vehicle Information
 - Get all associated vehicles
@@ -358,22 +365,22 @@ dotnet test
 ### Notifications
 - Recent vehicle notifications
 
-## ðŸ”’ Security
+## 🔒 Security
 
 - **Never hardcode credentials** - Use environment variables or configuration files
 - **Token caching** is enabled by default but can be disabled if needed
 - **Secure storage** - Consider using Azure Key Vault or similar for sensitive data in production
 - See [SECURITY.md](SECURITY.md) for more details
 
-## ðŸ¤ Contributing
+## 🤝 Contributing
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## ðŸ“œ License
+## 📜 License
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
-Copyright Â© 2026 MPCoreDeveloper
+Copyright © 2026 MPCoreDeveloper
 
 ### Attribution
 
@@ -385,9 +392,9 @@ This project is based on [Abraham.MyToyotaClient](https://github.com/abraham/MyT
 
 Use at your own risk. The authors assume no responsibility for any misuse, damage, or issues arising from the use of this library. Ensure you comply with Toyota's Terms of Service and respect their API usage policies.
 
-## ðŸ“ž Support
+## 📞 Support
 
-- ðŸ› [Report Issues](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
-- ðŸ’¡ [Request Features](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
-- ðŸ“– [View Documentation](docs/)
-- ðŸ“§ [Check Discussions](https://github.com/MPCoreDeveloper/SharpToyotaClient/discussions)
+- 🐛 [Report Issues](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
+- 💡 [Request Features](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
+- 📖 [View Documentation](docs/)
+- 📧 [Check Discussions](https://github.com/MPCoreDeveloper/SharpToyotaClient/discussions)

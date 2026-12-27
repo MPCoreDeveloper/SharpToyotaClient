@@ -159,7 +159,85 @@ public sealed class EvInsightsTests
         Assert.Equal("bz4x", VehicleProfile.ForModel("Toyota bZ4X AWD")!.Key);
         Assert.Equal("bz4x", VehicleProfile.ForModel("D-SUV EV")!.Key);
         Assert.Equal(64, VehicleProfile.ForModel("bZ4X")!.UsableBatteryKwh, 1);
+        Assert.Equal(18.3, VehicleProfile.ForModel("bZ4X")!.ReferenceKwhPer100Km, 1);
         Assert.Null(VehicleProfile.ForModel("Yaris Cross"));
+    }
+
+    [Fact]
+    public void Specific_models_are_not_classified_as_a_plain_bZ4X()
+    {
+        Assert.Equal("bz4x-touring", VehicleProfile.ForModel("Toyota bZ4X Touring")!.Key);
+        Assert.Equal("bz4x-touring", VehicleProfile.ForModel("bZ Touring")!.Key);
+        Assert.Equal("chrplus", VehicleProfile.ForModel("Toyota C-HR+")!.Key);
+        Assert.Equal("chrplus", VehicleProfile.ForModel("C-HR Plus")!.Key);
+    }
+
+    [Fact]
+    public void A_known_model_year_selects_the_facelift_battery()
+    {
+        Assert.Equal("bz4x", VehicleProfile.ForModel("bZ4X", 2024)!.Key);
+        Assert.Equal("bz4x-2025-731-11", VehicleProfile.ForModel("bZ4X", 2025)!.Key);
+        Assert.Equal("bz4x-2025-731-11", VehicleProfile.ForModel("D-SUV EV", 2026)!.Key);
+        Assert.Equal("bz4x-touring", VehicleProfile.ForModel("bZ4X Touring", 2026)!.Key);
+        Assert.Equal(69, VehicleProfile.ForModel("bZ4X", 2025)!.UsableBatteryKwh, 1);
+    }
+
+    [Fact]
+    public void The_launch_edition_preset_carries_the_owner_calibration()
+    {
+        var profile = VehicleProfile.ForKey("bz4x-2022-launch-edition");
+
+        Assert.NotNull(profile);
+        Assert.Equal(64, profile!.UsableBatteryKwh, 1);
+        Assert.Equal(71.4, profile.GrossBatteryKwh, 1);
+        Assert.Equal(19.4, profile.ReferenceKwhPer100Km, 1);
+        Assert.Equal(6.6, profile.MaxAcPowerKw, 1);
+        Assert.Equal(1, profile.AcPhases!.Value);
+        Assert.Contains("20", profile.DisplayName, StringComparison.Ordinal);
+        Assert.Contains("glass roof", profile.DisplayName, StringComparison.Ordinal);
+        Assert.Contains("19.4", profile.Notes!, StringComparison.Ordinal);
+
+        var threePhase = VehicleProfile.ForKey("bz4x-2022-launch-edition-3phase")!;
+        Assert.Equal(19.4, threePhase.ReferenceKwhPer100Km, 1);
+        Assert.Equal(11, threePhase.MaxAcPowerKw, 1);
+        Assert.Equal(3, threePhase.AcPhases!.Value);
+    }
+
+    [Fact]
+    public void Presets_cover_the_facelift_batteries_chrplus_and_77_kwh_variant()
+    {
+        Assert.Equal(54, VehicleProfile.ForKey("bz4x-2025-577")!.UsableBatteryKwh, 1);
+        Assert.Equal(57.7, VehicleProfile.ForKey("bz4x-2025-577")!.GrossBatteryKwh, 1);
+        Assert.Equal(69, VehicleProfile.ForKey("bz4x-2025-731-22")!.UsableBatteryKwh, 1);
+        Assert.Equal(22, VehicleProfile.ForKey("bz4x-2025-731-22")!.MaxAcPowerKw, 1);
+
+        var chrPlus77 = VehicleProfile.ForKey("chrplus-77-22")!;
+        Assert.Equal(72, chrPlus77.UsableBatteryKwh, 1);
+        Assert.Equal(77, chrPlus77.GrossBatteryKwh, 1);
+        Assert.Equal(22, chrPlus77.MaxAcPowerKw, 1);
+        Assert.Equal(72, VehicleProfile.ForKey("chrplus-77-awd-22")!.UsableBatteryKwh, 1);
+
+        Assert.Equal("chrplus-77-22", VehicleProfile.ForKey("CHRPLUS-77-22")!.Key);
+        Assert.Null(VehicleProfile.ForKey("does-not-exist"));
+    }
+
+    [Fact]
+    public void Every_preset_has_a_unique_key_and_physically_sane_values()
+    {
+        Assert.Equal(
+            VehicleProfile.Known.Count,
+            VehicleProfile.Known.Select(profile => profile.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+
+        Assert.All(VehicleProfile.Known, profile =>
+        {
+            Assert.InRange(profile.UsableBatteryKwh, 5, 250);
+            Assert.InRange(profile.GrossBatteryKwh, profile.UsableBatteryKwh, 250);
+            Assert.InRange(profile.ReferenceKwhPer100Km, 5, 60);
+            Assert.InRange(profile.MaxAcPowerKw, 1, 100);
+            Assert.InRange(profile.MaxDcPowerKw, 1, 500);
+            Assert.True(profile.AcPhases is 1 or 3, $"{profile.Key} has no 1/3-phase value");
+            Assert.False(string.IsNullOrWhiteSpace(profile.Notes), $"{profile.Key} has no notes");
+        });
     }
 
     [Fact]

@@ -29,7 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **EV settings** — usable battery capacity per vehicle, electricity price and AC/DC efficiency in
   Settings, environment (`EV_BATTERY_CAPACITY_KWH`, `ELECTRICITY_PRICE_PER_KWH`, `EV_AC_EFFICIENCY`,
   `EV_DC_EFFICIENCY`, `ENERGY_LOOKBACK_DAYS`) and add-on options.
-- **bZ4X profile** — known model defaults (64 kWh usable / 71.4 kWh gross, 18 kWh/100 km, 11/150 kW),
+- **Toyota EV profile presets** — per-vehicle picker in Settings (`energy.profile.<VIN>`) for the bZ4X
+  2022–2024 with 1-phase 6.6 kW or 3-phase 11 kW (including the 20-inch/glass-roof Launch Edition at
+  19.4 kWh/100 km), the 2025+ 57.7/73.1 kWh batteries with 11 or 22 kW AC, the bZ4X Touring 74.7 kWh,
+  and the C-HR+ 57.7/77 kWh in FWD and AWD form. The API now also exposes gross capacity and AC phases.
+- **bZ4X profile** — known model defaults (64 kWh usable / 71.4 kWh gross, 18.3 kWh/100 km, 11/150 kW),
   overridable per vehicle; reference-consumption comparison on the Energy page.
 - **Charging curve per session** — power against SOC derived from snapshots
   (`GET …/charging/{sessionId}/curve`), exposing the bZ4X DC taper; AC/DC loss and peak-power split,
@@ -44,10 +48,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Complete repository documentation: docs index, configuration reference, dashboard API, dashboard
   architecture, troubleshooting and development guide.
-- Dutch end-user manual (`docs/MANUAL.md`) and a generated **44-page PDF** with cover, table of
-  contents with page numbers, bZ4X examples, worked energy calculations, HA automations and appendices.
-- `scripts/build-manual.py` / `scripts/build-manual.ps1` reproduce the PDF from Markdown using
-  Python-Markdown, headless Chrome/Edge and pypdf/fpdf2 page-number stamping.
+- Dutch and English end-user manuals (`docs/MANUAL.md`, `docs/MANUAL-EN.md`) and generated
+  **44-page PDFs** with cover, table of contents with page numbers, bZ4X/C-HR+ profiles, worked energy
+  calculations, HA automations and appendices.
+- `scripts/build-manual.py` / `scripts/build-manual.ps1` reproduce both PDFs from Markdown using
+  Python-Markdown, headless Chrome/Edge and pypdf/fpdf2 page-number stamping (`--language en`).
 - Offline tests for session detection, measured vs estimated loss, trip energy, the energy budget,
   temperature/speed buckets, the summary, the energy repository and the Energy page render.
 

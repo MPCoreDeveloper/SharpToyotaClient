@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Dutch SharpToyotaDashboard PDF manual.
+"""Build the Dutch or English SharpToyotaDashboard PDF manual.
 
 Pipeline: Markdown -> styled HTML -> headless Chrome print -> page-number stamp -> PDF.
 
@@ -10,6 +10,7 @@ Requirements (already present on the development machine):
 
 Usage:
   python scripts/build-manual.py
+  python scripts/build-manual.py --language en
   python scripts/build-manual.py --output docs/SharpToyotaDashboard-Manual.pdf --no-stamp
 """
 
@@ -32,12 +33,72 @@ from fpdf import FPDF
 from pypdf import PdfReader, PdfWriter
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = ROOT / "docs" / "MANUAL.md"
 DEFAULT_CSS = ROOT / "docs" / "manual.css"
-DEFAULT_HTML = ROOT / "docs" / "manual.html"
 TITLE = "SharpToyotaDashboard"
-SUBTITLE = "Installatie- en gebruikershandleiding"
 AUTHOR = "MPCoreDeveloper"
+
+LOCALES = {
+    "nl": {
+        "code": "nl",
+        "subtitle": "Installatie- en gebruikershandleiding",
+        "language_name": "Nederlands",
+        "description": (
+            "Installatie- en gebruikershandleiding voor SharpToyotaDashboard, een EV-first "
+            "Toyota-dashboard met bZ4X-profiel, laadverliesanalyse en Home Assistant MQTT."
+        ),
+        "keywords": "Toyota, bZ4X, EV, laadverlies, kWh, Home Assistant, MQTT, Docker, SharpCoreDB",
+        "kicker": "EV-first Toyota dashboard",
+        "chips": [
+            "Laadverlies",
+            "kWh/100 km",
+            "Energiebudget",
+            "Laadcurve",
+            "Home Assistant MQTT",
+            "Toyota bZ4X",
+        ],
+        "cover_foot_title": "Gemaakt voor EV-rijders die verder kijken dan SOC en range.",
+        "cover_foot_lines": (
+            "Zelf gehost in één container, met een versleutelde SharpCoreDB-database.",
+            "Onofficieel communityproject, niet verbonden aan Toyota Motor Corporation.",
+        ),
+        "toc": "Inhoud",
+        "version_label": "Versie",
+        "generated_label": "gegenereerd op",
+        "example_label": "bZ4X als voorbeeldprofiel",
+        "page_label": "Pagina",
+        "of_label": "van",
+    },
+    "en": {
+        "code": "en",
+        "subtitle": "Installation and User Guide",
+        "language_name": "English",
+        "description": (
+            "Installation and user guide for SharpToyotaDashboard, an EV-first Toyota dashboard "
+            "with bZ4X profiles, charging-loss analysis and Home Assistant MQTT."
+        ),
+        "keywords": "Toyota, bZ4X, EV, charging loss, kWh, Home Assistant, MQTT, Docker, SharpCoreDB",
+        "kicker": "EV-first Toyota dashboard",
+        "chips": [
+            "Charging loss",
+            "kWh/100 km",
+            "Energy budget",
+            "Charging curve",
+            "Home Assistant MQTT",
+            "Toyota bZ4X",
+        ],
+        "cover_foot_title": "Built for EV drivers who look beyond SOC and range.",
+        "cover_foot_lines": (
+            "Self-hosted in one container, with an encrypted SharpCoreDB database.",
+            "Unofficial community project, not affiliated with Toyota Motor Corporation.",
+        ),
+        "toc": "Contents",
+        "version_label": "Version",
+        "generated_label": "generated on",
+        "example_label": "bZ4X as example profile",
+        "page_label": "Page",
+        "of_label": "of",
+    },
+}
 
 
 def dashboard_version() -> str:
@@ -109,14 +170,20 @@ def normalize_key(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", folded.lower())
 
 
-def page_map_from_pdf(pdf_path: Path, entries: list[dict], version: str) -> dict[str, int]:
+def page_map_from_pdf(
+    pdf_path: Path,
+    entries: list[dict],
+    version: str,
+    locale: dict,
+) -> dict[str, int]:
     reader = PdfReader(str(pdf_path))
     pages = [normalize_key(page.extract_text() or "") for page in reader.pages]
 
     start = 0
-    needle = normalize_key(f"Versie {version}")
+    needle = normalize_key(f"{locale['version_label']} {version}")
+    generated = normalize_key(locale["generated_label"])
     for index, page in enumerate(pages):
-        if needle and needle in page and "gegenereerdop" in page:
+        if needle and needle in page and generated in page:
             start = index
             break
 
@@ -139,10 +206,16 @@ def build_html(
     version: str,
     output: Path,
     page_map: dict[str, int] | None = None,
+    title: str = TITLE,
+    locale: dict | None = None,
 ) -> list[dict]:
+    locale = locale or LOCALES["nl"]
     text = source.read_text(encoding="utf-8")
     css = css_path.read_text(encoding="utf-8")
     generated = dt.date.today().strftime("%d-%m-%Y")
+    subtitle = locale["subtitle"]
+    chips = "\n      ".join(f"<span>{html.escape(chip)}</span>" for chip in locale["chips"])
+    cover_lines = "<br>\n    ".join(html.escape(line) for line in locale["cover_foot_lines"])
 
     body = markdown.Markdown(
         extensions=["extra", "tables", "toc", "sane_lists", "fenced_code"],
@@ -152,13 +225,13 @@ def build_html(
     toc = render_toc(body.toc_tokens, page_map or {})
 
     document = f"""<!doctype html>
-<html lang="nl">
+<html lang="{html.escape(locale['code'])}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(TITLE)} - {html.escape(SUBTITLE)} v{html.escape(version)}</title>
+<title>{html.escape(title)} - {html.escape(subtitle)} v{html.escape(version)}</title>
 <meta name="author" content="{html.escape(AUTHOR)}">
-<meta name="description" content="Installatie- en gebruikershandleiding voor SharpToyotaDashboard, een EV-first Toyota-dashboard met bZ4X-profiel, laadverliesanalyse en Home Assistant MQTT.">
+<meta name="description" content="{html.escape(locale['description'])}">
 <style>
 {css}
 </style>
@@ -166,34 +239,28 @@ def build_html(
 <body>
 <section class="cover">
   <div>
-    <div class="kicker">EV-first Toyota dashboard</div>
-    <h1>{html.escape(TITLE)}</h1>
-    <div class="subtitle">{html.escape(SUBTITLE)}</div>
-    <div class="version">v{html.escape(version)} &middot; {generated} &middot; Nederlands</div>
+    <div class="kicker">{html.escape(locale['kicker'])}</div>
+    <h1>{html.escape(title)}</h1>
+    <div class="subtitle">{html.escape(subtitle)}</div>
+    <div class="version">v{html.escape(version)} &middot; {generated} &middot; {html.escape(locale['language_name'])}</div>
     <div class="chips">
-      <span>Laadverlies</span>
-      <span>kWh/100 km</span>
-      <span>Energiebudget</span>
-      <span>Laadcurve</span>
-      <span>Home Assistant MQTT</span>
-      <span>Toyota bZ4X</span>
+      {chips}
     </div>
   </div>
   <div class="foot">
     <div class="rule"></div>
-    <strong>Gemaakt voor EV-rijders die verder kijken dan SOC en range.</strong><br>
-    Zelf gehost in &eacute;&eacute;n container, met een versleutelde SharpCoreDB-database.<br>
-    Onofficieel communityproject, niet verbonden aan Toyota Motor Corporation.
+    <strong>{html.escape(locale['cover_foot_title'])}</strong><br>
+    {cover_lines}
   </div>
 </section>
 
 <section class="toc-page">
-  <h2>Inhoud</h2>
+  <h2>{html.escape(locale['toc'])}</h2>
   {toc}
 </section>
 
 <main>
-<div class="manual-meta">Versie {html.escape(version)} &middot; gegenereerd op {generated} &middot; bZ4X als voorbeeldprofiel</div>
+<div class="manual-meta">{html.escape(locale['version_label'])} {html.escape(version)} &middot; {html.escape(locale['generated_label'])} {generated} &middot; {html.escape(locale['example_label'])}</div>
 {content}
 </main>
 </body>
@@ -237,7 +304,15 @@ def print_pdf(browser: Path, html_path: Path, pdf_path: Path, workdir: Path) -> 
         raise SystemExit("Chrome did not produce a PDF:\n" + "\n".join(details))
 
 
-def stamp_footer(source_pdf: Path, output_pdf: Path, version: str, workdir: Path) -> int:
+def stamp_footer(
+    source_pdf: Path,
+    output_pdf: Path,
+    version: str,
+    workdir: Path,
+    title: str = TITLE,
+    locale: dict | None = None,
+) -> int:
+    locale = locale or LOCALES["nl"]
     reader = PdfReader(str(source_pdf))
     total = len(reader.pages)
     if total == 0:
@@ -255,9 +330,9 @@ def stamp_footer(source_pdf: Path, output_pdf: Path, version: str, workdir: Path
 
         overlay_pdf.set_font("Helvetica", "", 8)
         overlay_pdf.set_text_color(115, 127, 145)
-        overlay_pdf.text(15, 289, f"{TITLE} | {SUBTITLE} | v{version}")
+        overlay_pdf.text(15, 289, f"{title} | {locale['subtitle']} | v{version}")
 
-        right = f"Pagina {page_number} van {total}"
+        right = f"{locale['page_label']} {page_number} {locale['of_label']} {total}"
         overlay_pdf.text(195 - overlay_pdf.get_string_width(right), 289, right)
 
     overlay_path = workdir / "footer.pdf"
@@ -272,10 +347,10 @@ def stamp_footer(source_pdf: Path, output_pdf: Path, version: str, workdir: Path
 
     writer.add_metadata(
         {
-            "/Title": f"{TITLE} - {SUBTITLE}",
+            "/Title": f"{title} - {locale['subtitle']}",
             "/Author": AUTHOR,
-            "/Subject": "EV-first Toyota dashboard: installatie, energieanalyse, laadverlies, MQTT en beheer",
-            "/Keywords": "Toyota, bZ4X, EV, laadverlies, kWh, Home Assistant, MQTT, Docker, SharpCoreDB",
+            "/Subject": locale["description"],
+            "/Keywords": locale["keywords"],
             "/Creator": "scripts/build-manual.py",
         }
     )
@@ -288,23 +363,28 @@ def stamp_footer(source_pdf: Path, output_pdf: Path, version: str, workdir: Path
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--language", choices=sorted(LOCALES), default="nl", help="Manual language")
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--css", type=Path, default=DEFAULT_CSS)
-    parser.add_argument("--html", type=Path, default=DEFAULT_HTML)
+    parser.add_argument("--html", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--browser", type=str, default=None)
     parser.add_argument("--no-stamp", action="store_true", help="Skip page numbers/footer")
     args = parser.parse_args()
 
     version = dashboard_version()
-    output = args.output or (ROOT / "docs" / f"SharpToyotaDashboard-Manual-{version}.pdf")
+    locale = LOCALES[args.language]
+    suffix = "" if args.language == "nl" else f"-{args.language.upper()}"
+    source = args.source or (ROOT / "docs" / f"MANUAL{suffix}.md")
+    html_path = args.html or (ROOT / "docs" / f"manual{suffix.lower()}.html")
+    output = args.output or (ROOT / "docs" / f"SharpToyotaDashboard-Manual{suffix}-{version}.pdf")
 
-    if not args.source.is_file():
-        raise SystemExit(f"Manual source not found: {args.source}")
+    if not source.is_file():
+        raise SystemExit(f"Manual source not found: {source}")
     if not args.css.is_file():
         raise SystemExit(f"Stylesheet not found: {args.css}")
 
-    args.html.parent.mkdir(parents=True, exist_ok=True)
+    html_path.parent.mkdir(parents=True, exist_ok=True)
     output.parent.mkdir(parents=True, exist_ok=True)
 
     browser = find_browser(args.browser)
@@ -316,9 +396,9 @@ def main() -> int:
         page_map: dict[str, int] = {}
         tokens: list[dict] = []
         for _ in range(4):
-            tokens = build_html(args.source, args.css, version, args.html, page_map)
-            print_pdf(browser, args.html, raw_pdf, workdir)
-            new_map = page_map_from_pdf(raw_pdf, collect_toc_entries(tokens), version)
+            tokens = build_html(source, args.css, version, html_path, page_map, locale=locale)
+            print_pdf(browser, html_path, raw_pdf, workdir)
+            new_map = page_map_from_pdf(raw_pdf, collect_toc_entries(tokens), version, locale)
             if new_map == page_map:
                 break
             page_map = new_map
@@ -327,11 +407,12 @@ def main() -> int:
             shutil.copyfile(raw_pdf, output)
             pages = len(PdfReader(str(output)).pages)
         else:
-            pages = stamp_footer(raw_pdf, output, version, workdir)
+            pages = stamp_footer(raw_pdf, output, version, workdir, locale=locale)
 
     size_mb = output.stat().st_size / (1024 * 1024)
     print(f"Manual written: {output}")
-    print(f"HTML preview:   {args.html}")
+    print(f"HTML preview:   {html_path}")
+    print(f"Language:       {args.language}")
     print(f"Pages:          {pages}")
     print(f"Size:           {size_mb:.2f} MB")
     print(f"Browser:        {browser}")

@@ -104,7 +104,8 @@
     <h2>EV energy</h2>
     <p class="hint">
         Toyota reports state of charge only. The usable battery capacity turns it into kWh; the price and
-        efficiency turn those into cost and charging-loss figures. Leave a vehicle's capacity empty to use the default.
+        efficiency turn those into cost and charging-loss figures. Choose the EV profile that matches the
+        car; leave a vehicle's capacity empty to use that profile or the global default.
     </p>
 
     <div class="grid grid-3">
@@ -124,15 +125,30 @@
 
     @if (_evVehicles.Count > 0)
     {
-        <div class="grid grid-3">
+        <div class="stack">
             @foreach (var vehicle in _evVehicles)
             {
-                <div class="field" @key="vehicle.Vin">
-                    <label for="@($"ev-cap-{vehicle.Vin}")">@vehicle.DisplayName — usable kWh</label>
-                    <input id="@($"ev-cap-{vehicle.Vin}")" inputmode="decimal"
-                           placeholder="@BatteryPlaceholder(vehicle)"
-                           value="@CapacityValue(vehicle.Vin)"
-                           @onchange="args => OnCapacityChanged(vehicle.Vin, args)" />
+                <div class="grid grid-2" @key="vehicle.Vin">
+                    <div class="field">
+                        <label for="@($"ev-profile-{vehicle.Vin}")">@vehicle.DisplayName — EV profile</label>
+                        <select id="@($"ev-profile-{vehicle.Vin}")"
+                                value="@ProfileValue(vehicle.Vin)"
+                                @onchange="args => OnProfileChanged(vehicle.Vin, args)">
+                            <option value="">Automatic — @AutoProfileLabel(vehicle)</option>
+                            @foreach (var profile in VehicleProfile.Known)
+                            {
+                                <option value="@profile.Key">@profile.DisplayName</option>
+                            }
+                        </select>
+                        <p class="hint">@ProfileHint(vehicle)</p>
+                    </div>
+                    <div class="field">
+                        <label for="@($"ev-cap-{vehicle.Vin}")">@vehicle.DisplayName — usable kWh</label>
+                        <input id="@($"ev-cap-{vehicle.Vin}")" inputmode="decimal"
+                               placeholder="@BatteryPlaceholder(vehicle)"
+                               value="@CapacityValue(vehicle.Vin)"
+                               @onchange="args => OnCapacityChanged(vehicle.Vin, args)" />
+                    </div>
                 </div>
             }
         </div>
@@ -237,6 +253,7 @@
     private string? _message;
     private string _messageKind = "ok";
     private readonly Dictionary<string, string> _evCapacity = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _evProfiles = new(StringComparer.OrdinalIgnoreCase);
     private List<VehicleRecord> _evVehicles = [];
     private EvParameters _evDefaults = new(64, 0.30, 88, 95);
     private string _evPrice = string.Empty;
@@ -281,10 +298,12 @@
         _evDc = _evDefaults.DcEfficiencyPercent.ToString("0.#", CultureInfo.InvariantCulture);
 
         _evCapacity.Clear();
+        _evProfiles.Clear();
         foreach (var vehicle in _evVehicles)
         {
             var parameters = await EvSettings.GetAsync(vehicle.Vin);
             _evCapacity[vehicle.Vin] = parameters.BatteryCapacityKwh.ToString("0.##", CultureInfo.InvariantCulture);
+            _evProfiles[vehicle.Vin] = await EvSettings.GetSelectedProfileKeyAsync(vehicle.Vin) ?? string.Empty;
         }
     }
 
@@ -394,12 +413,52 @@
     private string CapacityValue(string vin) =>
         _evCapacity.TryGetValue(vin, out var value) ? value : string.Empty;
 
+    private string ProfileValue(string vin) =>
+        _evProfiles.TryGetValue(vin, out var value) ? value : string.Empty;
+
+    private VehicleProfile? EffectiveProfile(VehicleRecord vehicle) =>
+        VehicleProfile.ForKey(ProfileValue(vehicle.Vin)) ??
+        VehicleProfile.ForModel(vehicle.Model, vehicle.Year);
+
     private string BatteryPlaceholder(VehicleRecord vehicle) =>
-        (VehicleProfile.ForModel(vehicle.Model)?.UsableBatteryKwh ?? _evDefaults.BatteryCapacityKwh)
+        (EffectiveProfile(vehicle)?.UsableBatteryKwh ?? _evDefaults.BatteryCapacityKwh)
             .ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string AutoProfileLabel(VehicleRecord vehicle) =>
+        VehicleProfile.ForModel(vehicle.Model, vehicle.Year)?.DisplayName ?? "no known model";
+
+    private string ProfileHint(VehicleRecord vehicle)
+    {
+        var profile = EffectiveProfile(vehicle);
+        if (profile is null)
+        {
+            return "No known profile for this model. Enter the usable capacity manually.";
+        }
+
+        var specs =
+            $"{profile.UsableBatteryKwh.ToString("0.#", CultureInfo.InvariantCulture)} kWh usable / " +
+            $"{profile.GrossBatteryKwh.ToString("0.#", CultureInfo.InvariantCulture)} kWh gross · " +
+            $"AC {profile.MaxAcPowerKw.ToString("0.#", CultureInfo.InvariantCulture)} kW" +
+            (profile.AcPhases is { } phases ? $" ({phases}-phase)" : string.Empty) +
+            $" · DC {profile.MaxDcPowerKw.ToString("0.#", CultureInfo.InvariantCulture)} kW";
+
+        return profile.Notes is { Length: > 0 } notes ? $"{specs}. {notes}" : $"{specs}.";
+    }
 
     private void OnCapacityChanged(string vin, ChangeEventArgs args) =>
         _evCapacity[vin] = args.Value?.ToString() ?? string.Empty;
+
+    private void OnProfileChanged(string vin, ChangeEventArgs args)
+    {
+        var key = args.Value?.ToString() ?? string.Empty;
+        _evProfiles[vin] = key;
+
+        // Selecting a preset fills the capacity, but the field stays editable for a calibrated value.
+        // Choosing Automatic clears the override so the model profile (or global default) applies.
+        _evCapacity[vin] = VehicleProfile.ForKey(key) is { } profile
+            ? profile.UsableBatteryKwh.ToString("0.##", CultureInfo.InvariantCulture)
+            : string.Empty;
+    }
 
     private async Task SaveEvAsync()
     {
@@ -421,7 +480,12 @@
                     : 0,
                 StringComparer.OrdinalIgnoreCase);
 
-            await EvSettings.SaveAsync(defaults, capacities);
+            var profiles = _evProfiles.ToDictionary(
+                pair => pair.Key,
+                pair => (string?)(string.IsNullOrWhiteSpace(pair.Value) ? null : pair.Value),
+                StringComparer.OrdinalIgnoreCase);
+
+            await EvSettings.SaveAsync(defaults, capacities, profiles);
             Analytics.InvalidateAll();
             _messageKind = "ok";
             _message = "EV settings saved. The energy report uses them on its next computation.";

@@ -85,10 +85,12 @@ Key rules:
 
 ## Manual PDF
 
-The Dutch manual source is [MANUAL.md](MANUAL.md); the print stylesheet is [manual.css](manual.css).
+The Dutch manual source is [MANUAL.md](MANUAL.md), the English source is
+[MANUAL-EN.md](MANUAL-EN.md); the print stylesheet is [manual.css](manual.css).
 
 ```powershell
-python scripts/build-manual.py
+python scripts/build-manual.py              # Dutch
+python scripts/build-manual.py --language en # English
 # or
 .\scripts\build-manual.ps1
 ```
@@ -99,13 +101,17 @@ The script:
 2. converts Markdown to HTML (Python-Markdown);
 3. prints with headless Chrome/Edge (A4, no browser header/footer);
 4. collects heading page numbers and rebuilds the TOC with page numbers;
-5. stamps a footer (`SharpToyotaDashboard | … | vX.Y.Z` and `Pagina X van Y`) with fpdf2 + pypdf;
-6. writes `docs/manual.html` and `docs/SharpToyotaDashboard-Manual-<version>.pdf`.
+5. stamps a footer (`SharpToyotaDashboard | … | vX.Y.Z` and `Pagina X van Y` for Dutch,
+   `Page X of Y` for English) with fpdf2 + pypdf;
+6. writes `docs/manual.html` / `docs/manual-en.html` and
+   `docs/SharpToyotaDashboard-Manual-<version>.pdf` /
+   `docs/SharpToyotaDashboard-Manual-EN-<version>.pdf`.
 
 Useful flags:
 
 ```bash
 python scripts/build-manual.py --output docs/preview.pdf --no-stamp
+python scripts/build-manual.py --language en --output docs/preview-en.pdf --no-stamp
 python scripts/build-manual.py --browser "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 

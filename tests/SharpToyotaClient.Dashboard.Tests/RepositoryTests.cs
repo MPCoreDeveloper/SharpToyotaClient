@@ -213,9 +213,11 @@ public sealed class RepositoryTests
 
         var defaults = await db.EvSettings.GetAsync("VIN1");
         Assert.Equal(64, defaults.BatteryCapacityKwh, 1);
-        Assert.Equal(18, defaults.ReferenceKwhPer100Km!.Value, 1);
+        Assert.Equal(18.3, defaults.ReferenceKwhPer100Km!.Value, 1);
         Assert.Equal(11, defaults.MaxAcPowerKw!.Value, 1);
         Assert.Equal(150, defaults.MaxDcPowerKw!.Value, 1);
+        Assert.Equal(71.4, defaults.GrossBatteryKwh!.Value, 1);
+        Assert.Equal(3, defaults.AcPhases!.Value);
         Assert.Equal("Toyota bZ4X", defaults.ProfileName);
 
         await db.Settings.SetAsync(EvSettingsProvider.CapacityKey("VIN1"), "73.1");
@@ -223,6 +225,130 @@ public sealed class RepositoryTests
         var overridden = await db.EvSettings.GetAsync("VIN1");
         Assert.Equal(73.1, overridden.BatteryCapacityKwh, 1);
         Assert.Equal("Toyota bZ4X", overridden.ProfileName);
+    }
+
+    [Fact]
+    public async Task The_energy_report_uses_the_selected_profile_reference_as_trip_fallback()
+    {
+        await using var db = new TestDatabase();
+
+        await db.Vehicles.UpsertAsync(new VehicleRecord("VIN1", "My car", "bZ4X", 2022, true, true, true, Start, Start));
+        await db.Settings.SetAsync(
+            EvSettingsProvider.ProfileKey("VIN1"),
+            "bz4x-2022-launch-edition");
+        await db.Trips.UpsertManyAsync("VIN1",
+        [
+            new TripRecord
+            {
+                TripId = "trip-1",
+                Vin = "VIN1",
+                StartedUtc = Start.AddDays(-1),
+                EndedUtc = Start.AddDays(-1).AddMinutes(30),
+                DistanceKm = 20,
+                DurationMinutes = 30,
+                AvgSpeedKmh = 40,
+                MaxSpeedKmh = 50,
+                SyncedUtc = Start,
+            },
+        ]);
+
+        var report = await db.Analytics.BuildReportAsync("VIN1", 30);
+        var trip = Assert.Single(report.TripEnergy);
+
+        Assert.Equal("estimate", trip.Method);
+        Assert.Equal(19.4, trip.KwhPer100Km!.Value, 1);
+        Assert.Equal(3.88, trip.EnergyKwh, 2);
+    }
+
+    [Fact]
+    public async Task Selected_profile_overrides_model_detection_and_capacity_override_wins()
+    {
+        await using var db = new TestDatabase();
+
+        await db.Vehicles.UpsertAsync(new VehicleRecord("VIN1", "My car", "bZ4X", 2022, true, true, true, Start, Start));
+        await db.Settings.SetAsync(
+            EvSettingsProvider.ProfileKey("VIN1"),
+            "bz4x-2022-launch-edition");
+
+        var selected = await db.EvSettings.GetAsync("VIN1");
+        Assert.Equal("bz4x-2022-launch-edition", (await db.EvSettings.GetProfileAsync("VIN1"))!.Key);
+        Assert.Equal("Toyota bZ4X 2022 Launch Edition · 20\" · glass roof", selected.ProfileName);
+        Assert.Equal(19.4, selected.ReferenceKwhPer100Km!.Value, 1);
+        Assert.Equal(6.6, selected.MaxAcPowerKw!.Value, 1);
+        Assert.Equal(1, selected.AcPhases!.Value);
+        Assert.Equal(71.4, selected.GrossBatteryKwh!.Value, 1);
+
+        await db.Settings.SetAsync(EvSettingsProvider.CapacityKey("VIN1"), "62.5");
+
+        var calibrated = await db.EvSettings.GetAsync("VIN1");
+        Assert.Equal(62.5, calibrated.BatteryCapacityKwh, 1);
+        Assert.Equal(19.4, calibrated.ReferenceKwhPer100Km!.Value, 1);
+        Assert.Equal("bz4x-2022-launch-edition", (await db.EvSettings.GetProfileAsync("VIN1"))!.Key);
+    }
+
+    [Fact]
+    public async Task An_unknown_profile_key_falls_back_to_the_model_profile()
+    {
+        await using var db = new TestDatabase();
+
+        await db.Vehicles.UpsertAsync(new VehicleRecord("VIN1", "My car", "C-HR+", 2026, true, true, true, Start, Start));
+        await db.Settings.SetAsync(EvSettingsProvider.ProfileKey("VIN1"), "removed-preset");
+
+        var parameters = await db.EvSettings.GetAsync("VIN1");
+
+        Assert.Equal("Toyota C-HR+", parameters.ProfileName);
+        Assert.Equal(54, parameters.BatteryCapacityKwh, 1);
+        Assert.Null(await db.EvSettings.GetSelectedProfileKeyAsync("VIN1"));
+    }
+
+    [Fact]
+    public async Task Model_year_selects_the_facelift_until_the_owner_overrides_it()
+    {
+        await using var db = new TestDatabase();
+
+        await db.Vehicles.UpsertAsync(new VehicleRecord("VIN1", "My car", "bZ4X", 2025, true, true, true, Start, Start));
+
+        var auto = await db.EvSettings.GetAsync("VIN1");
+        Assert.Equal("Toyota bZ4X 2025+ · 73.1 kWh · 11 kW", auto.ProfileName);
+        Assert.Equal(69, auto.BatteryCapacityKwh, 1);
+        Assert.Equal(73.1, auto.GrossBatteryKwh!.Value, 1);
+        Assert.Equal(17.9, auto.ReferenceKwhPer100Km!.Value, 1);
+
+        await db.Settings.SetAsync(EvSettingsProvider.ProfileKey("VIN1"), "bz4x-2025-577");
+
+        var small = await db.EvSettings.GetAsync("VIN1");
+        Assert.Equal(54, small.BatteryCapacityKwh, 1);
+        Assert.Equal(57.7, small.GrossBatteryKwh!.Value, 1);
+        Assert.Equal("bz4x-2025-577", (await db.EvSettings.GetProfileAsync("VIN1"))!.Key);
+    }
+
+    [Fact]
+    public async Task Saving_a_profile_round_trips_and_automatic_clears_it()
+    {
+        await using var db = new TestDatabase();
+
+        await db.Vehicles.UpsertAsync(new VehicleRecord("VIN1", "My car", "bZ4X", 2022, true, true, true, Start, Start));
+        var defaults = new EvParameters(64, 0.30, 88, 95);
+        var capacities = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase) { ["VIN1"] = 0 };
+        var profiles = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["VIN1"] = "bz4x-2022-launch-edition",
+        };
+
+        await db.EvSettings.SaveAsync(defaults, capacities, profiles);
+
+        Assert.Equal(
+            "bz4x-2022-launch-edition",
+            await db.EvSettings.GetSelectedProfileKeyAsync("VIN1"));
+        Assert.Equal(19.4, (await db.EvSettings.GetAsync("VIN1")).ReferenceKwhPer100Km!.Value, 1);
+
+        await db.EvSettings.SaveAsync(
+            defaults,
+            capacities,
+            new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase) { ["VIN1"] = null });
+
+        Assert.Null(await db.EvSettings.GetSelectedProfileKeyAsync("VIN1"));
+        Assert.Equal("bz4x", (await db.EvSettings.GetProfileAsync("VIN1"))!.Key);
     }
 
     [Fact]

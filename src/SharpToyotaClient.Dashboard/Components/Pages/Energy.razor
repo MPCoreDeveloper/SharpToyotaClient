@@ -86,6 +86,10 @@
         {
             <p class="hint">
                 Profile <span class="badge info">@profile</span>
+                @if (ProfileHardware(_report.Parameters) is { Length: > 0 } hardware)
+                {
+                    <text>· @hardware </text>
+                }
                 @if (_report.Parameters.ReferenceKwhPer100Km is { } reference)
                 {
                     var delta = summary.KwhPer100Km - reference;
@@ -590,6 +594,29 @@
 
     private string BarHeight(double kwh) =>
         (kwh / MaxDailyValue * 160).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string ProfileHardware(EvParameters parameters)
+    {
+        var parts = new List<string>();
+
+        if (parameters.GrossBatteryKwh is { } gross)
+        {
+            parts.Add($"{gross.ToString("0.#", CultureInfo.InvariantCulture)} kWh gross");
+        }
+
+        if (parameters.MaxAcPowerKw is { } ac)
+        {
+            var phases = parameters.AcPhases is { } count ? $" ({count}-phase)" : string.Empty;
+            parts.Add($"AC {ac.ToString("0.#", CultureInfo.InvariantCulture)} kW{phases}");
+        }
+
+        if (parameters.MaxDcPowerKw is { } dc)
+        {
+            parts.Add($"DC {dc.ToString("0.#", CultureInfo.InvariantCulture)} kW");
+        }
+
+        return string.Join(" · ", parts);
+    }
 
     private static string Kwh(double? value) =>
         value is null ? "—" : $"{value.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";

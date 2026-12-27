@@ -1,14 +1,16 @@
 # Documentation
 
 Everything about the client library and the EV-first dashboard. New here? Start with the
-[manual](MANUAL.md) (Dutch, also available as a PDF) or the root [README](../README.md).
+[Dutch manual](MANUAL.md), the [English manual](MANUAL-EN.md), or the root [README](../README.md).
 
 ## Start here
 
 | Document | What it covers |
 |----------|----------------|
 | [Manual (Dutch)](MANUAL.md) | Complete installation and user guide, with the bZ4X as example |
-| [Manual PDF](SharpToyotaDashboard-Manual-1.2.0.pdf) | Printable version of the manual (generated) |
+| [Manual (English)](MANUAL-EN.md) | Complete English installation and user guide |
+| [Manual PDF (Dutch)](SharpToyotaDashboard-Manual-1.2.0.pdf) | Printable Dutch manual (generated) |
+| [Manual PDF (English)](SharpToyotaDashboard-Manual-EN-1.2.0.pdf) | Printable English manual (generated) |
 | [Getting started](GETTING_STARTED.md) | Client library: install, configure, first API call |
 | [Dashboard](DASHBOARD.md) | Pages, EV energy model, architecture choices, JSON API |
 | [Dashboard architecture](DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, threading, caching |
@@ -17,7 +19,7 @@ Everything about the client library and the EV-first dashboard. New here? Start 
 | [Docker](DOCKER.md) | Published image, compose, add-on, backup, upgrades |
 | [Home Assistant](HOME_ASSISTANT.md) | MQTT discovery, entities, JSON dump, input topics, automations |
 | [Troubleshooting](TROUBLESHOOTING.md) | Symptom → cause → fix, logs and diagnostics |
-| [Development](DEVELOPMENT.md) | Build, tests, local run, manual PDF, container publishing |
+| [Development](DEVELOPMENT.md) | Build, tests, local run, manual PDFs, container publishing |
 | [Architecture (library)](ARCHITECTURE.md) | Client library design and authentication flow |
 | [API reference (library)](API.md) | `IMyToyotaClient` methods and models |
 
@@ -28,25 +30,28 @@ Everything about the client library and the EV-first dashboard. New here? Start 
   the usable battery capacity.
 - Charging loss is **measured** with a wallbox counter or manual reading, otherwise **estimated** and
   labelled as such.
-- Known model profiles (bZ4X: 64 kWh usable, 18 kWh/100 km, 11/150 kW) supply defaults.
+- Per-vehicle EV profiles (bZ4X 2022–2024 1-/3-phase, 2025+ 57.7/73.1 kWh, Touring 74.7 kWh and
+  C-HR+ 57.7/77 kWh) supply usable/gross capacity, reference consumption and AC/DC power.
 - The Energy page shows sessions, AC/DC loss, an energy budget, charging curves, monthly battery health
   and a live ETA to 80%/100%.
 
 ## Regenerating the manual
 
 ```powershell
-python scripts/build-manual.py
+python scripts/build-manual.py              # Dutch
+python scripts/build-manual.py --language en # English
 # or
 .\scripts\build-manual.ps1
 ```
 
 Requirements: Python 3 with `markdown`, `pypdf`, `fpdf2`, and Chrome/Edge. The script writes
-`docs/manual.html` and `docs/SharpToyotaDashboard-Manual-<version>.pdf`, including a table of contents
-with page numbers and a footer on every page.
+`docs/manual.html` / `docs/manual-en.html` and
+`docs/SharpToyotaDashboard-Manual-<version>.pdf` / `docs/SharpToyotaDashboard-Manual-EN-<version>.pdf`,
+including a table of contents with page numbers and a footer on every page.
 
 ## Documentation conventions
 
-- English for repository docs, Dutch for the end-user manual.
+- Repository docs are English; the end-user manual exists in Dutch and English.
 - Every configuration value in the manual/Configuration must also exist in code or compose/add-on.
 - API examples use `VIN` and `SESSION_ID` placeholders.
 - When behaviour changes, update the CHANGELOG, the relevant doc and the manual source in the same PR.

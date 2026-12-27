@@ -162,7 +162,7 @@ All calculations are pure functions in `EvEnergy`; no database or network access
 | Want to… | Touch |
 |----------|-------|
 | Support a new Toyota payload field | `Models/ResponseModels.cs`, `SnapshotMapper`, schema/repository |
-| Add a new EV model profile | `Data/VehicleProfile.cs` (capacity, reference consumption, max power) |
+| Add a new EV model profile | `Data/VehicleProfile.cs` (stable key, capacity, reference, AC/DC, phases) and the Settings picker |
 | Change a calculation | `Services/EvEnergy.cs` + tests |
 | Add an MQTT sensor | `HomeAssistantEntities.cs` + `HomeAssistantTests` |
 | Add an HTTP endpoint | `Endpoints/ApiEndpoints.cs` + `DASHBOARD-API.md` |

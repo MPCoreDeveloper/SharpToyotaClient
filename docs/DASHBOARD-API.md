@@ -67,6 +67,9 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
 
 ## Energy report shape
 
+`parameters` contains the effective per-vehicle settings, including the selected profile name, gross
+battery capacity and AC phase count (when the profile knows them).
+
 ```json
 {
   "vin": "VIN",
@@ -77,10 +80,12 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
     "pricePerKwh": 0.3,
     "acEfficiencyPercent": 88,
     "dcEfficiencyPercent": 95,
-    "referenceKwhPer100Km": 18,
+    "referenceKwhPer100Km": 18.3,
     "profileName": "Toyota bZ4X",
     "maxAcPowerKw": 11,
-    "maxDcPowerKw": 150
+    "maxDcPowerKw": 150,
+    "grossBatteryKwh": 71.4,
+    "acPhases": 3
   },
   "summary": {
     "sessionCount": 6,

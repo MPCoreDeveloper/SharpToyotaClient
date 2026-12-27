@@ -6,7 +6,7 @@ versleuteld op en maakt daar inzichten van die de officiële app niet geeft: kWh
 energiebudget, laadcurves en een accuconditie-trend.
 
 Deze handleiding gebruikt de **Toyota bZ4X** als voorbeeld. Het dashboard werkt met elke Toyota die
-via de MyToyota/Connected Services-API bruikbare EV-data levert; het bZ4X-profiel vult alleen slimme
+via de MyToyota/Connected Services-API bruikbare EV-data levert; het gekozen EV-profiel vult alleen slimme
 defaults in (bruikbare accucapaciteit, referentieverbruik en maximum laadvermogen).
 
 > **Kort samengevat.** Geen benzine- of verbruikscijfers uit de oude wereld, maar meten en rekenen met
@@ -62,18 +62,46 @@ niet verantwoordelijk voor schade, geblokkeerde accounts of onjuiste berekeninge
 | Accuconditie | Geschatte volle range per maand (mediaan) en de verandering sinds de eerste maand |
 | Kosten | Per sessie en per 100 km met een instelbare €/kWh |
 
-## 2.3 bZ4X-voorbeeldprofiel
+## 2.3 EV-profielen (bZ4X, bZ4X Touring, C-HR+)
 
-| Eigenschap | Waarde | Betekenis |
-|------------|--------|-----------|
-| Bruikbare accu | **64,0 kWh** | Netto capaciteit waarmee kWh wordt berekend |
-| Bruto accu | 71,4 kWh | Referentie, niet gebruikt voor berekeningen |
-| Referentieverbruik | **18,0 kWh/100 km** | Gemengd realistisch verbruik voor de vergelijking |
-| Max. AC | 11 kW | Driefase AC |
-| Max. DC | 150 kW | Snelladen; de auto taperet boven roughly 60–70% SOC |
+Toyota levert via de API geen uitvoering, velgen, dak of lader mee. Daarom kies je in
+**Settings → EV energy** per auto een profiel; **Automatic** gebruikt de modelnaam en het bouwjaar
+(een 2025+ bZ4X krijgt automatisch 73,1 kWh / 11 kW). Een profiel vult de bruikbare accucapaciteit,
+het referentieverbruik en de maximum AC/DC-laadvermogens. Het capaciteitsveld blijft bewerkbaar: een
+gekalibreerde waarde wint van het profiel.
 
-Een afwijkende uitvoering of facelift (bijvoorbeeld een andere bruikbare capaciteit) stel je per auto
-in via **Settings → EV energy**. Die override wint altijd van het profiel.
+| Profiel | Bruikbaar | Bruto | AC | DC | Referentie |
+|---------|-----------|-------|----|----|------------|
+| bZ4X 2022–2024 (automatisch) | 64,0 kWh | 71,4 kWh | 11 kW · 3-fase | 150 kW | 18,3 |
+| bZ4X 2022–2024 · 1-fase | 64,0 kWh | 71,4 kWh | 6,6 kW · 1-fase | 150 kW | 18,3 |
+| **bZ4X 2022 Launch Edition · 20" · glazen dak** | **64,0 kWh** | **71,4 kWh** | **6,6 kW · 1-fase** | **150 kW** | **19,4** |
+| bZ4X 2022 Launch Edition · 20" · glazen dak · 3-fase | 64,0 kWh | 71,4 kWh | 11 kW · 3-fase | 150 kW | 19,4 |
+| bZ4X 2022–2024 AWD | 64,0 kWh | 71,4 kWh | 11 kW · 3-fase | 150 kW | 18,6 |
+| bZ4X 2025+ · 57,7 kWh | 54,0 kWh | 57,7 kWh | 11 kW · 3-fase | 150 kW | 17,7 |
+| bZ4X 2025+ · 73,1 kWh · 11 kW | 69,0 kWh | 73,1 kWh | 11 kW · 3-fase | 150 kW | 17,9 |
+| bZ4X 2025+ · 73,1 kWh · 22 kW | 69,0 kWh | 73,1 kWh | 22 kW · 3-fase | 150 kW | 17,9 |
+| bZ4X 2025+ AWD · 73,1 kWh · 22 kW | 69,0 kWh | 73,1 kWh | 22 kW · 3-fase | 150 kW | 18,4 |
+| bZ4X Touring 2026 | 71,0 kWh | 74,7 kWh | 11 kW · 3-fase | 150 kW | 17,8 |
+| bZ4X Touring 2026 AWD · 22 kW | 71,0 kWh | 74,7 kWh | 22 kW · 3-fase | 150 kW | 18,4 |
+| C-HR+ · 57,7 kWh | 54,0 kWh | 57,7 kWh | 11 kW · 3-fase | 150 kW | 16,6 |
+| C-HR+ · 77 kWh · 11 kW | 72,0 kWh | 77,0 kWh | 11 kW · 3-fase | 150 kW | 16,7 |
+| C-HR+ · 77 kWh · 22 kW | 72,0 kWh | 77,0 kWh | 22 kW · 3-fase | 150 kW | 16,7 |
+| C-HR+ AWD · 77 kWh · 22 kW | 72,0 kWh | 77,0 kWh | 22 kW · 3-fase | 150 kW | 18,7 |
+
+De referentie is het gemeten gemiddelde uit EV Database, in kWh/100 km. De **Launch Edition** gebruikt
+de Enode-jaarkalibratie van 19,4 kWh/100 km met 20-inch velgen en glazen dak. De 22 kW-lader is een
+high-grade optie: bij de bZ4X 73,1 kWh en bij de C-HR+ 77 kWh. De 57,7 kWh Icon en de lagere
+uitvoeringen hebben 11 kW.
+
+> Bronnen: Toyota technische specificaties bZ4X (2022, 2025, 2026) en C-HR+ (2026), aangevuld met
+> EV Database-specificaties voor de Europese markt (MY22–24, MY25 en MY26).
+
+> **64 kWh is bruikbaar, niet bruto.** De eerste bZ4X heeft een bruto pakket van 71,4 kWh en ongeveer
+> 64 kWh bruikbaar. Er is geen bZ4X met 64 kWh bruto. De **77 kWh** is de bruto C-HR+-batterij
+> (72 kWh bruikbaar); de bZ4X-facelift heeft 57,7 of 73,1 kWh bruto en de Touring 74,7 kWh bruto.
+>
+> Toyota levert een **1-fase 6,6 kW**- of **3-fase 11/22 kW**-lader. Een aparte 2-fase-specificatie
+> bestaat niet; kies 1-fase voor de vroege auto en 3-fase voor de latere of hogere uitvoering.
 
 ## 2.4 Home Assistant en API
 
@@ -294,7 +322,7 @@ in als het hele domein HTTPS is.
 2. Open `/healthz`; die hoort `200` te geven (en `degraded` zonder Toyota-credentials).
 3. Ga naar **Settings** en sla je Toyota-account op, of gebruik de env-variabelen.
 4. Wacht de eerste sync af (enkele seconden) of druk **Refresh now**.
-5. Stel daarna **EV energy** in: capaciteit, prijs, AC/DC-rendement.
+5. Stel daarna **EV energy** in: profiel per auto, capaciteit, prijs, AC/DC-rendement.
 6. Optioneel: MQTT instellen voor Home Assistant.
 
 # 5. Eerste configuratie
@@ -339,20 +367,21 @@ Ga naar **Settings → EV energy**. Deze waarden bepalen elke kWh-, verlies- en 
 
 | Instelling | Default | Betekenis |
 |------------|---------|-----------|
+| EV-profiel per auto | Automatic (modeldetectie) | Vult capaciteit, referentie en AC/DC; kies de exacte uitvoering |
 | Bruikbare accucapaciteit | 64,0 kWh (bZ4X-profiel) | Netto kWh; de basis van alle berekeningen |
 | Elektriciteitsprijs | € 0,30/kWh | Voor sessie- en €/100 km-kosten |
 | AC-rendement | 88% | Schatting als er geen laadmeter is |
 | DC-rendement | 95% | Schatting als er geen laadmeter is |
 
-### bZ4X als voorbeeld
+Kies bij **EV profile** bijvoorbeeld **bZ4X 2022 Launch Edition · 20" · glass roof** voor de vroege
+1-fase auto met 19,4 kWh/100 km, of een **2025+ 73,1 kWh · 22 kW**-profiel voor de facelift. De
+profielkeuze wordt per VIN opgeslagen als `energy.profile.<VIN>`; **Automatic** wist die keuze en
+gebruikt de modelnaam. Het capaciteitsveld vult zich met de profielwaarde en blijft handmatig
+overschrijfbaar. Zie [2.3](#23-ev-profielen-bz4x-bz4x-touring-c-hr) voor de volledige presetlijst.
 
-| Variant/jaar | Bruikbaar | Bruto | Opmerking |
-|--------------|-----------|-------|-----------|
-| bZ4X 2022–2024 (FWD/AWD) | ~64 kWh | 71,4 kWh | Profieldefault in het dashboard |
-| Nieuwe facelift/uitvoering | Controleer je auto | Kan afwijken | Overschrijf de capaciteit per auto |
-
-Het profiel vult ook het referentieverbruik (18,0 kWh/100 km), de maximum AC (11 kW) en DC (150 kW)
-voor de vergelijking en de laadcurve-uitleg. Een override per voertuig wint altijd.
+Het profiel vult ook het referentieverbruik (18,3 kWh/100 km voor de standaard bZ4X), de maximum AC
+(11 kW) en DC (150 kW) voor de vergelijking en de laadcurve-uitleg. Een override per voertuig wint
+altijd.
 
 > **Waarom handmatig?** Toyota levert via de API geen bruikbare netto capaciteit of kWh-tellers. Zonder
 > de juiste capaciteit zijn kWh, verlies en kosten systematisch verkeerd. Een afwijking van 10% in
@@ -436,7 +465,7 @@ Deze pagina is het hart van het EV-dashboard.
 
 - **Toyota account**: opslaan/verwijderen, effectieve bron en gemaskeerde gebruiker.
 - **Home Assistant MQTT**: broker, prefixen en verbindingsstatus.
-- **EV energy**: capaciteit per auto, prijs, AC/DC-rendement.
+- **EV energy**: profiel en capaciteit per auto, prijs, AC/DC-rendement.
 - **Runtime**: datamap, databasepad, master-key-origin, syncinterval, retentie en commandostatus.
 - **Recent sync runs**: audit van de laatste vijftien cycli.
 - **Integration endpoints**: overzicht van de beschikbare API-routes.
@@ -530,8 +559,9 @@ kosten   = 28,4 × 0,30                 = € 8,52
 gem. vermogen = 25,6 / (155/60)        = 9,9 kW (AC)
 ```
 
-Bij 18 kWh/100 km komt 25,6 kWh overeen met ongeveer **142 km** range. De kosten per 100 km zijn dan
-ongeveer **€ 6,00**. Dit is precies het soort cijfer dat de auto-app niet laat zien.
+Bij 19,4 kWh/100 km (Launch Edition-referentie) komt 25,6 kWh overeen met ongeveer **132 km** range.
+De kosten per 100 km zijn dan ongeveer **€ 5,82**. Dit is precies het soort cijfer dat de auto-app
+niet laat zien.
 
 ## 7.5 Energie per rit
 
@@ -542,7 +572,8 @@ Voor elke rit zoekt het dashboard:
 
 Het verschil in SOC × capaciteit is de rit-energie. Die wordt alleen geaccepteerd als het implied
 verbruik tussen **3 en 60 kWh/100 km** ligt. Anders is de SOC-stap te grof (korte rit) of de data te
-oud, en valt het dashboard terug op afstand × 18 kWh/100 km. Die rij krijgt de methode `estimate`.
+oud, en valt het dashboard terug op afstand × de profielreferentie (18,3 standaard, 19,4 Launch
+Edition). Die rij krijgt de methode `estimate`.
 
 > **1%-resolutie.** De auto rapporteert SOC in hele procenten. Bij een korte rit is één procent al
 > 0,64 kWh; de methode is dan minder nauwkeurig. Bij langere ritten en meerdere snapshots wordt het
@@ -593,13 +624,15 @@ De **maandelijkse trend** groepeert dezelfde samples per maand en toont alleen m
 samples. Een langzame daling over maanden is een signaal; één koude week is dat niet. Dit is een
 schatting op basis van range en SOC, **geen BMS State-of-Health-meting**.
 
-## 7.9 bZ4X-profiel, laadcurve en 80%-ETA
+## 7.9 EV-profiel, laadcurve en 80%-ETA
 
-Het bZ4X-profiel levert:
+Het gekozen EV-profiel levert:
 
-- 64 kWh bruikbaar / 71,4 kWh bruto;
-- 18,0 kWh/100 km referentie;
-- 11 kW AC en 150 kW DC.
+- 64 kWh bruikbaar / 71,4 kWh bruto voor de standaard bZ4X (of 54/57,7, 69/73,1, 71/74,7 of 72/77 kWh
+  voor de facelift, Touring en C-HR+);
+- 18,3 kWh/100 km referentie voor de standaard bZ4X, 19,4 voor de 2022 Launch Edition met 20" en
+  glazen dak;
+- 6,6 kW 1-fase of 11/22 kW 3-fase AC en 150 kW DC.
 
 De Energy-pagina vergelijkt je periodeverbruik met de referentie en toont het verschil in procent. De
 **laadcurve** rekent per interval het accuvermogen uit en zet dat tegen SOC. Bij een bZ4X DC-sessie zie
@@ -1313,7 +1346,7 @@ dotnet test tests/SharpToyotaClient.Dashboard.Tests
 dotnet test tests/SharpToyotaClient.Tests --filter "FullyQualifiedName~OfflineUnitTests"
 ```
 
-De dashboard-suite bevat 108 offline tests (EV-engine, repositories, MQTT-payloads, pagina-rendering,
+De dashboard-suite bevat 119 offline tests (EV-engine, repositories, MQTT-payloads, pagina-rendering,
 security). De client-suite heeft 10 offline unittests; integratietests vragen Toyota-credentials.
 
 ## 15.3 Lokaal draaien
@@ -1359,18 +1392,22 @@ scripts/
 ## 15.5 De handleiding opnieuw genereren
 
 ```powershell
-python scripts/build-manual.py
+python scripts/build-manual.py              # Nederlands
+python scripts/build-manual.py --language en # Engels
 # of:
 .\scripts\build-manual.ps1
 ```
 
-Het script leest de versie uit de dashboard-csproj, maakt `docs/manual.html`, print met Chrome/Edge naar
-PDF, stampt paginanummers en schrijft `docs/SharpToyotaDashboard-Manual-<versie>.pdf`.
+Het script leest de versie uit de dashboard-csproj, maakt `docs/manual.html` (of
+`docs/manual-en.html`), print met Chrome/Edge naar PDF, stampt paginanummers en schrijft
+`docs/SharpToyotaDashboard-Manual-<versie>.pdf` of
+`docs/SharpToyotaDashboard-Manual-EN-<versie>.pdf`.
 
 Opties:
 
 ```bash
 python scripts/build-manual.py --output docs/manual-preview.pdf --no-stamp
+python scripts/build-manual.py --language en --output docs/manual-en-preview.pdf --no-stamp
 python scripts/build-manual.py --browser "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
@@ -1405,7 +1442,7 @@ docker run --rm -p 8080:8080 -e SHARPCOREDB_PASSWORD=test ghcr.io/mpcoredevelope
 
 **Werkt dit met een andere Toyota EV dan een bZ4X?**
 Ja, zolang de MyToyota-API bruikbare EV-status levert. Het dashboard gebruikt een generiek model; het
-bZ4X-profiel vult alleen defaults. Stel de juiste bruikbare capaciteit per auto in.
+EV-profiel vult alleen defaults (kies de juiste uitvoering of stel de bruikbare capaciteit per auto in).
 
 **Werkt het met een hybride of benzineauto?**
 Technisch kan de client data ophalen, maar het dashboard is EV-first: brandstofvelden worden niet getoond
@@ -1483,7 +1520,7 @@ Omdat het dashboard EV-first is. De CSV bevat `energy_kwh` en `kwh_per_100km`.
 - [ ] `.env` met Toyota-account en sterk `SHARPCOREDB_PASSWORD`.
 - [ ] `docker compose up -d` en `/healthz` = 200.
 - [ ] Eerste sync levert een voertuig en een snapshot.
-- [ ] **Settings → EV energy**: capaciteit, prijs, AC/DC-rendement.
+- [ ] **Settings → EV energy**: profiel, capaciteit, prijs, AC/DC-rendement.
 - [ ] Optioneel: MQTT ingesteld en HA-apparaat verschenen.
 - [ ] Optioneel: wallbox-counter op `input/charger_energy`.
 - [ ] Optioneel: buitentemperatuur op `input/ambient_temperature`.

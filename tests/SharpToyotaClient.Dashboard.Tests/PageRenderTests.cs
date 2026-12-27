@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using SharpToyotaClient.Dashboard.Components.Pages;
 using SharpToyotaClient.Dashboard.Data;
+using SharpToyotaClient.Dashboard.Services;
+using SharpToyotaClient.Dashboard.Services.HomeAssistant;
 
 namespace SharpToyotaClient.Dashboard.Tests;
 
@@ -45,6 +49,25 @@ public sealed class PageRenderTests
         Assert.Contains("Per month", html, StringComparison.Ordinal);
         Assert.Contains("AC vs DC", html, StringComparison.Ordinal);
         Assert.Contains("kWh/100 km", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Settings_page_renders_the_ev_profile_picker_and_presets()
+    {
+        await using var db = new TestDatabase();
+        await SeedAsync(db);
+        await db.Settings.SetAsync(
+            EvSettingsProvider.ProfileKey("VIN1"),
+            "bz4x-2022-launch-edition");
+
+        var html = await RenderAsync<Settings>(db);
+
+        Assert.Contains("EV profile", html, StringComparison.Ordinal);
+        Assert.Contains("Automatic", html, StringComparison.Ordinal);
+        Assert.Contains("bz4x-2022-launch-edition", html, StringComparison.Ordinal);
+        Assert.Contains("Launch Edition", html, StringComparison.Ordinal);
+        Assert.Contains("19.4", html, StringComparison.Ordinal);
+        Assert.Contains("6.6 kW (1-phase)", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -142,17 +165,27 @@ public sealed class PageRenderTests
     {
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
+        services.AddSingleton(db.Database);
         services.AddSingleton(db.Vehicles);
         services.AddSingleton(db.Snapshots);
         services.AddSingleton(db.Trips);
+        services.AddSingleton(db.SyncRuns);
+        services.AddSingleton(db.Settings);
+        services.AddSingleton(db.SecretStore);
         services.AddSingleton(db.Energy);
         services.AddSingleton(db.EvSettings);
         services.AddSingleton(db.Analytics);
+        services.AddSingleton<IHostEnvironment>(new TestHostEnvironment());
         services.Configure<DashboardOptions>(options =>
         {
             options.ServiceIntervalKm = 15_000;
             options.MaxTripsPerQuery = 500;
         });
+        services.Configure<ToyotaClientOptions>(_ => { });
+        services.Configure<MqttOptions>(_ => { });
+        services.AddSingleton<MqttSettingsProvider>();
+        services.AddSingleton<MqttConnection>();
+        services.AddSingleton<CredentialStore>();
 
         await using var provider = services.BuildServiceProvider();
         await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());
@@ -162,5 +195,16 @@ public sealed class PageRenderTests
             var output = await renderer.RenderComponentAsync<TComponent>(ParameterView.Empty);
             return output.ToHtmlString();
         });
+    }
+
+    private sealed class TestHostEnvironment : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = Environments.Development;
+
+        public string ApplicationName { get; set; } = "SharpToyotaClient.Dashboard.Tests";
+
+        public string ContentRootPath { get; set; } = Path.GetTempPath();
+
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }

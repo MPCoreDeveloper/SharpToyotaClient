@@ -17,7 +17,9 @@ public sealed record EvParameters(
     double? ReferenceKwhPer100Km = null,
     string? ProfileName = null,
     double? MaxAcPowerKw = null,
-    double? MaxDcPowerKw = null)
+    double? MaxDcPowerKw = null,
+    double? GrossBatteryKwh = null,
+    int? AcPhases = null)
 {
     /// <summary>Clamps every value into a physically sane range.</summary>
     public EvParameters Sanitised() => new(
@@ -28,7 +30,9 @@ public sealed record EvParameters(
         ReferenceKwhPer100Km: ReferenceKwhPer100Km is > 0 and < 60 ? ReferenceKwhPer100Km : null,
         ProfileName: ProfileName,
         MaxAcPowerKw: MaxAcPowerKw is > 0 and < 100 ? MaxAcPowerKw : null,
-        MaxDcPowerKw: MaxDcPowerKw is > 0 and < 500 ? MaxDcPowerKw : null);
+        MaxDcPowerKw: MaxDcPowerKw is > 0 and < 500 ? MaxDcPowerKw : null,
+        GrossBatteryKwh: GrossBatteryKwh is > 0 and < 250 ? GrossBatteryKwh : null,
+        AcPhases: AcPhases is 1 or 3 ? AcPhases : null);
 
     /// <summary>Efficiency fraction for a charging power type (<c>ac</c> or <c>dc</c>).</summary>
     public double EfficiencyFraction(string? powerType) =>
