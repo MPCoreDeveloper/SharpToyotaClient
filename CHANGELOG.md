@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plus a live estimate of the remaining time to 80% and 100% at the current average power.
 - **EV metrics on the overview** — 30-day consumption, energy charged, charging loss and cost per
   vehicle on the home page, plus a monthly kWh/cost/loss table on the Energy page.
+- **Published container** — multi-arch (`linux/amd64`, `linux/arm64`) image on GHCR
+  (`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard`) with `latest`, version and `sha-<commit>` tags,
+  built and pushed by `.github/workflows/container.yml`.
 - Offline tests for session detection, measured vs estimated loss, trip energy, the energy budget,
   temperature/speed buckets, the summary, the energy repository and the Energy page render.
 

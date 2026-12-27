@@ -4,6 +4,7 @@
 # SharpToyotaClient
 
 [![NuGet](https://img.shields.io/nuget/v/SharpToyotaClient.svg?color=blue)](https://www.nuget.org/packages/SharpToyotaClient/)
+[![Container](https://img.shields.io/badge/ghcr.io-sharp--toyota--dashboard-blue?logo=docker)](https://github.com/MPCoreDeveloper/SharpToyotaClient/pkgs/container/sharp-toyota-dashboard)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-11.0-blue.svg)](https://dotnet.microsoft.com/download)
 [![C#](https://img.shields.io/badge/C%23-15.0-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
@@ -21,6 +22,12 @@ file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/Sa
 ```bash
 cp .env.example .env          # TOYOTA_USERNAME, TOYOTA_PASSWORD, SHARPCOREDB_PASSWORD
 docker compose up -d --build  # → http://localhost:8080
+```
+
+Or pull the published multi-arch image (amd64 + arm64):
+
+```bash
+docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 ```
 
 - **EV-only by design** — state of charge, range, charging state, climate, lock state and location.

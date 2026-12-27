@@ -10,6 +10,24 @@ docker compose logs -f
 
 Open <http://localhost:8080>.
 
+## Published image
+
+Every push to `master` that touches the dashboard sources builds and publishes a multi-arch image
+(`linux/amd64`, `linux/arm64`) to the GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+```
+
+| Tag | Meaning |
+|-----|---------|
+| `latest` | newest build from `master` |
+| `1.2.0` | version from `SharpToyotaClient.Dashboard.csproj` |
+| `sha-<commit>` | immutable build of one commit |
+
+Workflow: `.github/workflows/container.yml` (Buildx + QEMU, GHCR login with `GITHUB_TOKEN`, package
+made public after the push). No registry credentials are needed to run the image.
+
 ## What the image is
 
 - Multi-stage build: `mcr.microsoft.com/dotnet/sdk:11.0` → `mcr.microsoft.com/dotnet/aspnet:11.0`.
