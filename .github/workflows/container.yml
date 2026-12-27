@@ -8,6 +8,7 @@ on:
       - "Dockerfile"
       - "docker-entrypoint.sh"
       - ".dockerignore"
+      - "toyota_dashboard/config.yaml"
       - "Directory.Build.props"
       - "global.json"
       - ".github/workflows/container.yml"

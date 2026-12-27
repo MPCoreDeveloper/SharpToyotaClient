@@ -15,6 +15,8 @@ The repository also ships **SharpToyotaDashboard**: a self-hosted Blazor dashboa
 app) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
 file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/SafeWebCore).
 
+[![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMPCoreDeveloper%2FSharpToyotaClient)
+
 **Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.3.0.pdf) ·
 [English PDF](docs/SharpToyotaDashboard-Manual-EN-1.3.0.pdf) ·
 [Markdown NL](docs/MANUAL.md) · [Markdown EN](docs/MANUAL-EN.md) ·
