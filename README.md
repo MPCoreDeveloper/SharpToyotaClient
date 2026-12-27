@@ -5,14 +5,48 @@
 
 [![NuGet](https://img.shields.io/nuget/v/SharpToyotaClient.svg?color=blue)](https://www.nuget.org/packages/SharpToyotaClient/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download)
-[![C#](https://img.shields.io/badge/C%23-14.0-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-blue.svg)](https://dotnet.microsoft.com/download)
+[![C#](https://img.shields.io/badge/C%23-15.0-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
 
-A modern .NET 10 client library for interacting with Toyota's MyToyota Connected Services API. This project provides a fluent, async-first interface to access comprehensive vehicle data including location, status, climate control, remote commands, and more.
+A modern .NET 11 / C# 15 client library for interacting with Toyota's MyToyota Connected Services API. This project provides a fluent, async-first interface to access comprehensive vehicle data including location, status, climate control, remote commands, and more.
+
+The repository also ships **SharpToyotaDashboard**: a self-hosted Blazor dashboard (Docker + Home Assistant
+add-on) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
+file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/SafeWebCore).
 
 </div>
 
-## 📋 Table of Contents
+## ðŸš— Dashboard (EV-first, new in 2.0)
+
+```bash
+cp .env.example .env          # TOYOTA_USERNAME, TOYOTA_PASSWORD, SHARPCOREDB_PASSWORD
+docker compose up -d --build  # → http://localhost:8080
+```
+
+- **EV-only by design** — state of charge, range, charging state, climate, lock state and location.
+  Fuel/ICE data is intentionally not tracked or shown.
+- **Energy accounting** (`/energy`) — kWh is derived from the state-of-charge drop and the usable
+  battery capacity: consumption in kWh/100 km, charging sessions, **charging loss**, cost per session
+  and per 100 km, an energy budget (driving / climate / standby / charging loss), efficiency by
+  temperature and speed, and an estimated full-range battery-health trend.
+- **Charging loss, measured or honest** — publish a wallbox kWh counter to
+  `toyota/<vin>/input/charger_energy` or type a reading per session in the UI. Without a counter the
+  loss is estimated with configurable AC/DC efficiency and explicitly labelled *estimated*.
+- **Trips** — route map over OpenStreetMap tiles, CSV export with `energy_kwh` and `kwh_per_100km`,
+  recurring-route comparison and a service reminder from the odometer trend.
+- Credentials are entered in **Settings** and stored in the encrypted SharpCoreDB (master password from
+  env, a generated `master.key`, or the unlock screen). The same page sets battery capacity, price and
+  charging efficiency.
+- **Home Assistant** — MQTT discovery for EV sensors (including kWh/100 km, charging loss, energy cost
+  and estimated full range), a **full JSON state dump** on `toyota/<vin>/state`, and input topics for
+  charger energy, ambient temperature and electricity price.
+- Single non-root container on .NET 11, `/data` volume, built-in health check, A+ security headers.
+- Also installable as a Home Assistant add-on from this repository.
+
+Docs: [Dashboard](docs/DASHBOARD.md) · [Docker](docs/DOCKER.md) · [Home Assistant](docs/HOME_ASSISTANT.md) ·
+[Spec & plan](specs/001-toyota-dashboard/spec.md)
+
+## ðŸ“‹ Table of Contents
 
 - [Features](#features)
 - [Installation](#installation)
@@ -23,7 +57,7 @@ A modern .NET 10 client library for interacting with Toyota's MyToyota Connected
 - [License](#license)
 - [Disclaimer](#disclaimer)
 
-## ✨ Features
+## âœ¨ Features
 
 - **Async-First**: All operations are fully asynchronous with cancellation token support
 - **Fluent Configuration**: Easy, chainable builder pattern for client setup
@@ -32,9 +66,9 @@ A modern .NET 10 client library for interacting with Toyota's MyToyota Connected
 - **Comprehensive API**: Access to vehicles, location, climate control, remote commands, trip history, and more
 - **Token Caching**: Automatic token caching to minimize login overhead
 - **Error Handling**: Precise exceptions for different failure scenarios
-- **Performance**: Built with .NET 10 and C# 14 for optimal performance
+- **Performance**: Built with .NET 11 and C# 15 for optimal performance
 
-## 📦 Installation
+## ðŸ“¦ Installation
 
 Install the NuGet package:
 
@@ -48,7 +82,7 @@ Or via Package Manager:
 Install-Package SharpToyotaClient
 ```
 
-## 🚀 Quick Start
+## ðŸš€ Quick Start
 
 > **Security note:** The client works out of the box with Toyota's **public** OneApp client
 > identifier (`Constants.PUBLIC_API_KEY`). It is not a credential — it ships with the official
@@ -93,7 +127,7 @@ if (result?.IsSuccess == true)
     Console.WriteLine("Climate control started");
 ```
 
-## 💉 Dependency Injection
+## ðŸ’‰ Dependency Injection
 
 `SharpToyotaClient` ships with built-in support for the [.NET Options pattern](https://learn.microsoft.com/dotnet/core/extensions/options) and `Microsoft.Extensions.DependencyInjection`.
 
@@ -163,40 +197,39 @@ public class VehicleService(IMyToyotaClient client)
 
 For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**.
 
-## 📚 Documentation
+## ðŸ“š Documentation
 
 - **[Getting Started](docs/GETTING_STARTED.md)** - Installation, configuration, DI setup, and common tasks
 - **[API Reference](docs/API.md)** - Complete API documentation with examples
 - **[Architecture](docs/ARCHITECTURE.md)** - Design overview and component details
 
-## 📁 Project Structure
+## ðŸ“ Project Structure
 
 ```
 SharpToyotaClient/
-├── src/
-│   └── SharpToyotaClient/          # Main client library
-│       ├── Extensions/                 # DI extension methods
-│       ├── Interfaces/                 # Public API contracts
-│       ├── Models/                     # API response/request models
-│       ├── Services/                   # Core business logic
-│       ├── Exceptions/                 # Custom exception types
-│       └── ToyotaClientOptions.cs      # DI / Options-pattern configuration
-├── samples/
-│   └── SharpToyotaClient.Demo.ConsoleApp/ # Example usage
-├── tests/
-│   └── SharpToyotaClient.Tests/    # Unit and integration tests
-├── assets/
-│   └── logo.svg                        # Project logo
-└── docs/                               # Documentation
+|-- src/
+|   |-- SharpToyotaClient/              # Client library (net11.0 / C# 15)
+|   |   |-- Extensions/                 # DI extension methods
+|   |   |-- Interfaces/                 # Public API contracts
+|   |   |-- Models/                     # API response/request models
+|   |   |-- Services/                   # Core business logic
+|   |   `-- ToyotaClientOptions.cs      # DI / Options-pattern configuration
+|   |-- SharpToyotaClient.Dashboard/    # Blazor dashboard (Blazor + SharpCoreDB + SafeWebCore)
+|   `-- SharpToyotaClient.Demo.Console.App/  # Example usage
+|-- tests/
+|   |-- SharpToyotaClient.Tests/        # Library unit + (skippable) integration tests
+|   `-- SharpToyotaClient.Dashboard.Tests/   # Offline dashboard tests
+|-- assets/                             # Project logo
+`-- docs/                               # Documentation
 ```
 
-## 🛠️ Requirements
+## ðŸ› ï¸ Requirements
 
-- **.NET 10+** or later
-- **C# 14** (or later)
+- **.NET 11+** or later
+- **C# 15** (or later)
 - **Toyota Connected Services Account**
 
-## 🧪 Testing
+## ðŸ§ª Testing
 
 To run the test suite:
 
@@ -219,7 +252,7 @@ export TOYOTA_API_KEY=your-api-key
 dotnet test
 ```
 
-## 🎯 Supported Features
+## ðŸŽ¯ Supported Features
 
 ### Vehicle Information
 - Get all associated vehicles
@@ -262,36 +295,36 @@ dotnet test
 ### Notifications
 - Recent vehicle notifications
 
-## 🔒 Security
+## ðŸ”’ Security
 
 - **Never hardcode credentials** - Use environment variables or configuration files
 - **Token caching** is enabled by default but can be disabled if needed
 - **Secure storage** - Consider using Azure Key Vault or similar for sensitive data in production
 - See [SECURITY.md](SECURITY.md) for more details
 
-## 🤝 Contributing
+## ðŸ¤ Contributing
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## 📜 License
+## ðŸ“œ License
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
-Copyright © 2026 MPCoreDeveloper
+Copyright Â© 2026 MPCoreDeveloper
 
 ### Attribution
 
 This project is based on [Abraham.MyToyotaClient](https://github.com/abraham/MyToyotaClient), which is licensed under the Apache License 2.0. We acknowledge and thank the original author for their work.
 
-## ⚠️ Disclaimer
+## ⚠ Disclaimer
 
 **This is an unofficial client library and is not affiliated with, endorsed by, or associated with Toyota Motor Corporation or any of its subsidiaries.**
 
 Use at your own risk. The authors assume no responsibility for any misuse, damage, or issues arising from the use of this library. Ensure you comply with Toyota's Terms of Service and respect their API usage policies.
 
-## 📞 Support
+## ðŸ“ž Support
 
-- 🐛 [Report Issues](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
-- 💡 [Request Features](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
-- 📖 [View Documentation](docs/)
-- 📧 [Check Discussions](https://github.com/MPCoreDeveloper/SharpToyotaClient/discussions)
+- ðŸ› [Report Issues](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
+- ðŸ’¡ [Request Features](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
+- ðŸ“– [View Documentation](docs/)
+- ðŸ“§ [Check Discussions](https://github.com/MPCoreDeveloper/SharpToyotaClient/discussions)

@@ -1,0 +1,25 @@
+<Project>
+
+  <!--
+    Repository-wide build settings.
+    The 2.0 line moves the whole solution to .NET 11 and C# 15.
+    Individual projects may still override any property locally.
+  -->
+  <PropertyGroup>
+    <LangVersion>15.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net11.0</TargetFramework>
+
+    <!-- Reproducible builds + debuggable packages -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Always read source files as UTF-8, even without a BOM (keeps accents, ·, — and arrows intact). -->
+    <CodePage>65001</CodePage>
+  </PropertyGroup>
+
+</Project>

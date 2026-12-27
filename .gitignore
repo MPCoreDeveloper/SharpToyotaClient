@@ -87,3 +87,9 @@ appsettings.Development.json
 
 # Toyota token cache (contains plaintext credentials/tokens)
 toyota_credentials_cache_contains_secrets.json
+# Dashboard runtime data (encrypted SharpCoreDB file, never commit)
+data/
+*.scdb
+*.scdb.*
+toyota-tokens.json
+master.key

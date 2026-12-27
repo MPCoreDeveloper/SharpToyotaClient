@@ -26,18 +26,34 @@ namespace SharpToyotaClient.Tests
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                throw new InvalidOperationException("Username and password must be set in environment variables.");
+                // Live integration tests: skip (green) when no credentials are present so the
+                // offline unit suite can run in CI and containers.
+                Assert.Skip("Set TOYOTA_USERNAME and TOYOTA_PASSWORD to run the live integration tests.");
             }
 
             return new MyToyotaClient()
-                .UseCredentials(username, password)
+                .UseCredentials(username!, password!)
                 .UseTimeout(30);
         }
 
         [Fact]
-        public void ClientVersion_IsCorrect()
+        public void ClientVersion_IsAcceptedByTheGateway()
         {
-            Assert.Equal("2.14.0", Constants.CLIENT_VERSION);
+            // Toyota's gateway rejects retired app versions ("2.14.0 is not allowed"), so the constant
+            // must stay at or above the version the reference implementation announces, and the options
+            // default must follow it (the value is also the x-client-ref HMAC key).
+            Assert.Equal(Constants.CLIENT_VERSION, new ToyotaApiSettings().ClientVersion);
+            Assert.True(
+                Version.TryParse(Constants.CLIENT_VERSION, out var version) && version >= new Version(2, 26),
+                $"Toyota rejects app versions older than 2.26; CLIENT_VERSION is {Constants.CLIENT_VERSION}.");
+        }
+
+        [Fact]
+        public void ClientOsName_IsSetForTheGatewayHeader()
+        {
+            // Since 2026-12-16 the gateway answers 403 {"detailedDescription":"Missing required field: x-osname"}.
+            Assert.False(string.IsNullOrWhiteSpace(Constants.CLIENT_OS_NAME));
+            Assert.Equal(Constants.CLIENT_OS_NAME, new ToyotaApiSettings().OsName);
         }
 
         [Fact]

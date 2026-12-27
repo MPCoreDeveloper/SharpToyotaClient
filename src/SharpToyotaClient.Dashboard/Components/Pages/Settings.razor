@@ -1,0 +1,453 @@
+@page "/settings"
+@inject IOptions<DashboardOptions> DashboardSettings
+@inject DashboardDatabase Database
+@inject SyncRunRepository SyncRuns
+@inject MqttConnection Connection
+@inject CredentialStore Credentials
+@inject MqttSettingsProvider MqttSettings
+@inject EvSettingsProvider EvSettings
+@inject EvAnalyticsService Analytics
+@inject VehicleRepository Vehicles
+
+<PageTitle>Settings · Sharp Toyota</PageTitle>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Operations</div>
+        <h1>Settings</h1>
+        <p class="muted">Credentials are stored encrypted in SharpCoreDB; infrastructure stays in environment variables.</p>
+    </div>
+</div>
+
+@if (_message is not null)
+{
+    <div class="alert @_messageKind">@_message</div>
+}
+
+<div class="grid grid-2">
+    <section class="card stack">
+        <h2>Toyota account</h2>
+        <p class="hint">
+            Effective source:
+            <strong>@(Credentials is null ? "—" : _sourceLabel)</strong>
+            @if (_maskedUsername is not null)
+            {
+                <text> · @_maskedUsername</text>
+            }
+        </p>
+
+        <div class="field">
+            <label for="toyota-user">E-mail</label>
+            <input id="toyota-user" type="email" autocomplete="username" @bind="_username" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+            <label for="toyota-pass">Password</label>
+            <input id="toyota-pass" type="password" autocomplete="new-password" @bind="_password" placeholder="@(_hasStoredPassword ? "(stored — enter to replace)" : "required")" />
+        </div>
+
+        <div class="button-row">
+            <button class="button" @onclick="SaveToyotaAsync" disabled="@_busy">Save account</button>
+            <button class="button ghost" @onclick="ClearToyotaAsync" disabled="@_busy">Remove stored account</button>
+        </div>
+        <p class="hint">
+            Stored values are written to the encrypted database with an extra AES-GCM layer and override
+            <code>TOYOTA_USERNAME</code>/<code>TOYOTA_PASSWORD</code>. Passwords are never shown again.
+        </p>
+    </section>
+
+    <section class="card stack">
+        <h2>Home Assistant MQTT</h2>
+        <p class="hint">
+            Effective broker:
+            <strong>@(_mqtt.Host is { Length: > 0 } ? $"{_mqtt.Host}:{_mqtt.Port}" : "not configured")</strong>
+            · status <strong>@Connection.Status</strong>
+        </p>
+
+        <div class="field">
+            <label for="mqtt-host">Host</label>
+            <input id="mqtt-host" @bind="_mqttHost" placeholder="core-mosquitto" />
+        </div>
+        <div class="grid grid-3">
+            <div class="field">
+                <label for="mqtt-port">Port</label>
+                <input id="mqtt-port" type="number" min="1" max="65535" @bind="_mqttPort" />
+            </div>
+            <div class="field">
+                <label for="mqtt-user">Username</label>
+                <input id="mqtt-user" @bind="_mqttUsername" />
+            </div>
+            <div class="field">
+                <label for="mqtt-pass">Password</label>
+                <input id="mqtt-pass" type="password" autocomplete="new-password" @bind="_mqttPassword" placeholder="@(_hasStoredMqttPassword ? "(stored)" : "optional")" />
+            </div>
+        </div>
+        <div class="grid grid-2">
+            <div class="field">
+                <label for="mqtt-prefix">Discovery prefix</label>
+                <input id="mqtt-prefix" @bind="_mqttDiscoveryPrefix" />
+            </div>
+            <div class="field">
+                <label for="mqtt-base">State topic prefix</label>
+                <input id="mqtt-base" @bind="_mqttBaseTopic" />
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button class="button" @onclick="SaveMqttAsync" disabled="@_busy">Save MQTT</button>
+            <button class="button ghost" @onclick="ClearMqttAsync" disabled="@_busy">Remove stored MQTT settings</button>
+        </div>
+        <p class="hint">Changes reconnect the publisher within ~15 seconds; no restart required.</p>
+    </section>
+</div>
+
+<section class="card mt-1 stack">
+    <h2>EV energy</h2>
+    <p class="hint">
+        Toyota reports state of charge only. The usable battery capacity turns it into kWh; the price and
+        efficiency turn those into cost and charging-loss figures. Leave a vehicle's capacity empty to use the default.
+    </p>
+
+    <div class="grid grid-3">
+        <div class="field">
+            <label for="ev-price">Electricity price (€/kWh)</label>
+            <input id="ev-price" inputmode="decimal" @bind="_evPrice" />
+        </div>
+        <div class="field">
+            <label for="ev-ac">AC efficiency (%)</label>
+            <input id="ev-ac" inputmode="decimal" @bind="_evAc" />
+        </div>
+        <div class="field">
+            <label for="ev-dc">DC efficiency (%)</label>
+            <input id="ev-dc" inputmode="decimal" @bind="_evDc" />
+        </div>
+    </div>
+
+    @if (_evVehicles.Count > 0)
+    {
+        <div class="grid grid-3">
+            @foreach (var vehicle in _evVehicles)
+            {
+                <div class="field" @key="vehicle.Vin">
+                    <label for="@($"ev-cap-{vehicle.Vin}")">@vehicle.DisplayName — usable kWh</label>
+                    <input id="@($"ev-cap-{vehicle.Vin}")" inputmode="decimal"
+                           placeholder="@_evDefaults.BatteryCapacityKwh.ToString("0.#", CultureInfo.InvariantCulture)"
+                           value="@CapacityValue(vehicle.Vin)"
+                           @onchange="args => OnCapacityChanged(vehicle.Vin, args)" />
+                </div>
+            }
+        </div>
+    }
+
+    <div class="button-row">
+        <button class="button" @onclick="SaveEvAsync" disabled="@_busy">Save EV settings</button>
+    </div>
+    <p class="hint">
+        Losses are measured when a wallbox counter arrives on <code>toyota/&lt;vin&gt;/input/charger_energy</code>;
+        otherwise they are estimated with these efficiencies and labelled <em>estimated</em>.
+    </p>
+</section>
+
+<section class="card mt-1">
+    <h2>Runtime &amp; master key</h2>
+    <dl class="kv">
+        <dt>Data directory</dt><dd>@DashboardSettings.Value.DataDirectory</dd>
+        <dt>Database file</dt><dd>@Database.DatabasePath</dd>
+        <dt>Master key</dt><dd>@Database.KeyOrigin (@Database.KeyFilePath)</dd>
+        <dt>Sync interval</dt><dd>@DashboardSettings.Value.SyncIntervalMinutes min</dd>
+        <dt>Trip lookback</dt><dd>@DashboardSettings.Value.TripLookbackDays days</dd>
+        <dt>Snapshot retention</dt><dd>@DashboardSettings.Value.SnapshotRetentionDays days</dd>
+        <dt>Remote commands</dt><dd>@(DashboardSettings.Value.EnableRemoteCommands ? "enabled" : "disabled")</dd>
+        <dt>Dashboard login</dt><dd>@(DashboardSettings.Value.RequiresLogin ? "enabled" : "open (no password)")</dd>
+    </dl>
+    <p class="hint">
+        A generated or remembered master password lives in <code>@DashboardSettings.Value.MasterKeyFileName</code>
+        with owner-only permissions. Set <code>SHARPCOREDB_PASSWORD</code> and delete that file for the
+        strongest setup.
+    </p>
+</section>
+
+<section class="card mt-1">
+    <h2>Recent sync runs</h2>
+    @if (_runs.Count == 0)
+    {
+        <p class="muted">No runs recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Started</th>
+                        <th>Kind</th>
+                        <th>Outcome</th>
+                        <th>Duration</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var run in _runs)
+                    {
+                        <tr @key="run.Id">
+                            <td>@run.StartedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
+                            <td>@run.Kind</td>
+                            <td>
+                                <span class="badge @(run.Outcome == "success" ? "ok" : run.Outcome == "failed" ? "danger" : "")">@run.Outcome</span>
+                            </td>
+                            <td>@Duration(run)</td>
+                            <td class="muted">@run.Message</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card mt-1">
+    <h2>Integration endpoints</h2>
+    <p class="hint">Read-only JSON, protected by the dashboard password when one is configured.</p>
+    <ul class="stack list">
+        <li><code>/healthz</code> — liveness probe (anonymous; reports <code>locked</code> when locked)</li>
+        <li><code>/api/vehicles</code> — stored vehicles</li>
+        <li><code>/api/vehicles/{vin}/latest</code> — newest snapshot</li>
+        <li><code>/api/vehicles/{vin}/trips?from=YYYY-MM-DD&amp;to=YYYY-MM-DD</code> — trips</li>
+        <li><code>/api/vehicles/{vin}/trips.csv</code> — CSV export</li>
+        <li><code>/api/vehicles/{vin}/refresh?wake=true</code> — manual refresh (rate limited)</li>
+        <li><code>/api/vehicles/{vin}/commands</code> — lock/unlock/climate/charge (opt-in)</li>
+    </ul>
+</section>
+
+@code {
+    private IReadOnlyList<SyncRunRecord> _runs = [];
+    private MqttOptions _mqtt = new();
+    private string _sourceLabel = "not configured";
+    private string? _maskedUsername;
+    private bool _hasStoredPassword;
+    private bool _hasStoredMqttPassword;
+    private string _username = string.Empty;
+    private string _password = string.Empty;
+    private string _mqttHost = string.Empty;
+    private int _mqttPort = 1883;
+    private string _mqttUsername = string.Empty;
+    private string _mqttPassword = string.Empty;
+    private string _mqttDiscoveryPrefix = "homeassistant";
+    private string _mqttBaseTopic = "toyota";
+    private bool _busy;
+    private string? _message;
+    private string _messageKind = "ok";
+    private readonly Dictionary<string, string> _evCapacity = new(StringComparer.OrdinalIgnoreCase);
+    private List<VehicleRecord> _evVehicles = [];
+    private EvParameters _evDefaults = new(64, 0.30, 88, 95);
+    private string _evPrice = string.Empty;
+    private string _evAc = string.Empty;
+    private string _evDc = string.Empty;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync() => await ReloadAsync();
+
+    private async Task ReloadAsync()
+    {
+        _runs = await SyncRuns.GetRecentAsync(15);
+        _mqtt = await MqttSettings.GetAsync();
+
+        var credentials = await Credentials.GetToyotaCredentialsAsync();
+        _sourceLabel = credentials?.Source switch
+        {
+            CredentialSource.Dashboard => "saved in dashboard",
+            CredentialSource.Environment => "environment variables",
+            CredentialSource.Configuration => "configuration / add-on",
+            CredentialSource.DevelopmentFolder => "development folder",
+            _ => "not configured",
+        };
+        _maskedUsername = credentials is null ? null : Mask(credentials.Username);
+        _hasStoredPassword = credentials?.Source == CredentialSource.Dashboard;
+
+        _username = credentials?.Source == CredentialSource.Dashboard ? credentials.Username : string.Empty;
+        _password = string.Empty;
+
+        _mqttHost = _mqtt.Host;
+        _mqttPort = _mqtt.Port;
+        _mqttUsername = _mqtt.Username ?? string.Empty;
+        _mqttPassword = string.Empty;
+        _mqttDiscoveryPrefix = _mqtt.DiscoveryPrefix;
+        _mqttBaseTopic = _mqtt.BaseTopic;
+        _hasStoredMqttPassword = !string.IsNullOrEmpty(_mqtt.Password);
+
+        _evVehicles = (await Vehicles.GetAllAsync()).ToList();
+        _evDefaults = await EvSettings.GetAsync(null);
+        _evPrice = _evDefaults.PricePerKwh.ToString("0.###", CultureInfo.InvariantCulture);
+        _evAc = _evDefaults.AcEfficiencyPercent.ToString("0.#", CultureInfo.InvariantCulture);
+        _evDc = _evDefaults.DcEfficiencyPercent.ToString("0.#", CultureInfo.InvariantCulture);
+
+        _evCapacity.Clear();
+        foreach (var vehicle in _evVehicles)
+        {
+            var parameters = await EvSettings.GetAsync(vehicle.Vin);
+            _evCapacity[vehicle.Vin] = parameters.BatteryCapacityKwh.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+    }
+
+    private async Task SaveToyotaAsync()
+    {
+        _busy = true;
+        _message = null;
+
+
+        try
+        {
+            await Credentials.SaveToyotaCredentialsAsync(_username, _password);
+            _messageKind = "ok";
+            _message = "Toyota credentials saved in the encrypted database. The next sync uses them.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ClearToyotaAsync()
+    {
+        _busy = true;
+        _message = null;
+
+
+        try
+        {
+            await Credentials.ClearToyotaCredentialsAsync();
+            _messageKind = "ok";
+            _message = "Stored Toyota credentials removed. Environment/configuration values (if any) apply again.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SaveMqttAsync()
+    {
+        _busy = true;
+        _message = null;
+
+
+        try
+        {
+            await MqttSettings.SaveAsync(new MqttSettingsInput(
+                Host: _mqttHost,
+                Port: _mqttPort,
+                Username: _mqttUsername,
+                Password: string.IsNullOrEmpty(_mqttPassword) ? null : _mqttPassword,
+                DiscoveryPrefix: _mqttDiscoveryPrefix,
+                BaseTopic: _mqttBaseTopic));
+
+            _messageKind = "ok";
+            _message = "MQTT settings saved. The publisher reconnects within about 15 seconds.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ClearMqttAsync()
+    {
+        _busy = true;
+        _message = null;
+
+
+        try
+        {
+            await MqttSettings.ClearAsync();
+            _messageKind = "ok";
+            _message = "Stored MQTT settings removed; configuration/environment values (if any) apply again.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private string CapacityValue(string vin) =>
+        _evCapacity.TryGetValue(vin, out var value) ? value : string.Empty;
+
+    private void OnCapacityChanged(string vin, ChangeEventArgs args) =>
+        _evCapacity[vin] = args.Value?.ToString() ?? string.Empty;
+
+    private async Task SaveEvAsync()
+    {
+        _busy = true;
+        _message = null;
+
+        try
+        {
+            var defaults = new EvParameters(
+                BatteryCapacityKwh: _evDefaults.BatteryCapacityKwh,
+                PricePerKwh: ParseSetting(_evPrice, _evDefaults.PricePerKwh),
+                AcEfficiencyPercent: ParseSetting(_evAc, _evDefaults.AcEfficiencyPercent),
+                DcEfficiencyPercent: ParseSetting(_evDc, _evDefaults.DcEfficiencyPercent));
+
+            var capacities = _evCapacity.ToDictionary(
+                pair => pair.Key,
+                pair => double.TryParse(pair.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+                    ? parsed
+                    : 0,
+                StringComparer.OrdinalIgnoreCase);
+
+            await EvSettings.SaveAsync(defaults, capacities);
+            Analytics.InvalidateAll();
+            _messageKind = "ok";
+            _message = "EV settings saved. The energy report uses them on its next computation.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static double ParseSetting(string? text, double fallback) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) && parsed > 0
+            ? parsed
+            : fallback;
+
+    private static string Duration(SyncRunRecord run) =>
+        run.FinishedUtc is { } finished
+            ? Units.FormatDuration(Math.Max(0, (int)(finished - run.StartedUtc).TotalMinutes))
+            : "running";
+
+    private static string Mask(string account)
+    {
+        var at = account.IndexOf('@', StringComparison.Ordinal);
+        return at <= 1 ? "***" : $"***{account[at..]}";
+    }
+}
+

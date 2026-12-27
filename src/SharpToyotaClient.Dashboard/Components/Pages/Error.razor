@@ -1,0 +1,33 @@
+﻿@page "/error"
+@using System.Diagnostics
+@layout MainLayout
+
+<PageTitle>Error · Sharp Toyota</PageTitle>
+
+<div class="card empty-state">
+    <h1>Something went wrong</h1>
+    <p class="muted">The request could not be completed. The container logs contain the full exception.</p>
+
+    @if (ShowRequestId)
+    {
+        <p class="mono">Request ID: @RequestId</p>
+    }
+
+    <a class="button" href="/">Back to the dashboard</a>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [PersistentState]
+    public string? RequestId { get; set; }
+
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        RequestId ??= Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    }
+}

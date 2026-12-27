@@ -1,0 +1,370 @@
+@page "/"
+@implements IDisposable
+@inject VehicleRepository Vehicles
+@inject SnapshotRepository Snapshots
+@inject SyncCoordinator Coordinator
+@inject VehicleCommandService Commands
+@inject CredentialStore Credentials
+
+<PageTitle>Overview · Sharp Toyota</PageTitle>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Fleet</div>
+        <h1>Vehicle status</h1>
+        <p class="muted">Data from Toyota Connected Services, cached in an encrypted SharpCoreDB file.</p>
+    </div>
+    <div class="button-row">
+        <button class="button" @onclick="RefreshAllAsync" disabled="@_busy">
+            @(_busy ? "Syncing…" : "Refresh now")
+        </button>
+    </div>
+</div>
+
+@if (!_credentialsConfigured)
+{
+    <div class="alert warn">
+        <span>⚙</span>
+        <span>
+            Toyota credentials are not configured. Open <a href="/settings">Settings</a> and save your
+            MyToyota e-mail and password (or set <code>TOYOTA_USERNAME</code>/<code>TOYOTA_PASSWORD</code>).
+        </span>
+    </div>
+}
+
+@if (_message is not null)
+{
+    <div class="alert @_messageKind">@_message</div>
+}
+
+@if (_loading)
+{
+    <div class="card"><p class="muted">Loading vehicle data…</p></div>
+}
+else if (_vehicles.Count == 0)
+{
+    <div class="card empty-state">
+        <h1>No vehicles yet</h1>
+        <p class="muted">
+            The first sync runs a few seconds after startup. If this stays empty, check the container
+            logs for the Toyota sign-in result.
+        </p>
+        <button class="button" @onclick="RefreshAllAsync" disabled="@_busy">Try a sync now</button>
+    </div>
+}
+else
+{
+    <div class="grid">
+        @foreach (var vehicle in _vehicles)
+        {
+            var snapshot = Latest(vehicle.Vin);
+            <section class="card vehicle" @key="vehicle.Vin">
+                <div class="vehicle-head">
+                    <div class="vehicle-title">
+                        <div class="gauge">
+                            <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                                <circle class="gauge-track" cx="18" cy="18" r="15.5" />
+                                <circle class="gauge-fill" cx="18" cy="18" r="15.5" pathLength="100"
+                                        stroke-dasharray="@ChargePercent(snapshot) 100" />
+                            </svg>
+                            <div class="gauge-value">@ChargePercent(snapshot)<small>%</small></div>
+                        </div>
+                        <div class="stack stack-tight">
+                            <div>
+                                <h2>@vehicle.DisplayName</h2>
+                                <div class="vehicle-vin">@vehicle.Vin</div>
+                            </div>
+                            <div class="row">
+                                <span class="badge @(snapshot?.Locked == true ? "ok" : snapshot?.Locked == false ? "warn" : "")">
+                                    @(snapshot?.Locked switch { true => "Locked", false => "Unlocked", null => "Lock unknown" })
+                                </span>
+                                <span class="badge @(snapshot?.ClimateOn == true ? "info" : "")">
+                                    Climate @(snapshot?.ClimateOn switch { true => "on", false => "off", null => "unknown" })
+                                </span>
+                                @if (IsCharging(snapshot))
+                                {
+                                    <span class="badge ok">Charging</span>
+                                }
+                                @if (IsStale(snapshot))
+                                {
+                                    <span class="badge warn">Stale</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button class="button ghost" @onclick="() => RefreshVehicleAsync(vehicle.Vin)" disabled="@_busy">
+                            Refresh
+                        </button>
+                        @if (Commands.IsEnabled)
+                        {
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.Lock)">Lock</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.Unlock)">Unlock</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.ClimateStart)">Climate on</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.ClimateStop)">Climate off</button>
+                        }
+                    </div>
+                </div>
+
+                @if (_pendingVin == vehicle.Vin && _pendingCommand is not null)
+                {
+                    <div class="alert warn">
+                        <span>⚠</span>
+                        <span class="spacer">
+                            Send <strong>@_pendingCommand</strong> to @vehicle.DisplayName? This physically operates the car.
+                        </span>
+                        <button class="button" @onclick="ConfirmCommandAsync" disabled="@_busy">Confirm</button>
+                        <button class="button ghost" @onclick="CancelCommand">Cancel</button>
+                    </div>
+                }
+
+                <div class="grid grid-4">
+                    <div class="metric">
+                        <span>Electric range</span>
+                        <span>@Km(snapshot?.EvRangeKm)</span>
+                    </div>
+                    <div class="metric">
+                        <span>Battery</span>
+                        <span>@(snapshot?.BatteryLevel is { } level ? $"{level}%" : "—")</span>
+                    </div>
+                    <div class="metric">
+                        <span>Odometer</span>
+                        <span>@Km(snapshot?.OdometerKm)</span>
+                    </div>
+                    <div class="metric">
+                        <span>To full</span>
+                        <span>@(snapshot?.MinutesToFull is { } minutes ? Units.FormatDuration(minutes) : "—")</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="stack">
+                        @if (snapshot?.BatteryLevel is { } battery)
+                        {
+                            <progress class="bar" value="@battery" max="100"></progress>
+                        }
+                        <div class="hint">
+                            Charging: @(string.IsNullOrWhiteSpace(snapshot?.ChargingStatus) ? "unknown" : snapshot!.ChargingStatus)
+                            @if (snapshot?.ClimateTargetC is { } target)
+                            {
+                                <text> · climate target @target.ToString("0.#", CultureInfo.InvariantCulture) °C</text>
+                            }
+                        </div>
+                        @if (!vehicle.IsElectric)
+                        {
+                            <div class="hint">Toyota reports no EV battery data for this vehicle.</div>
+                        }
+                        <a class="button ghost" href="/energy">Energy &amp; charging insights</a>
+                    </div>
+
+                    <div class="stack">
+                        <div class="metric">
+                            <span>Doors &amp; windows</span>
+                            <span>@Openings(snapshot)</span>
+                        </div>
+                        @if (snapshot?.Latitude is { } lat && snapshot.Longitude is { } lon)
+                        {
+                            <a class="button ghost" href="@MapUrl(lat, lon)" target="_blank" rel="noreferrer noopener">
+                                Open location in OpenStreetMap
+                            </a>
+                            <div class="hint">@snapshot.LocationName</div>
+                        }
+                        else
+                        {
+                            <div class="hint">No location reported yet.</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="hint">
+                    Last update: @(snapshot is null ? "never" : Units.FormatAge(snapshot.CapturedUtc, DateTimeOffset.UtcNow))
+                    @if (snapshot is not null)
+                    {
+                        <text> · stored @snapshot.StoredUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · source @snapshot.Source</text>
+                    }
+                </div>
+
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private readonly List<VehicleRecord> _vehicles = [];
+    private readonly Dictionary<string, SnapshotRecord> _latest = new(StringComparer.OrdinalIgnoreCase);
+    private bool _loading = true;
+    private bool _busy;
+    private bool _credentialsConfigured;
+    private string? _message;
+    private string _messageKind = "ok";
+    private string? _pendingVin;
+    private VehicleCommand? _pendingCommand;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        Coordinator.CycleCompleted += OnCycleCompleted;
+        await LoadAsync();
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => Coordinator.CycleCompleted -= OnCycleCompleted;
+
+    private void OnCycleCompleted(SyncResult result) => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+
+    });
+
+    private async Task LoadAsync()
+    {
+        var vehicles = await Vehicles.GetAllAsync();
+        var latest = await Snapshots.GetLatestForAllAsync();
+        _credentialsConfigured = await Credentials.HasToyotaCredentialsAsync();
+
+        _vehicles.Clear();
+        _vehicles.AddRange(vehicles);
+
+        _latest.Clear();
+        foreach (var pair in latest)
+        {
+            _latest[pair.Key] = pair.Value;
+        }
+
+        _loading = false;
+    }
+
+    private SnapshotRecord? Latest(string vin) =>
+        _latest.TryGetValue(vin, out var snapshot) ? snapshot : null;
+
+    private static int ChargePercent(SnapshotRecord? snapshot) =>
+        Math.Clamp(snapshot?.BatteryLevel ?? 0, 0, 100);
+
+    private static bool IsCharging(SnapshotRecord? snapshot) =>
+        HomeAssistantDiscovery.IsCharging(snapshot?.ChargingStatus);
+
+    private static bool IsStale(SnapshotRecord? snapshot) =>
+        snapshot is not null && DateTimeOffset.UtcNow - snapshot.CapturedUtc > TimeSpan.FromMinutes(30);
+
+    private static string Km(double? value) =>
+        value is null ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km";
+
+    private static string Openings(SnapshotRecord? snapshot)
+    {
+        if (snapshot is null)
+        {
+            return "unknown";
+        }
+
+        var parts = new List<string>();
+        if (snapshot.OpenDoors.Count > 0)
+        {
+            parts.Add($"doors: {string.Join(", ", snapshot.OpenDoors)}");
+        }
+
+        if (snapshot.OpenWindows.Count > 0)
+        {
+            parts.Add($"windows: {string.Join(", ", snapshot.OpenWindows)}");
+        }
+
+        return parts.Count == 0 ? "All closed" : string.Join(" · ", parts);
+    }
+
+    private static string MapUrl(double latitude, double longitude) =>
+        string.Create(CultureInfo.InvariantCulture,
+            $"https://www.openstreetmap.org/?mlat={latitude:0.######}&mlon={longitude:0.######}#map=16/{latitude:0.######}/{longitude:0.######}");
+
+    private async Task RefreshAllAsync()
+    {
+        _busy = true;
+        _message = null;
+
+
+        try
+        {
+            var result = await Coordinator.RunCycleAsync("manual");
+            _messageKind = result.Succeeded ? "ok" : "warn";
+            _message = result.Succeeded
+                ? $"Sync finished: {result.SnapshotsStored} snapshot(s), {result.TripsUpserted} trip(s)."
+                : $"Sync finished with issues: {result.Message}";
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RefreshVehicleAsync(string vin)
+    {
+        _busy = true;
+        _message = null;
+
+
+        try
+        {
+            await Coordinator.RefreshVehicleAsync(vin, wake: false);
+            await LoadAsync();
+            _messageKind = "ok";
+            _message = "Vehicle data refreshed from the Toyota gateway cache.";
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Ask(string vin, VehicleCommand command)
+    {
+        _pendingVin = vin;
+        _pendingCommand = command;
+        _message = null;
+    }
+
+    private void CancelCommand()
+    {
+        _pendingVin = null;
+        _pendingCommand = null;
+    }
+
+    private async Task ConfirmCommandAsync()
+    {
+        if (_pendingVin is null || _pendingCommand is null)
+        {
+            return;
+        }
+
+        _busy = true;
+
+
+        try
+        {
+            var outcome = await Commands.ExecuteAsync(_pendingVin, _pendingCommand.Value);
+            _messageKind = outcome.Status == "ok" ? "ok" : "danger";
+            _message = outcome.Message;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _pendingVin = null;
+            _pendingCommand = null;
+        }
+    }
+}

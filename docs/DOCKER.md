@@ -1,0 +1,119 @@
+# Docker deployment
+
+## Quick start
+
+```bash
+cp .env.example .env      # fill in TOYOTA_* and SHARPCOREDB_PASSWORD
+docker compose up -d --build
+docker compose logs -f
+```
+
+Open <http://localhost:8080>.
+
+## What the image is
+
+- Multi-stage build: `mcr.microsoft.com/dotnet/sdk:11.0` → `mcr.microsoft.com/dotnet/aspnet:11.0`.
+- Runs as the built-in non-root `app` user (UID 1654).
+- Listens on **8080** (`ASPNETCORE_HTTP_PORTS`), no HTTPS inside the container — terminate TLS in your
+  reverse proxy (Caddy, Traefik, nginx, Home Assistant ingress).
+- Health check runs `dotnet SharpToyotaClient.Dashboard.dll --healthcheck`, which performs one
+  `GET /healthz` call. No curl/wget in the image.
+- `/data` is the only stateful path: `toyotaclient.scdb` (encrypted history) and
+  `toyota-tokens.json` (bearer-token cache, treated as a secret).
+
+## Master password (database encryption)
+
+The SharpCoreDB file is encrypted with a **master password**. It is resolved in this order:
+
+1. `SHARPCOREDB_PASSWORD` (recommended for Docker/compose),
+2. the Home Assistant add-on option `database_password`,
+3. `<data>/master.key` — a generated or remembered key file with owner-only permissions (`0600`),
+4. when the database **exists** but no password is available: the app starts **locked** and asks for the
+   password on `/unlock` (optionally remembering it in `master.key`),
+5. when the database is **new** and nothing is configured: a random 256-bit password is generated and
+   written to `<data>/master.key` so a fresh container works without any configuration.
+
+`/healthz` reports `status: locked` (HTTP 200, so the container stays healthy) plus the resolved
+`masterKey` origin; Settings shows the origin and path. A wrong password never truncates or rewrites the
+database.
+
+**Trade-off:** the key file is plaintext on the volume. If an attacker can read `/data`, they can read the
+key. Set `SHARPCOREDB_PASSWORD` and delete `master.key` when you want the password to live outside the
+volume (that is the strongest setup).
+
+## Toyota and MQTT credentials in the UI
+
+Open **Settings** and fill in:
+
+- *Toyota account* — e-mail + password. Stored in the encrypted database; the password gets an extra
+  AES-256-GCM layer keyed from the master password. The dashboard value wins over
+  `TOYOTA_USERNAME`/`TOYOTA_PASSWORD`; “Remove stored account” falls back to the environment values.
+- *Home Assistant MQTT* — host, port, user, password, discovery prefix and state topic prefix. The
+  publisher reconnects within ~15 seconds; no restart needed.
+
+Passwords are write-only: they are never rendered back, never returned by the JSON API and never logged.
+
+Development only: set `TOYOTA_CREDENTIALS_DIR` to a folder containing `ToyotaClientUsername.txt` and
+`ToyotaClientPassword.txt` (for example `C:\Credentials`). It is ignored when the environment is
+`Production`.
+
+## Environment variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TOYOTA_USERNAME` | — | MyToyota account e-mail (required) |
+| `TOYOTA_PASSWORD` | — | MyToyota password (required) |
+| `TOYOTA_API_KEY` | public OneApp key | Override the client key if Toyota rotates it |
+| `TOYOTA_TIMEOUT_SECONDS` | `60` | HTTP timeout for Toyota calls |
+| `DASHBOARD_DATA_DIR` | `/data` | Folder for the database and token cache |
+| `SHARPCOREDB_PASSWORD` | unset | Master password; when empty a `master.key` file is used/generated, or the UI asks for it |
+| `DASHBOARD_PASSWORD` | unset | Enables the cookie login for UI + API |
+| `ENABLE_REMOTE_COMMANDS` | `false` | Lock/unlock, climate and charge commands |
+| `SYNC_INTERVAL_MINUTES` | `5` | Background polling interval |
+| `TRIP_LOOKBACK_DAYS` | `30` | Trip import window |
+| `SNAPSHOT_RETENTION_DAYS` | `365` | Snapshot retention |
+| `SERVICE_INTERVAL_KM` | `15000` | Service interval used by the reminder on the statistics page |
+| `EV_BATTERY_CAPACITY_KWH` | `64` | Usable battery capacity; turns SOC% into kWh (override per vehicle in Settings) |
+| `ELECTRICITY_PRICE_PER_KWH` | `0.30` | Price used for session and per-100-km cost |
+| `EV_AC_EFFICIENCY` | `88` | AC charging efficiency (%) used when no meter counter is available |
+| `EV_DC_EFFICIENCY` | `95` | DC charging efficiency (%) used when no meter counter is available |
+| `ENERGY_LOOKBACK_DAYS` | `90` | Snapshot window for charging-session detection (capped at 120) |
+| `MAP_TILES` | `true` | OpenStreetMap tiles under the trip route; `false` keeps the app fully self-contained |
+| `HOMEASSISTANT__MQTT__HOST` | unset | Broker host; empty disables MQTT |
+| `HOMEASSISTANT__MQTT__PORT` | `1883` | Broker port |
+| `HOMEASSISTANT__MQTT__USERNAME` / `__PASSWORD` | unset | Broker credentials |
+| `HOMEASSISTANT__MQTT__DISCOVERY_PREFIX` | `homeassistant` | Discovery prefix |
+| `HOMEASSISTANT__MQTT__BASE_TOPIC` | `toyota` | State topic prefix |
+| `HomeAssistant__Enabled` | `true` | Master switch for the publisher |
+
+`ASPNETCORE_URLS`, `ASPNETCORE_HTTP_PORTS`, `TZ` and the standard .NET/ASP.NET variables work as
+usual; `TZ` also drives the local timestamps in the UI.
+
+## Reverse proxy notes
+
+- The container trusts `X-Forwarded-For` / `X-Forwarded-Proto`.
+- `SafeWebCore` sends `frame-ancestors 'none'`, so embedding the UI in an iframe is blocked by design
+  (use a link or Home Assistant panel instead).
+- HSTS is always sent in Production; only enable it on the public hostname if the whole site is HTTPS.
+
+## Backup and restore
+
+```bash
+docker compose stop
+tar -czf toyota-backup-$(date +%F).tgz data/
+docker compose start
+```
+
+Restore by stopping the container, extracting the archive back into `data/` and starting it again.
+The `.scdb` file is AES-256-GCM encrypted; restoring without `SHARPCOREDB_PASSWORD` is not possible.
+
+## Upgrading
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+The schema is applied idempotently at startup (`CREATE TABLE IF NOT EXISTS`), so upgrades keep all
+existing snapshots and trips. EV energy tables (`energy_sessions`, `trip_energy`, `meter_readings`,
+`ambient_temperatures`) are derived and can be rebuilt from the snapshots + MQTT inputs.

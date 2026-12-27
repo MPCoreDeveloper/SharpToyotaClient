@@ -1,0 +1,65 @@
+name: Sharp Toyota Dashboard
+version: "1.2.0"
+slug: sharp_toyota_dashboard
+description: >-
+  EV-first, self-hosted Toyota Connected Services dashboard (Blazor + SharpCoreDB) with SOC-based
+  energy accounting, charging-loss analysis and automatic Home Assistant MQTT discovery (plus a full
+  JSON state dump).
+url: https://github.com/MPCoreDeveloper/SharpToyotaClient
+image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+panel_icon: mdi:car-connected
+panel_title: Toyota
+webui: http://[HOST]:[PORT:8080]
+ports:
+  8080/tcp: 8080
+ports_description:
+  8080/tcp: Web interface and JSON API
+map:
+  - type: data
+    read_only: false
+options:
+  toyota_username: ""
+  toyota_password: ""
+  database_password: ""
+  dashboard_password: ""
+  enable_remote_commands: false
+  sync_interval_minutes: 5
+  trip_lookback_days: 30
+  snapshot_retention_days: 365
+  service_interval_km: 15000
+  ev_battery_capacity_kwh: 64
+  electricity_price_per_kwh: 0.30
+  ev_ac_efficiency: 88
+  ev_dc_efficiency: 95
+  energy_lookback_days: 90
+  mqtt_host: ""
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  mqtt_discovery_prefix: homeassistant
+schema:
+  toyota_username: str
+  toyota_password: password
+  database_password: password
+  dashboard_password: password
+  enable_remote_commands: bool
+  sync_interval_minutes: int(1,1440)
+  trip_lookback_days: int(1,120)
+  snapshot_retention_days: int(7,3650)
+  service_interval_km: int(1000,100000)
+  ev_battery_capacity_kwh: float(5,250)
+  electricity_price_per_kwh: float(0,10)
+  ev_ac_efficiency: float(50,100)
+  ev_dc_efficiency: float(50,100)
+  energy_lookback_days: int(7,120)
+  mqtt_host: str
+  mqtt_port: port
+  mqtt_username: str
+  mqtt_password: password
+  mqtt_discovery_prefix: str

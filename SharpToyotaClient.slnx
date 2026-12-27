@@ -1,7 +1,11 @@
 <Solution>
-  <Folder Name="/src/" />
-  <Folder Name="/src/SharpToyotaClient.Demo.Console.App/">
+  <Folder Name="/src/">
+    <Project Path="src/SharpToyotaClient/SharpToyotaClient.csproj" />
+    <Project Path="src/SharpToyotaClient.Dashboard/SharpToyotaClient.Dashboard.csproj" />
     <Project Path="src/SharpToyotaClient.Demo.Console.App/SharpToyotaClient.Demo.ConsoleApp.csproj" />
   </Folder>
-  <Folder Name="/tests/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/SharpToyotaClient.Tests/SharpToyotaClient.Tests.csproj" />
+    <Project Path="tests/SharpToyotaClient.Dashboard.Tests/SharpToyotaClient.Dashboard.Tests.csproj" />
+  </Folder>
 </Solution>

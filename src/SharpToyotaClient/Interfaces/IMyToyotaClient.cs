@@ -33,9 +33,16 @@ namespace SharpToyotaClient.Interfaces
         Task<ServiceHistoryResponseModel?> GetServiceHistoryAsync(string vin, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Retrieves trip history for the vehicle within a date range.
+        /// Retrieves trip history for the vehicle within a date range. When
+        /// <see cref="TripQueryOptions.Route"/> is set, every trip's GPS track is fetched from the
+        /// trip-detail endpoint (the list endpoint stopped returning routes in 2026-09).
         /// </summary>
         Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, TripQueryOptions? options = null, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Retrieves one trip with its GPS track via <c>GET /v1/trips/{trip_id}</c>.
+        /// </summary>
+        Task<TripDetailResponseModel?> GetTripDetailAsync(string vin, string tripId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retrieves the current climate settings configured on the vehicle.

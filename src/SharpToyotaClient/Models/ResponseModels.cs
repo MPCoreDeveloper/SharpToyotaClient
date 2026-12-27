@@ -326,6 +326,15 @@ namespace SharpToyotaClient.Models
         public List<TripRoute>? route { get; set; }
     }
 
+    /// <summary>
+    /// Response of <c>GET /v1/trips/{trip_id}</c>, the only endpoint that still returns the GPS track
+    /// of a trip since the list endpoint stopped including routes (2026-09-30).
+    /// </summary>
+    public class TripDetailResponseModel
+    {
+        public Trip? payload { get; set; }
+    }
+
     public class TripSummary
     {
         public int? length { get; set; }

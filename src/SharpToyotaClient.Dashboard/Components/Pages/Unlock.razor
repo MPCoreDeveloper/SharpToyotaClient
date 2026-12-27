@@ -1,0 +1,43 @@
+@page "/unlock"
+@layout MainLayout
+@inject DashboardDatabase Database
+
+<PageTitle>Unlock · Sharp Toyota</PageTitle>
+
+<div class="login-shell">
+    <form class="card login-card" method="post" action="/auth/unlock">
+        <h1>Unlock the dashboard</h1>
+        <p class="muted">
+            The stored vehicle data is encrypted. Enter the database master password
+            (<code>SHARPCOREDB_PASSWORD</code>) to open it.
+        </p>
+
+        @if (HasError)
+        {
+            <div class="alert danger">That password did not open the database.</div>
+        }
+
+        <div class="field">
+            <label for="password">Master password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+        </div>
+
+        <label class="row stack-tight">
+            <input type="checkbox" name="remember" value="on" />
+            Remember on this device (<code>@Database.KeyFilePath</code>, owner-only)
+        </label>
+
+        <button class="button" type="submit">Unlock</button>
+
+        <p class="hint">
+            Set <code>SHARPCOREDB_PASSWORD</code> in the container environment to skip this screen entirely.
+        </p>
+    </form>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    private bool HasError => !string.IsNullOrEmpty(Error);
+}

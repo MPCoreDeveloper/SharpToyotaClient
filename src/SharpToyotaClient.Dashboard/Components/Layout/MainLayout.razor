@@ -1,0 +1,32 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app">
+    <header class="topbar">
+        <a class="brand" href="/" title="Sharp Toyota Dashboard">
+            <span class="brand-mark">T</span>
+            <span class="brand-text">Sharp<strong>Toyota</strong></span>
+        </a>
+        <NavMenu />
+    </header>
+
+    <main class="main">
+        @Body
+    </main>
+
+    <footer class="footer">
+        <span>SharpToyotaClient.Dashboard @Version · .NET 11 / C# 15 · SharpCoreDB · SafeWebCore</span>
+        <span class="muted">Independent community project — not affiliated with Toyota.</span>
+    </footer>
+</div>
+
+@code {
+    /// <summary>Shown in the footer so a stale browser tab is recognisable at a glance.</summary>
+    private static string Version =>
+        typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">✕</span>
+</div>

@@ -10,7 +10,23 @@ namespace SharpToyotaClient.Const;
 public static class Constants
 {
     // Client version
-    public const string CLIENT_VERSION = "2.14.0";
+    public const string CLIENT_VERSION = "2.26.1";
+
+    /// <summary>
+    /// Operating-system name reported in the <c>x-osname</c> header.
+    /// </summary>
+    /// <remarks>
+    /// Toyota's gateway started rejecting requests without this header on 2026-12-16
+    /// (<c>{"detailedDescription": "Missing required field: x-osname"}</c>). The official app sends
+    /// the platform it runs on; "Android" matches the reference implementation (pytoyoda).
+    /// </remarks>
+    public const string CLIENT_OS_NAME = "Android";
+
+    /// <summary>Region reported in the <c>x-region</c> and <c>x-user-region</c> headers.</summary>
+    public const string REGION = "EU";
+
+    /// <summary>Brand code reported in the <c>x-brand</c> header ("T" = Toyota).</summary>
+    public const string BRAND = "T";
 
     /// <summary>
     /// Public client identifier for the Toyota OneApp.

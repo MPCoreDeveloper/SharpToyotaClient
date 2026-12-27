@@ -1,0 +1,16 @@
+@inject IOptions<DashboardOptions> Options
+
+<nav class="nav" aria-label="Main">
+    <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">Overview</NavLink>
+    <NavLink class="nav-link" href="/trips">Trips</NavLink>
+    <NavLink class="nav-link" href="/energy">Energy</NavLink>
+    <NavLink class="nav-link" href="/statistics">Statistics</NavLink>
+    <NavLink class="nav-link" href="/settings">Settings</NavLink>
+
+    @if (Options.Value.RequiresLogin)
+    {
+        <form method="post" action="/auth/logout" class="nav-form">
+            <button type="submit" class="nav-link nav-button">Sign out</button>
+        </form>
+    }
+</nav>

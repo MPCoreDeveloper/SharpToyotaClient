@@ -591,8 +591,15 @@ private async Task GetAccessTokenAsync(string authenticationCode, CancellationTo
         }
 
         request.Headers.Add("x-correlationid", uuid4);
+        // The gateway also validates the request timestamp and the platform name: since 2026-12-16 a
+        // request without x-osname is answered with 403 {"detailedDescription":"Missing required field: x-osname"}.
+        request.Headers.Add("datetime", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
         request.Headers.Add("x-appversion", _settings.ClientVersion);
-        request.Headers.Add("x-region", "EU");
+        request.Headers.Add("x-osname", _settings.OsName);
+        request.Headers.Add("x-region", _settings.Region);
+        // x-user-region mirrors x-region; remote-service calls (climate, charging) reject the request
+        // with CTP-GENERIC-40017 "Missing header x-user-region" without it.
+        request.Headers.Add("x-user-region", _settings.Region);
 
         if (_tokenCache?.access_token is not null)
         {
@@ -600,7 +607,7 @@ private async Task GetAccessTokenAsync(string authenticationCode, CancellationTo
         }
 
         request.Headers.Add("x-channel", "ONEAPP");
-        request.Headers.Add("x-brand", "T");
+        request.Headers.Add("x-brand", _settings.Brand);
         request.Headers.Add("user-agent", "okhttp/4.10.0"); // Ensure this exactly matches RestSharp's user-agent
 
         if (vin is not null)
@@ -694,19 +701,55 @@ private async Task GetAccessTokenAsync(string authenticationCode, CancellationTo
     // --- Trips ---
 
     /// <inheritdoc />
-    public Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, TripQueryOptions? options = null, CancellationToken cancellationToken = default)
+    public async Task<TripsResponseModel?> GetTripsAsync(string vin, DateOnly from, DateOnly to, TripQueryOptions? options = null, CancellationToken cancellationToken = default)
     {
         options ??= new TripQueryOptions();
 
         var endpoint = _settings.VehicleTripsEndpoint
-            .Replace("{from_date}", from.ToString("yyyy-MM-dd"))
-            .Replace("{to_date}", to.ToString("yyyy-MM-dd"))
+            .Replace("{from_date}", from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+            .Replace("{to_date}", to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
             .Replace("{route}", options.Route.ToString().ToLowerInvariant())
             .Replace("{summary}", options.Summary.ToString().ToLowerInvariant())
-            .Replace("{limit}", options.Limit.ToString())
-            .Replace("{offset}", options.Offset.ToString());
+            .Replace("{limit}", options.Limit.ToString(CultureInfo.InvariantCulture))
+            .Replace("{offset}", options.Offset.ToString(CultureInfo.InvariantCulture));
 
-        return SendRequestAsync<TripsResponseModel>(HttpMethod.Get, endpoint, vin, cancellationToken);
+        var response = await SendRequestAsync<TripsResponseModel>(HttpMethod.Get, endpoint, vin, cancellationToken).ConfigureAwait(false);
+
+        // Since 2026-09-30 the list endpoint ignores `route` and never returns the GPS track, so a
+        // caller that asked for routes gets them from the per-trip detail endpoint instead.
+        if (!options.Route || response?.payload?.trips is not { Count: > 0 } trips)
+        {
+            return response;
+        }
+
+        foreach (var trip in trips)
+        {
+            if (string.IsNullOrWhiteSpace(trip.id) || trip.route is { Count: > 0 })
+            {
+                continue;
+            }
+
+            var detail = await GetTripDetailAsync(vin, trip.id, cancellationToken).ConfigureAwait(false);
+            if (detail?.payload?.route is { Count: > 0 } route)
+            {
+                trip.route = route;
+            }
+        }
+
+        return response;
+    }
+
+    /// <inheritdoc />
+    public Task<TripDetailResponseModel?> GetTripDetailAsync(string vin, string tripId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tripId);
+
+        var endpoint = _settings.VehicleTripDetailEndpoint.Replace(
+            "{trip_id}",
+            Uri.EscapeDataString(tripId),
+            StringComparison.Ordinal);
+
+        return SendRequestAsync<TripDetailResponseModel>(HttpMethod.Get, endpoint, vin, cancellationToken);
     }
 
     // --- Climate Control ---

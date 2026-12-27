@@ -7,6 +7,175 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **EV-first dashboard** — fuel/ICE fields are gone from the overview, JSON API, CSV and Home
+  Assistant discovery. The dashboard now tracks state of charge, charging and energy only.
+- **Energy page (`/energy`)** — kWh accounting derived from SOC: consumption in kWh/100 km,
+  charging sessions, measured or estimated charging loss, session/per-100-km cost, an energy budget
+  (driving / climate / standby / charging loss), daily bars, efficiency by ambient temperature and
+  average speed, and an estimated full-range battery-health trend.
+- **EV energy engine** — `EvEnergy` detects charging sessions from snapshots, attributes trip energy
+  from the SOC drop (with a distance-based fallback), splits parked energy into climate and standby
+  drain, and labels every method. Derived rows live in `energy_sessions`, `trip_energy`,
+  `meter_readings`, `ambient_temperatures` and `energy_session_overrides`.
+- **Measured charging loss** — publish a cumulative wallbox counter on
+  `toyota/<vin>/input/charger_energy`, enter a reading per session in the UI, or POST it to
+  `/api/vehicles/{vin}/charging/{sessionId}/meter`. Without a counter the loss uses the configured
+  AC/DC efficiency and is shown as *estimated*.
+- **MQTT data freedom** — retained full JSON dump on `toyota/<vin>/state` plus input topics for
+  charger energy, ambient temperature and electricity price; new EV discovery sensors (consumption,
+  charging loss, cost, energy charged/driven/standby/climate, last charge, estimated full range).
+- **EV settings** — usable battery capacity per vehicle, electricity price and AC/DC efficiency in
+  Settings, environment (`EV_BATTERY_CAPACITY_KWH`, `ELECTRICITY_PRICE_PER_KWH`, `EV_AC_EFFICIENCY`,
+  `EV_DC_EFFICIENCY`, `ENERGY_LOOKBACK_DAYS`) and add-on options.
+- Offline tests for session detection, measured vs estimated loss, trip energy, the energy budget,
+  temperature/speed buckets, the summary, the energy repository and the Energy page render.
+
+### Changed
+
+- Trip payloads and CSV now expose `energy_kwh` / `kwh_per_100km` instead of `fuel_consumed_l`;
+  recurring-route consumption is kWh/100 km.
+
+## [2.2.0] - 2026-12-27
+
+### Added
+
+- **Trip route map** - the Trips page draws the stored GPS track of a trip as an inline SVG (start and
+  end markers plus the route's own length) instead of only linking out to OpenStreetMap. The projection
+  lives in `RouteGeometry` and runs locally: no tiles, no API key, no coordinates leaving the container.
+- **Compare recurring routes** - `TripInsights.FindRecurringRoutes` groups trips whose start and end
+  points are within 500 m of an earlier trip. The Statistics page lists each recurring route with its
+  trip count, average distance, duration, speed, fuel consumption and the date it was last driven.
+- **Service reminder** - the Statistics page estimates the next service from the odometer trend and a
+  configurable interval (`SERVICE_INTERVAL_KM`, default 15 000 km): current odometer, next interval,
+  remaining kilometres and an estimated date based on the observed distance per day.
+- **Trip map with OpenStreetMap tiles** - opening "Map" on a trip now draws the stored GPS track over
+  real OSM raster tiles (Web-Mercator, zoom chosen to fit the canvas, `crossorigin="anonymous"` so the
+  dashboard's `COEP: require-corp` keeps working), with start/end markers and the required attribution.
+  Tiles are the only third-party request: `MAP_TILES=false` removes the CSP `img-src` exception and
+  falls back to the tile-less SVG track.
+- 17 new offline tests: route parsing/projection, recurring-route grouping, the service estimate and
+  server-side render tests for the Trips and Statistics pages (`HtmlRenderer`).
+
+### Fixed
+
+- **Toyota gateway headers** — requests now send `x-osname`, `x-user-region` and a `datetime`
+  timestamp, and the client announces app version **2.26.1** (also the `x-client-ref` HMAC key).
+  Toyota's gateway returned `403 {"detailedDescription": "Missing required field: x-osname"}` after its
+  2026-12-16 change and refuses retired versions such as 2.14.0.
+- **Migrated EV endpoints** — electric status moved to `/v1/vehicle/electric/status` and the realtime
+  wake to `/v2/remote/electric/realtime-status`.
+- **Trip GPS tracks** — the list endpoint stopped returning `route` on 2026-09-30, so
+  `GetTripsAsync(Route = true)` fills each trip from `GET /v1/trips/{trip_id}`
+  (`GetTripDetailAsync`); the dashboard upsert keeps an already stored track when a later sync has none.
+- **Trip units** — Toyota reports `summary.length` in metres and `duration` in seconds; the mapper
+  treated them as km/minutes, so a 12.6 km trip showed 12 610 km. Verified live on a bZ4X
+  (length 9412, duration 703, averageSpeed 48.2 → 9.4 km in 11.7 min).
+- **Range and odometer were lost** — `RangeValue.value` deserialises to a `JsonElement`, which
+  `Units.ToDouble` did not handle, so EV range (287.7 km) and odometer (30 975 km) were stored as null
+  until the JSON-element branch was added.
+- **Snapshot ordering** — `captured_utc` is Toyota's last-update time and repeats while the car is
+  parked; `GetLatestAsync`, history and the daily trend now use `stored_utc` as a tiebreaker so the
+  newest sync is displayed.
+- **Inline styles were blocked by the CSP** — the battery gauge (`style="--value:…"`) and the progress
+  bars (`style="width:…"`) never rendered their values because `style-src` has no `'unsafe-inline'`.
+  The gauge is now an SVG ring (`stroke-dasharray` + `pathLength`) and the bars are `<progress>`
+  elements; the remaining inline margins became utility classes, so the console is free of CSP
+  violations.
+- **Vehicle capabilities and name** — the bZ4X reports `remoteServiceCapabilities` all false and
+  advertises climate/lock in `extendedCapabilities`; both blocks are honoured now. A nickname that
+  equals the VIN (Toyota's default) falls back to the model description.
+
+### Changed
+
+- The overview and trips pages hide fuel metrics for electric vehicles: a bZ4X otherwise showed
+  "Fuel range —", "Fuel level —" and "Fuel used 0 L" next to its real battery data.
+- Documented why every SharpCoreDB query here is bounded: on the single-file `.scdb` layout
+  `CREATE INDEX` is persisted but no physical index is built (SharpCoreDB
+  `docs/storage/SINGLE_FILE_SQL_LIMITATIONS.md`), measured at ~150-225 ms for a 1-row
+  `WHERE vin … ORDER BY captured_utc DESC LIMIT 1` over 30 000 snapshots. The schema comment in
+  `DashboardSchema` and `docs/DASHBOARD.md` now record this so the indexes are not mistaken for a
+  performance guarantee.
+
+## [2.1.0] - 2026-12-27
+
+### Added
+
+- **Credentials in the UI** — the Toyota account (e-mail + password) and the Home Assistant MQTT settings
+  can be entered on the Settings page and are stored in the encrypted SharpCoreDB (`app_secrets`).
+  Password values get an extra AES-256-GCM layer (PBKDF2-SHA256, 210 000 iterations, per-install salt),
+  so a row copied out of a running instance is still ciphertext. Passwords are write-only: never rendered,
+  never returned by the API, never logged.
+- **Master-password resolution** — `SHARPCOREDB_PASSWORD` → add-on option `database_password` →
+  `<data>/master.key` (0600, generated on first start or remembered after an unlock) → `/unlock` prompt
+  when the database already exists. `/healthz` reports `locked` (still HTTP 200) and the key origin;
+  a wrong password never truncates or rewrites the database.
+- **Unlock page** (`/unlock`, `POST /auth/unlock`) with an optional “remember on this device”; while
+  locked, everything except `/unlock`, `/healthz`, `/auth/*` and static assets redirects to `/unlock`
+  and `/api/*` answers `423 Locked`.
+- **Live credential changes** — `ToyotaSession` rebuilds its client when the credential fingerprint
+  changes and `MqttConnection` drops/recreates the broker connection when MQTT settings change, so no
+  restart is required. The MQTT publisher now starts disabled and enables itself once a broker is saved.
+- **Development credential source** — `TOYOTA_CREDENTIALS_DIR` reads `ToyotaClientUsername.txt` /
+  `ToyotaClientPassword.txt` (e.g. `C:\Credentials`) outside Production.
+- **Credential precedence**: dashboard (DB) → environment → configuration/add-on → development folder.
+- 15 new offline tests (secret protection, master-key resolution, locked-mode behaviour, credential
+  precedence, secret repository) and `CodePage=65001` in `Directory.Build.props` so UTF-8 sources render
+  correctly on every machine.
+
+### Changed
+
+- The dashboard no longer refuses to start without `SHARPCOREDB_PASSWORD`; it generates a key file or
+  starts locked instead.
+- `SnapshotRepository.GetLatestForAllAsync` now issues one indexed query per vehicle instead of a global
+  `ORDER BY … LIMIT 2000`, and sync-run queries are bounded to the last 90 days (fixes a SharpCoreDB
+  query stall on installs with history).
+- `HomeAssistantPublisher` runs even when MQTT is not configured yet (idle tick), so enabling MQTT in the
+  UI works without a restart.
+
+
+### Changed
+
+- **Toolchain**: the library, demo and test projects now target **.NET 11 (`net11.0`) with C# 15**
+  (`LangVersion 15.0`); `global.json` pins SDK **11.0.101**. Repository-wide settings live in
+  `Directory.Build.props`.
+- NuGet dependencies moved to the 11.0.1 line for `Microsoft.Extensions.*` (the library keeps
+  `System.IdentityModel.Tokens.Jwt` 8.22.0).
+- Library version bumped to **2.0.0** because the target framework changed (the public API surface is
+  unchanged; existing 1.x code compiles as-is against .NET 11).
+- Live integration tests now **skip** (instead of failing) when `TOYOTA_USERNAME`/`TOYOTA_PASSWORD`
+  are not set, so `dotnet test` is green offline.
+
+### Added
+
+- **`SharpToyotaClient.Dashboard`** — a self-hosted Blazor (interactive server) dashboard:
+  - vehicle overview with charge gauge, ranges, odometer, lock/climate/charging state, open
+    doors/windows, location link and data freshness;
+  - trips page with date filtering, totals and CSV export;
+  - statistics page with a server-rendered SVG range trend and weekly totals;
+  - settings page with effective configuration, MQTT status and recent sync runs;
+  - opt-in remote commands (lock/unlock, climate start/stop, charge now) behind
+    `ENABLE_REMOTE_COMMANDS` with an explicit confirmation step.
+- **SharpCoreDB persistence** (MPCoreDeveloper module) in a single encrypted `.scdb` file:
+  `vehicles`, `vehicle_snapshots`, `trips`, `sync_runs`, `app_settings`, created idempotently at
+  startup and guarded by one process-wide gate.
+- **SafeWebCore** integration (MPCoreDeveloper module): Blazor/WebSocket CSP preset, nonce-based
+  script/style policy, A+ headers, server-header removal.
+- **Home Assistant MQTT discovery** via MQTTnet 5: sensors, binary sensors, device tracker and
+  (opt-in) lock/switch/button entities, retained state topics and a Last-Will availability topic.
+- Background `VehicleSyncService` (configurable interval, trip import every six hours, snapshot
+  retention) and a JSON API (`/api/vehicles`, `.../latest`, `.../trips`, CSV, refresh, commands).
+- Optional cookie login (`DASHBOARD_PASSWORD`) with constant-time password comparison.
+- Container assets: multi-stage `Dockerfile` (non-root, `--healthcheck` probe), `.dockerignore`,
+  `docker-compose.yml`, `.env.example`, and a Home Assistant add-on (`toyota_dashboard/` +
+  `repository.yaml`) that reads `/data/options.json` directly.
+- New test project `SharpToyotaClient.Dashboard.Tests` (37 offline tests: mapping, units, CSV,
+  Home Assistant payloads, repositories against a temporary SharpCoreDB file, auth semantics).
+- Spec Kit artefacts under `specs/001-toyota-dashboard/` (spec, plan, research, data model,
+  contracts, quick start, tasks) and operator docs `docs/DASHBOARD.md`, `docs/DOCKER.md`,
+  `docs/HOME_ASSISTANT.md`.
+
 ### Changed
 
 - **SonarCloud cleanup — all open findings resolved:** refactored `AuthenticateAsync` (cognitive complexity 76 → ~6) and `MonitorDrivingTelemetryAsync` into focused helper methods (S3776); split the authentication-callback dispatcher into small helpers (`FillCallbackInput`, `IsCallbackType`, `SetFirstInput`, …) to stay under the complexity limit (S3776); replaced the duplicated `"application/json"` literal with a `JsonMediaType` constant (S1192); moved the `StartClimateControlAsync` overloads next to each other in both the interface and implementation (S4136); rewrote the nested ternary in `GetLockStatusAsync` (S3358) and rebuilt the door collection with a plain loop so the analyzer stops flagging `doors.Count > 0` as constant (S2583); dropped the overlapping default value from the `MyToyotaClient(ToyotaApiSettings, HttpClientHandler)` constructor (S3427); and explicitly annotated the public OneApp client key as non-secret for S6418. The demo app no longer uses hard-coded credential paths (S1075), uses `StringBuilder` for password input (S1643), simplifies a loop with `Where` (S3267), and is now a `static` class (S1118).

@@ -1,0 +1,26 @@
+# Build context hygiene: keep the image small and secrets out of the build.
+**/bin/
+**/obj/
+**/TestResults/
+**/nupkg/
+**/artifacts/
+
+.git/
+.gitignore
+.github/
+.vs/
+.specify/
+specs/
+docs/
+tests/
+assets/
+*.slnx
+benchmarks/
+
+# Local data and secrets never belong in an image
+data/
+.env
+*.scdb
+*.scdb.*
+toyota-tokens.json
+toyota_credentials_cache_contains_secrets.json

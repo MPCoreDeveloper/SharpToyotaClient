@@ -1,0 +1,317 @@
+﻿using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
+using SafeWebCore.Extensions;
+using SafeWebCore.Presets;
+using SharpToyotaClient.Dashboard;
+using SharpToyotaClient.Dashboard.Components;
+using SharpToyotaClient.Dashboard.Data;
+using SharpToyotaClient.Dashboard.Endpoints;
+using SharpToyotaClient.Dashboard.Security;
+using SharpToyotaClient.Dashboard.Services;
+using SharpToyotaClient.Dashboard.Services.HomeAssistant;
+using SharpCoreDB;
+using SharpToyotaClient.Extensions;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Container health probe (`docker HEALTHCHECK` / Home Assistant): no web host, just one request.
+if (args is ["--healthcheck"])
+{
+    return await HealthCheckAsync();
+}
+
+var addOnOptions = AddOnOptions.Load();
+
+// Toyota client (library from this repository): credentials come from the environment
+// in containers: TOYOTA_USERNAME / TOYOTA_PASSWORD.
+builder.Services.AddToyotaClient(options =>
+{
+    options.Username = FirstNonEmpty(
+        Environment.GetEnvironmentVariable("TOYOTA_USERNAME"),
+        addOnOptions.ToyotaUsername,
+        builder.Configuration["ToyotaClient:Username"]);
+    options.Password = FirstNonEmpty(
+        Environment.GetEnvironmentVariable("TOYOTA_PASSWORD"),
+        addOnOptions.ToyotaPassword,
+        builder.Configuration["ToyotaClient:Password"]);
+    options.TimeoutSeconds = ParseInt(
+        Environment.GetEnvironmentVariable("TOYOTA_TIMEOUT_SECONDS"),
+        builder.Configuration.GetValue("ToyotaClient:TimeoutSeconds", 60));
+    options.TokenCacheFilename = "toyota-tokens.json";
+    options.UseTokenCaching = true;
+});
+
+// Dashboard options: configuration section + container environment overrides.
+builder.Services.AddOptions<DashboardOptions>()
+    .Bind(builder.Configuration.GetSection(DashboardOptions.SectionName))
+    .PostConfigure(options =>
+    {
+        options.DataDirectory = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("DASHBOARD_DATA_DIR"),
+            options.DataDirectory);
+        options.DatabasePassword = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("SHARPCOREDB_PASSWORD"),
+            addOnOptions.DatabasePassword,
+            options.DatabasePassword);
+        options.DashboardPassword = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("DASHBOARD_PASSWORD"),
+            addOnOptions.DashboardPassword,
+            options.DashboardPassword);
+        options.EnableRemoteCommands = ParseBool(
+            Environment.GetEnvironmentVariable("ENABLE_REMOTE_COMMANDS"),
+            addOnOptions.EnableRemoteCommands ?? options.EnableRemoteCommands);
+        options.SyncIntervalMinutes = ParseInt(
+            Environment.GetEnvironmentVariable("SYNC_INTERVAL_MINUTES"),
+            addOnOptions.SyncIntervalMinutes ?? options.SyncIntervalMinutes);
+        options.TripLookbackDays = ParseInt(
+            Environment.GetEnvironmentVariable("TRIP_LOOKBACK_DAYS"),
+            addOnOptions.TripLookbackDays ?? options.TripLookbackDays);
+        options.SnapshotRetentionDays = ParseInt(
+            Environment.GetEnvironmentVariable("SNAPSHOT_RETENTION_DAYS"),
+            addOnOptions.SnapshotRetentionDays ?? options.SnapshotRetentionDays);
+        options.ServiceIntervalKm = ParseInt(
+            Environment.GetEnvironmentVariable("SERVICE_INTERVAL_KM"),
+            addOnOptions.ServiceIntervalKm ?? options.ServiceIntervalKm);
+        options.MapTiles = ParseBool(
+            Environment.GetEnvironmentVariable("MAP_TILES"),
+            options.MapTiles);
+        options.DefaultBatteryCapacityKwh = ParseDouble(
+            Environment.GetEnvironmentVariable("EV_BATTERY_CAPACITY_KWH"),
+            addOnOptions.BatteryCapacityKwh ?? options.DefaultBatteryCapacityKwh);
+        options.ElectricityPricePerKwh = ParseDouble(
+            Environment.GetEnvironmentVariable("ELECTRICITY_PRICE_PER_KWH"),
+            addOnOptions.ElectricityPricePerKwh ?? options.ElectricityPricePerKwh);
+        options.AcEfficiencyPercent = ParseDouble(
+            Environment.GetEnvironmentVariable("EV_AC_EFFICIENCY"),
+            addOnOptions.AcEfficiencyPercent ?? options.AcEfficiencyPercent);
+        options.DcEfficiencyPercent = ParseDouble(
+            Environment.GetEnvironmentVariable("EV_DC_EFFICIENCY"),
+            addOnOptions.DcEfficiencyPercent ?? options.DcEfficiencyPercent);
+        options.EnergyLookbackDays = ParseInt(
+            Environment.GetEnvironmentVariable("ENERGY_LOOKBACK_DAYS"),
+            addOnOptions.EnergyLookbackDays ?? options.EnergyLookbackDays);
+    })
+    .ValidateOnStart();
+
+builder.Services.AddOptions<MqttOptions>()
+    .Bind(builder.Configuration.GetSection(MqttOptions.SectionName))
+    .PostConfigure(options =>
+    {
+        options.Host = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("HOMEASSISTANT__MQTT__HOST"),
+            addOnOptions.MqttHost,
+            options.Host);
+        options.Port = ParseInt(
+            Environment.GetEnvironmentVariable("HOMEASSISTANT__MQTT__PORT"),
+            addOnOptions.MqttPort ?? options.Port);
+        options.Username = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("HOMEASSISTANT__MQTT__USERNAME"),
+            addOnOptions.MqttUsername,
+            options.Username);
+        options.Password = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("HOMEASSISTANT__MQTT__PASSWORD"),
+            addOnOptions.MqttPassword,
+            options.Password);
+        options.DiscoveryPrefix = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("HOMEASSISTANT__MQTT__DISCOVERY_PREFIX"),
+            addOnOptions.MqttDiscoveryPrefix,
+            options.DiscoveryPrefix);
+    });
+
+// Persistence (SharpCoreDB) and application services.
+builder.Services.AddSharpCoreDB();
+builder.Services.AddSingleton<DashboardDatabase>();
+builder.Services.AddSingleton<VehicleRepository>();
+builder.Services.AddSingleton<SnapshotRepository>();
+builder.Services.AddSingleton<TripRepository>();
+builder.Services.AddSingleton<SyncRunRepository>();
+builder.Services.AddSingleton<SettingsRepository>();
+builder.Services.AddSingleton<SecretRepository>();
+builder.Services.AddSingleton<SecretStore>();
+builder.Services.AddSingleton<CredentialStore>();
+builder.Services.AddSingleton<MqttSettingsProvider>();
+builder.Services.AddSingleton<EnergyRepository>();
+builder.Services.AddSingleton<EvSettingsProvider>();
+builder.Services.AddSingleton<EvAnalyticsService>();
+builder.Services.AddSingleton<ToyotaSession>();
+builder.Services.AddSingleton<SyncCoordinator>();
+builder.Services.AddSingleton<VehicleCommandService>();
+builder.Services.AddSingleton<RefreshThrottle>();
+builder.Services.AddSingleton<MqttConnection>();
+builder.Services.AddHostedService<VehicleSyncService>();
+builder.Services.AddHostedService<HomeAssistantPublisher>();
+
+// Blazor + optional cookie login + SafeWebCore A+ headers for Blazor/WebSocket apps.
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDashboardAuthentication();
+
+// SafeWebCore: the Blazor/WebSocket preset (A+ headers, nonce-based CSP, SignalR-friendly
+// connect-src). Three deliberate relaxations:
+//  - Trusted Types are disabled: Blazor's client library is not Trusted-Types compliant yet.
+//  - base-uri is 'self' because the Blazor host emits a <base href="/"> element.
+//  - img-src allows the OpenStreetMap tile host, the only third-party asset in the app
+//    (MAP_TILES=false removes it again and the routes render as a tile-less SVG track).
+var mapTiles = ParseBool(Environment.GetEnvironmentVariable("MAP_TILES"), fallback: true);
+builder.Services.AddNetSecureHeaders(options =>
+{
+    options.ApplyPreset(SecurePresets.BlazorWebSocket());
+    options.Csp = options.Csp with
+    {
+        BaseUri = "'self'",
+        RequireTrustedTypesFor = string.Empty,
+        TrustedTypes = string.Empty,
+        ImgSrc = mapTiles
+            ? $"{options.Csp.ImgSrc} {TileMap.TileHost}".Trim()
+            : options.Csp.ImgSrc,
+    };
+
+    if (mapTiles)
+    {
+        // credentialless instead of require-corp: map tiles are cross-origin images and COEP's
+        // require-corp blocks them in every browser that does not honour crossorigin on <image>.
+        // credentialless keeps COOP isolation and the CORP header while allowing those images
+        // (they are fetched without credentials). Browsers without support simply ignore COEP.
+        options.CoepValue = "credentialless";
+    }
+});
+
+// Kestrel should not advertise itself (SafeWebCore strips what it can, this removes the header).
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
+
+
+var app = builder.Build();
+var dashboardSettings = app.Services.GetRequiredService<IOptions<DashboardOptions>>().Value;
+
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/error", createScopeForErrors: true);
+    app.UseHsts();
+}
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+
+// SafeWebCore: security headers (CSP with nonce, HSTS, frame-ancestors, ...).
+app.UseNetSecureHeaders();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseAntiforgery();
+
+// Locked database (no master password yet): send the browser to /unlock, answer the API with 423.
+app.Use(async (context, next) =>
+{
+    var database = context.RequestServices.GetRequiredService<DashboardDatabase>();
+    if (!database.IsLocked || AllowsWhenLocked(context.Request.Path))
+    {
+        await next(context);
+        return;
+    }
+
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = StatusCodes.Status423Locked;
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = "locked",
+            message = "The dashboard database is locked. Enter the master password on /unlock.",
+        });
+        return;
+    }
+
+    context.Response.Redirect("/unlock");
+});
+
+app.MapStaticAssets();
+app.MapHealthEndpoints();
+app.MapDashboardApi(dashboardSettings.RequiresLogin);
+app.MapDashboardAuthEndpoints(app.Services);
+
+// Master-password prompt for a database that already exists but has no key available.
+app.MapPost("/auth/unlock", async (HttpContext context, DashboardDatabase database, IFormCollection form) =>
+{
+    var password = form["password"].ToString();
+    var rememberValue = form["remember"].ToString();
+    var remember = rememberValue.Equals("on", StringComparison.OrdinalIgnoreCase)
+                   || rememberValue.Equals("true", StringComparison.OrdinalIgnoreCase);
+
+    if (string.IsNullOrWhiteSpace(password))
+    {
+        return Results.Redirect("/unlock?error=1");
+    }
+
+    var unlocked = await database.TryUnlockAsync(password, remember, context.RequestAborted);
+    return unlocked ? Results.Redirect("/") : Results.Redirect("/unlock?error=1");
+}).DisableAntiforgery().AllowAnonymous();
+
+var razorComponents = app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+if (dashboardSettings.RequiresLogin)
+{
+    razorComponents.RequireAuthorization();
+}
+
+app.Run();
+return 0;
+
+static string FirstNonEmpty(params string?[] values)
+{
+    foreach (var value in values)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            return value;
+        }
+    }
+
+    return string.Empty;
+}
+
+static int ParseInt(string? value, int fallback) =>
+    int.TryParse(value, out var parsed) ? parsed : fallback;
+
+static double ParseDouble(string? value, double fallback) =>
+    double.TryParse(value, System.Globalization.NumberStyles.Float,
+        System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : fallback;
+
+static bool ParseBool(string? value, bool fallback) =>
+    bool.TryParse(value, out var parsed) ? parsed : fallback;
+
+// While locked, only the unlock page, auth endpoints, health and static assets are reachable.
+static bool AllowsWhenLocked(PathString path)
+{
+    var value = path.Value ?? "/";
+
+    if (value is "/unlock" or "/login" or "/healthz")
+    {
+        return true;
+    }
+
+    return value.StartsWith("/auth/", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/_framework", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/_blazor", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("/_content", StringComparison.OrdinalIgnoreCase)
+        || Path.HasExtension(value);
+}
+
+// Container HEALTHCHECK: one HTTP call to /healthz on the same process port.
+static async Task<int> HealthCheckAsync()
+{
+    var port = Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS")?.Split(';', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()
+               ?? "8080";
+
+    try
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        using var response = await client.GetAsync($"http://127.0.0.1:{port}/healthz").ConfigureAwait(false);
+        return response.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or UriFormatException)
+    {
+        return 1;
+    }
+}

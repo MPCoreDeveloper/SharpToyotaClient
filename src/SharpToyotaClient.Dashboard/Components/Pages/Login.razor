@@ -1,0 +1,51 @@
+@page "/login"
+@layout MainLayout
+@inject IOptions<DashboardOptions> Settings
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in · Sharp Toyota</PageTitle>
+
+<div class="login-shell">
+    @if (!Settings.Value.RequiresLogin)
+    {
+        <div class="card login-card">
+            <h1>No password required</h1>
+            <p class="muted">
+                This dashboard runs without a login. Set <code>DASHBOARD_PASSWORD</code> in the container
+                environment to protect the UI and the JSON API.
+            </p>
+            <a class="button" href="/">Continue to the dashboard</a>
+        </div>
+    }
+    else
+    {
+        <form class="card login-card" method="post" action="/auth/login">
+            <h1>Sign in</h1>
+            <p class="muted">Enter the dashboard password configured in <code>DASHBOARD_PASSWORD</code>.</p>
+
+            @if (HasError)
+            {
+                <div class="alert danger">That password is not correct.</div>
+            }
+
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+            </div>
+
+            <button class="button" type="submit">Sign in</button>
+        </form>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    private bool HasError => !string.IsNullOrEmpty(Error);
+}

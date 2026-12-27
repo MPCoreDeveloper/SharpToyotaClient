@@ -442,6 +442,24 @@ foreach (var trip in trips?.Data ?? [])
 }
 ```
 
+### GetTripDetailAsync
+```csharp
+Task<TripDetailResponseModel?> GetTripDetailAsync(string vin, string tripId, CancellationToken cancellationToken = default)
+```
+Fetches one trip **including its GPS track** (`payload.route[]`) from `GET /v1/trips/{trip_id}`.
+
+Since 2026-09-30 the trip _list_ endpoint no longer returns routes (the `route` query parameter is
+ignored), so `GetTripsAsync(..., options: new TripQueryOptions { Route = true })` calls this endpoint for
+every returned trip that still needs a track. On a live bZ4X that is ~600 points per trip.
+
+```csharp
+var detail = await client.GetTripDetailAsync(vin, "cb461fb0-207a-453a-a434-383afbed5740");
+Console.WriteLine($"{detail?.payload?.route?.Count} GPS points");
+```
+
+> **Units:** Toyota reports `summary.length` in **metres** and `summary.duration` in **seconds**;
+> `averageSpeed`/`maxSpeed` are km/h. `TripMapper` in the dashboard converts them to km/minutes.
+
 ### GetServiceHistoryAsync
 ```csharp
 Task<ServiceHistoryResponseModel?> GetServiceHistoryAsync(string vin, CancellationToken cancellationToken = default)

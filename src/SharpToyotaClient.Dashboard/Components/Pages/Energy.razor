@@ -1,0 +1,563 @@
+@page "/energy"
+@inject VehicleRepository Vehicles
+@inject EvAnalyticsService Analytics
+
+<PageTitle>Energy · Sharp Toyota</PageTitle>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">EV insights</div>
+        <h1>Energy &amp; charging</h1>
+        <p class="muted">
+            State-of-charge based kWh accounting, charging losses and where the energy actually went.
+        </p>
+    </div>
+    @if (_vin is not null)
+    {
+        <div class="button-row">
+            <button class="button" @onclick="() => LoadAsync(true)" disabled="@_loading">
+                @(_loading ? "Computing…" : "Recompute now")
+            </button>
+        </div>
+    }
+</div>
+
+@if (_message is not null)
+{
+    <div class="alert @_messageKind">@_message</div>
+}
+
+<div class="card">
+    @if (_vehicles.Count > 0)
+    {
+        <div class="filters">
+            <div class="field">
+                <label for="vehicle">Vehicle</label>
+                <select id="vehicle" @bind="_vin" @bind:after="ReloadAsync">
+                    @foreach (var vehicle in _vehicles)
+                    {
+                        <option value="@vehicle.Vin">@vehicle.DisplayName (@vehicle.Vin)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="period">Period</label>
+                <select id="period" @bind="_periodDays" @bind:after="ReloadAsync">
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="365">Last year</option>
+                </select>
+            </div>
+            <div class="hint">
+                kWh = SOC change × usable capacity
+                (@(_report?.Parameters.BatteryCapacityKwh.ToString("0.#", CultureInfo.InvariantCulture) ?? "—") kWh).
+                Toyota does not expose energy counters.
+            </div>
+        </div>
+    }
+
+    @if (_loading)
+    {
+        <p class="muted">Computing the energy report…</p>
+    }
+    else if (_vehicles.Count == 0)
+    {
+        <p class="muted">No vehicles stored yet. Run a sync from the overview page first.</p>
+    }
+    else if (_report is null)
+    {
+        <p class="muted">No energy data yet. The first sync fills the snapshot history.</p>
+    }
+    else
+    {
+        var summary = _report.Summary;
+        <div class="grid grid-4 mb-1">
+            <div class="metric"><span>Distance</span><span>@Km(summary.DistanceKm)</span></div>
+            <div class="metric"><span>Consumption</span><span>@Kwh100(summary.KwhPer100Km)</span></div>
+            <div class="metric"><span>Charged into battery</span><span>@Kwh(summary.ChargedKwh)</span></div>
+            <div class="metric"><span>Metered energy</span><span>@Kwh(summary.MeteredKwh)</span></div>
+            <div class="metric"><span>Charging loss</span><span>@Kwh(summary.LossKwh) (@summary.LossPercent.ToString("0.#", CultureInfo.InvariantCulture)%)</span></div>
+            <div class="metric"><span>Energy cost</span><span>@Euro(summary.Cost)</span></div>
+            <div class="metric"><span>Cost</span><span>@EuroPer100(summary.CostPer100Km)</span></div>
+            <div class="metric"><span>Estimated full range</span><span>@Km(summary.EstimatedFullRangeKm)</span></div>
+        </div>
+
+        @if (summary.SessionCount == 0)
+        {
+            <div class="alert warn">
+                No charging session detected in this period. Sessions are reconstructed from snapshots whose
+                Toyota charging status is active; the sync interval determines the resolution.
+            </div>
+        }
+        else if (_report.Sessions.Any(session => session.MeterSource == "estimated"))
+        {
+            <div class="alert warn">
+                Some losses are <strong>estimated</strong> with
+                @(_report.Parameters.AcEfficiencyPercent.ToString("0", CultureInfo.InvariantCulture))% AC /
+                @(_report.Parameters.DcEfficiencyPercent.ToString("0", CultureInfo.InvariantCulture))% DC efficiency.
+                Publish your wallbox counter to <code>toyota/&lt;vin&gt;/input/charger_energy</code> (kWh) or type a
+                meter reading below to measure them.
+            </div>
+        }
+
+        <h2>Where the energy went</h2>
+        <div class="weeks">
+            @foreach (var row in BudgetRows(summary))
+            {
+                <div class="week-row">
+                    <span class="muted">@row.Label</span>
+                    <progress class="bar" value="@row.Percent" max="100"></progress>
+                    <span class="num">@row.Kwh.ToString("0.##", CultureInfo.InvariantCulture) kWh</span>
+                </div>
+            }
+        </div>
+        <p class="hint">
+            Driving comes from the SOC drop around trips. Climate and standby come from SOC drops while parked,
+            split by whether remote climate was running. Charging loss is metered − battery energy.
+        </p>
+
+        <h2 class="mt-2">Daily energy</h2>
+        @if (_chart.Count == 0)
+        {
+            <p class="muted">No daily energy in this period yet.</p>
+        }
+        else
+        {
+            <svg class="chart" viewBox="0 0 720 210" role="img" aria-label="Daily driving and charging energy">
+                <line class="axis" x1="40" y1="180" x2="705" y2="180" />
+                @for (var index = 0; index < _chart.Count; index++)
+                {
+                    var point = _chart[index];
+                    <rect class="bar-driving" x="@BarX(index, 0)" y="@BarY(point.DrivingKwh)" width="@BarWidth"
+                          height="@BarHeight(point.DrivingKwh)" rx="2" />
+                    <rect class="bar-charging" x="@BarX(index, 1)" y="@BarY(point.ChargedKwh)" width="@BarWidth"
+                          height="@BarHeight(point.ChargedKwh)" rx="2" />
+                }
+                <text x="40" y="200">@_chart[0].Date.ToString("d MMM", CultureInfo.CurrentCulture)</text>
+                <text x="625" y="200">@_chart[^1].Date.ToString("d MMM", CultureInfo.CurrentCulture)</text>
+                <text x="4" y="20">@MaxDaily kWh</text>
+            </svg>
+            <div class="legend-inline">
+                <span><i class="swatch-driving"></i>Driving</span>
+                <span><i class="swatch-charging"></i>Charged into the battery</span>
+            </div>
+        }
+
+        <h2 class="mt-2">Per month</h2>
+        @if (_monthly.Count == 0)
+        {
+            <p class="muted">No monthly data in this period yet.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th class="num">Trips</th>
+                            <th class="num">Distance</th>
+                            <th class="num">Consumption</th>
+                            <th class="num">Charged</th>
+                            <th class="num">Charging loss</th>
+                            <th class="num">Cost</th>
+                            <th class="num">Cost /100 km</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var month in _monthly)
+                        {
+                            <tr @key="month.Key">
+                                <td>@month.Label</td>
+                                <td class="num">@month.Trips</td>
+                                <td class="num">@Km(month.DistanceKm)</td>
+                                <td class="num">@Kwh100(month.KwhPer100Km)</td>
+                                <td class="num">@Kwh(month.ChargedKwh)</td>
+                                <td class="num">@LossText(month.LossKwh, month.LossPercent)</td>
+                                <td class="num">@Euro(month.Cost)</td>
+                                <td class="num">@EuroPer100(month.CostPer100Km)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">
+                Charging loss is measured when a wallbox counter is available and estimated otherwise; the row
+                is only meaningful once a counter (or manual reading) covers that month.
+            </p>
+        }
+
+        <h2 class="mt-2">Charging sessions</h2>
+        @if (_report.Sessions.Count == 0)
+        {
+            <p class="muted">No sessions detected in this period.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Started</th>
+                            <th class="num">Duration</th>
+                            <th class="num">SOC</th>
+                            <th class="num">Battery</th>
+                            <th class="num">Metered</th>
+                            <th class="num">Loss</th>
+                            <th class="num">Power</th>
+                            <th class="num">Cost</th>
+                            <th>Meter (kWh)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var session in _report.Sessions)
+                        {
+                            <tr @key="session.Id">
+                                <td>
+                                    @session.StartedUtc.ToLocalTime().ToString("d MMM HH:mm", CultureInfo.CurrentCulture)
+                                    @if (!session.IsComplete)
+                                    {
+                                        <span class="badge info">live</span>
+                                    }
+                                </td>
+                                <td class="num">@Units.FormatDuration(session.DurationMinutes)</td>
+                                <td class="num">@SocRange(session)</td>
+                                <td class="num">@Kwh(session.BatteryKwh)</td>
+                                <td class="num">
+                                    @Kwh(session.MeteredKwh)
+                                    <span class="badge @MeterBadge(session)">@session.MeterSource</span>
+                                </td>
+                                <td class="num">@Loss(session)</td>
+                                <td class="num">@Power(session)</td>
+                                <td class="num">@Euro(session.Cost)</td>
+                                <td>
+                                    <input type="number" step="0.01" min="0" value="@MeterInputValue(session)"
+                                           aria-label="Charger meter reading for this session"
+                                           @onchange="args => MeterChangedAsync(session.Id, args)" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">
+                Type the kWh your charger reported for a session to replace the estimate; clear the field to fall
+                back to the efficiency estimate. A wallbox counter published on MQTT fills this automatically.
+            </p>
+        }
+
+        <div class="grid grid-2 mt-2">
+            <div class="stack">
+                <h2>By temperature</h2>
+                @if (_report.TemperatureBuckets.Count == 0)
+                {
+                    <p class="hint">
+                        No ambient temperatures yet. Publish an outdoor sensor to
+                        <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> (°C) to unlock this comparison.
+                    </p>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Bucket</th><th class="num">Trips</th><th class="num">Distance</th><th class="num">kWh/100 km</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var bucket in _report.TemperatureBuckets)
+                                {
+                                    <tr @key="bucket.Label">
+                                        <td>@bucket.Label</td>
+                                        <td class="num">@bucket.TripCount</td>
+                                        <td class="num">@Km(bucket.DistanceKm)</td>
+                                        <td class="num">@Kwh100(bucket.KwhPer100Km)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="stack">
+                <h2>By average speed</h2>
+                @if (_report.SpeedBuckets.Count == 0)
+                {
+                    <p class="muted">No trips with an average speed in this period.</p>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Bucket</th><th class="num">Trips</th><th class="num">Distance</th><th class="num">kWh/100 km</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var bucket in _report.SpeedBuckets)
+                                {
+                                    <tr @key="bucket.Label">
+                                        <td>@bucket.Label</td>
+                                        <td class="num">@bucket.TripCount</td>
+                                        <td class="num">@Km(bucket.DistanceKm)</td>
+                                        <td class="num">@Kwh100(bucket.KwhPer100Km)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <h2 class="mt-2">Battery condition</h2>
+        <div class="grid grid-4">
+            <div class="metric"><span>Estimated full range</span><span>@Km(summary.EstimatedFullRangeKm)</span></div>
+            <div class="metric"><span>Usable capacity</span><span>@Kwh(_report.Parameters.BatteryCapacityKwh)</span></div>
+            <div class="metric">
+                <span>AC / DC efficiency</span>
+                <span>
+                    @_report.Parameters.AcEfficiencyPercent.ToString("0", CultureInfo.InvariantCulture)% /
+                    @_report.Parameters.DcEfficiencyPercent.ToString("0", CultureInfo.InvariantCulture)%
+                </span>
+            </div>
+            <div class="metric">
+                <span>Electricity price</span>
+                <span>@_report.Parameters.PricePerKwh.ToString("0.###", CultureInfo.InvariantCulture) €/kWh</span>
+            </div>
+        </div>
+        <p class="hint">
+            The estimated full range scales the reported range to 100% SOC (median of the last 45 days). A steady
+            decline over months is an early battery-degradation signal; a single cold week is not. Adjust capacity,
+            price and efficiency in <a href="/settings">Settings</a>.
+        </p>
+    }
+</div>
+
+@code {
+    private readonly List<VehicleRecord> _vehicles = [];
+    private IReadOnlyList<DailyEnergyPoint> _chart = [];
+    private IReadOnlyList<MonthRow> _monthly = [];
+    private EvReport? _report;
+    private string? _vin;
+    private int _periodDays = 30;
+    private bool _loading = true;
+    private string? _message;
+    private string _messageKind = "ok";
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        _vehicles.AddRange(await Vehicles.GetAllAsync());
+        _vin = _vehicles.FirstOrDefault()?.Vin;
+        await LoadAsync();
+    }
+
+    private Task ReloadAsync() => LoadAsync();
+
+    private async Task LoadAsync(bool refresh = false)
+    {
+        if (_vin is null)
+        {
+            _loading = false;
+            return;
+        }
+
+        _loading = true;
+        if (refresh)
+        {
+            _message = null;
+        }
+
+        try
+        {
+            _report = await Analytics.BuildReportAsync(_vin, _periodDays, refresh);
+            _chart = _report.Daily.TakeLast(60).ToList();
+            _monthly = BuildMonthly(_report);
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task MeterChangedAsync(string sessionId, ChangeEventArgs args)
+    {
+        var text = args.Value?.ToString();
+        var kwh = double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+
+        try
+        {
+            await Analytics.SetSessionMeterAsync(sessionId, kwh);
+            _messageKind = "ok";
+            _message = kwh <= 0
+                ? "Manual meter reading cleared; the efficiency estimate applies again."
+                : $"Meter reading of {kwh.ToString("0.##", CultureInfo.InvariantCulture)} kWh applied.";
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+    }
+
+    private IEnumerable<(string Label, double Kwh, int Percent)> BudgetRows(EnergySummary summary)
+    {
+        var total = summary.DrivingKwh + summary.ClimateKwh + summary.StandbyKwh + summary.LossKwh;
+        yield return ("Driving", summary.DrivingKwh, Percent(summary.DrivingKwh, total));
+        yield return ("Climate while parked", summary.ClimateKwh, Percent(summary.ClimateKwh, total));
+        yield return ("Standby / vampire drain", summary.StandbyKwh, Percent(summary.StandbyKwh, total));
+        yield return ("Charging loss", summary.LossKwh, Percent(summary.LossKwh, total));
+    }
+
+    private static int Percent(double part, double total) =>
+        total <= 0 ? 0 : (int)Math.Round(part / total * 100);
+
+    private double MaxDailyValue =>
+        Math.Max(1, _chart.Select(point => Math.Max(point.DrivingKwh, point.ChargedKwh)).DefaultIfEmpty(0).Max());
+
+    private string MaxDaily => MaxDailyValue.ToString("0.#", CultureInfo.InvariantCulture);
+
+    private string BarWidth => _chart.Count switch
+    {
+        <= 0 => "0",
+        <= 14 => "16",
+        <= 31 => "8",
+        _ => "4",
+    };
+
+    private string BarX(int index, int series)
+    {
+        var step = _chart.Count <= 1 ? 0 : 665d / (_chart.Count - 1);
+        var width = double.TryParse(BarWidth, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : 8;
+        var x = 40 + (index * step) + (series * (width + 1));
+        return x.ToString("0.#", CultureInfo.InvariantCulture);
+    }
+
+    private string BarY(double kwh) =>
+        (180 - (kwh / MaxDailyValue * 160)).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private string BarHeight(double kwh) =>
+        (kwh / MaxDailyValue * 160).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string Kwh(double? value) =>
+        value is null ? "—" : $"{value.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";
+
+    private static string Kwh100(double? value) =>
+        value is null ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} kWh/100 km";
+
+    private static string Km(double? value) =>
+        value is null ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km";
+
+    private static string Euro(double? value) =>
+        value is null ? "—" : $"€ {value.Value.ToString("0.00", CultureInfo.InvariantCulture)}";
+
+    private static string EuroPer100(double? value) =>
+        value is null ? "—" : $"€ {value.Value.ToString("0.00", CultureInfo.InvariantCulture)}/100 km";
+
+    private static string SocRange(ChargingSessionRecord session) =>
+        session.StartSoc is { } start && session.EndSoc is { } end ? $"{start}% → {end}%" : "—";
+
+    private static string Loss(ChargingSessionRecord session) =>
+        session.LossKwh is { } loss && session.LossPercent is { } percent
+            ? $"{loss.ToString("0.##", CultureInfo.InvariantCulture)} kWh ({percent.ToString("0.#", CultureInfo.InvariantCulture)}%)"
+            : "—";
+
+    private static string Power(ChargingSessionRecord session) =>
+        session.AvgPowerKw is { } average
+            ? $"{average.ToString("0.#", CultureInfo.InvariantCulture)} kW" +
+              (session.PeakPowerKw is { } peak
+                  ? $" (peak {peak.ToString("0.#", CultureInfo.InvariantCulture)})"
+                  : string.Empty)
+            : "—";
+
+    private static string MeterBadge(ChargingSessionRecord session) => session.MeterSource switch
+    {
+        "meter" => "ok",
+        "manual" => "info",
+        _ => "warn",
+    };
+
+    private static string MeterInputValue(ChargingSessionRecord session) =>
+        session.MeterSource == "manual" && session.MeteredKwh is { } kwh
+            ? kwh.ToString("0.##", CultureInfo.InvariantCulture)
+            : string.Empty;
+
+    private static string LossText(double lossKwh, double? percent) =>
+        percent is null
+            ? "—"
+            : $"{lossKwh.ToString("0.##", CultureInfo.InvariantCulture)} kWh ({percent.Value.ToString("0.#", CultureInfo.InvariantCulture)}%)";
+
+    private static IReadOnlyList<MonthRow> BuildMonthly(EvReport report)
+    {
+        var rows = new Dictionary<(int Year, int Month), (int Trips, double Distance, double Driving, double Charged, double Loss, double Cost)>();
+
+        foreach (var trip in report.TripEnergy)
+        {
+            var moment = trip.StartedUtc.UtcDateTime;
+            var key = (moment.Year, moment.Month);
+            var current = rows.GetValueOrDefault(key);
+            rows[key] = (current.Trips + 1, current.Distance + trip.DistanceKm, current.Driving + trip.EnergyKwh,
+                current.Charged, current.Loss, current.Cost);
+        }
+
+        foreach (var session in report.Sessions)
+        {
+            var moment = session.StartedUtc.UtcDateTime;
+            var key = (moment.Year, moment.Month);
+            var current = rows.GetValueOrDefault(key);
+            rows[key] = (current.Trips, current.Distance, current.Driving,
+                current.Charged + session.BatteryKwh,
+                current.Loss + (session.LossKwh ?? 0),
+                current.Cost + (session.Cost ?? 0));
+        }
+
+        return rows
+            .OrderByDescending(pair => pair.Key)
+            .Select(pair => new MonthRow(
+                Year: pair.Key.Year,
+                Month: pair.Key.Month,
+                Trips: pair.Value.Trips,
+                DistanceKm: Math.Round(pair.Value.Distance, 1),
+                DrivingKwh: Math.Round(pair.Value.Driving, 2),
+                ChargedKwh: Math.Round(pair.Value.Charged, 2),
+                LossKwh: Math.Round(pair.Value.Loss, 2),
+                Cost: Math.Round(pair.Value.Cost, 2)))
+            .ToList();
+    }
+
+    private sealed record MonthRow(
+        int Year,
+        int Month,
+        int Trips,
+        double DistanceKm,
+        double DrivingKwh,
+        double ChargedKwh,
+        double LossKwh,
+        double Cost)
+    {
+        public string Key => $"{Year:0000}-{Month:00}";
+
+        public string Label => new DateOnly(Year, Month, 1).ToString("MMM yyyy", CultureInfo.CurrentCulture);
+
+        public double? KwhPer100Km => DistanceKm > 0 ? Math.Round(DrivingKwh / DistanceKm * 100, 1) : null;
+
+        public double? CostPer100Km => DistanceKm > 0 ? Math.Round(Cost / DistanceKm * 100, 2) : null;
+
+        public double? LossPercent
+        {
+            get
+            {
+                var metered = ChargedKwh + LossKwh;
+                return metered > 0 ? Math.Round(LossKwh / metered * 100, 1) : null;
+            }
+        }
+    }
+}
+

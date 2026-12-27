@@ -2,23 +2,23 @@
 
 ## Project Structure
 
-The SharpToyotaClient is a .NET 10 C# client library for interacting with Toyota's MyToyota API.
+The SharpToyotaClient is a .NET 11 / C# 15 client library for interacting with Toyota's MyToyota API.
 
 ```
 SharpToyotaClient/
-├── src/
-│   └── SharpToyotaClient/
-│       ├── Interfaces/              # Public API contracts
-│       ├── Models/                  # API response/request models
-│       ├── Services/                # Core business logic
-│       ├── Exceptions/              # Custom exception types
-│       ├── Configuration/           # Configuration classes
-│       └── MyToyotaClient.cs        # Main public API entry point
-├── tests/
-│   └── SharpToyotaClient.Tests/ # Unit and integration tests
-├── samples/
-│   └── SharpToyotaClient.Demo.ConsoleApp/ # Example usage
-└── docs/                            # Documentation
+â”œâ”€â”€ src/
+â”‚   â””â”€â”€ SharpToyotaClient/
+â”‚       â”œâ”€â”€ Interfaces/              # Public API contracts
+â”‚       â”œâ”€â”€ Models/                  # API response/request models
+â”‚       â”œâ”€â”€ Services/                # Core business logic
+â”‚       â”œâ”€â”€ Exceptions/              # Custom exception types
+â”‚       â”œâ”€â”€ Configuration/           # Configuration classes
+â”‚       â””â”€â”€ MyToyotaClient.cs        # Main public API entry point
+â”œâ”€â”€ tests/
+â”‚   â””â”€â”€ SharpToyotaClient.Tests/ # Unit and integration tests
+â”œâ”€â”€ samples/
+â”‚   â””â”€â”€ SharpToyotaClient.Demo.ConsoleApp/ # Example usage
+â””â”€â”€ docs/                            # Documentation
 ```
 
 ## Core Components
@@ -138,3 +138,37 @@ The library throws custom exceptions for different scenarios:
 - Batch operations where possible
 - Use appropriate timeout values for your use case
 - Cancel operations that are no longer needed
+
+## Dashboard application (2.0)
+
+`src/SharpToyotaClient.Dashboard` is a Blazor Web App that consumes this library; the library itself
+stays UI-agnostic.
+
+```text
+SharpToyotaClient.Dashboard/
+|-- Program.cs                 # composition root: DI, SafeWebCore, auth, endpoints
+|-- Components/                # App/Routes, layout, pages (Overview, Trips, Statistics, Settings, Login)
+|-- Data/                      # SharpCoreDB database, schema, repositories, secret protection
+|-- Services/                  # ToyotaSession, SyncCoordinator, credential store, mappers, CSV, HA MQTT
+|-- Endpoints/                 # /healthz and the JSON API
+`-- Security/                  # optional cookie login
+```
+
+Runtime shape:
+
+```text
+Blazor UI --+
+JSON API  --+--> repositories --> DashboardDatabase (single IDatabase + semaphore) --> toyotaclient.scdb
+Sync worker--+                         ^
+                                       |
+HomeAssistantPublisher --> MQTT discovery/state
+```
+
+- `SyncCoordinator` serialises cycles and owns the Toyota conversation (`ToyotaSession`, which signs in
+  on demand and retries once after a token expiry).
+- `SnapshotMapper`/`TripMapper` are pure functions, which is why the dashboard test suite runs fully
+  offline against a temporary SharpCoreDB file.
+- Data flow is one-way: Toyota → snapshot/trip rows → UI and MQTT. Commands are the only write-back and
+  are opt-in (`ENABLE_REMOTE_COMMANDS`).
+
+See [DASHBOARD.md](DASHBOARD.md), [DOCKER.md](DOCKER.md) and [HOME_ASSISTANT.md](HOME_ASSISTANT.md).

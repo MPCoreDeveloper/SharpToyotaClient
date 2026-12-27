@@ -1,0 +1,300 @@
+@page "/statistics"
+@inject VehicleRepository Vehicles
+@inject SnapshotRepository Snapshots
+@inject TripRepository Trips
+@inject EvAnalyticsService Analytics
+@inject IOptions<DashboardOptions> Settings
+
+<PageTitle>Statistics · Sharp Toyota</PageTitle>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Insights</div>
+        <h1>Statistics</h1>
+        <p class="muted">Range and level trends from stored snapshots, plus weekly trip totals.</p>
+    </div>
+</div>
+
+<div class="card">
+    @if (_vehicles.Count > 0)
+    {
+        <div class="filters">
+            <div class="field">
+                <label for="vehicle">Vehicle</label>
+                <select id="vehicle" @bind="_vin" @bind:after="LoadAsync">
+                    @foreach (var vehicle in _vehicles)
+                    {
+                        <option value="@vehicle.Vin">@vehicle.DisplayName (@vehicle.Vin)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="period">Period</label>
+                <select id="period" @bind="_periodDays" @bind:after="LoadAsync">
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="365">Last year</option>
+                </select>
+            </div>
+        </div>
+    }
+
+    @if (_loading)
+    {
+        <p class="muted">Loading statistics…</p>
+    }
+    else if (_vehicles.Count == 0)
+    {
+        <p class="muted">No vehicles stored yet. Run a sync from the overview page first.</p>
+    }
+    else
+    {
+        <div class="grid grid-4 mb-1">
+            <div class="metric"><span>Snapshots</span><span>@_trend.Count</span></div>
+            <div class="metric"><span>Trips</span><span>@_weekly.Sum(week => week.Totals.TripCount)</span></div>
+            <div class="metric"><span>Distance</span><span>@_weekly.Sum(week => week.Totals.DistanceKm).ToString("0.#", CultureInfo.InvariantCulture) km</span></div>
+            <div class="metric"><span>Driving time</span><span>@Units.FormatDuration(_weekly.Sum(week => week.Totals.DurationMinutes))</span></div>
+        </div>
+
+        <h2>Range trend</h2>
+        @if (_trend.Count < 2)
+        {
+            <p class="muted">Not enough snapshots yet for a trend line.</p>
+        }
+        else
+        {
+            <svg class="chart" viewBox="0 0 720 220" role="img" aria-label="Electric range over time">
+                <defs>
+                    <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#e8112d" stop-opacity="0.55" />
+                        <stop offset="100%" stop-color="#e8112d" stop-opacity="0" />
+                    </linearGradient>
+                </defs>
+                <line class="axis" x1="40" y1="185" x2="705" y2="185" />
+                <line class="axis" x1="40" y1="15" x2="40" y2="185" />
+                <path class="area" d="@AreaPath" />
+                <path class="line" d="@LinePath" />
+                <text x="40" y="205">@_trend.First().CapturedUtc.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture)</text>
+                <text x="640" y="205">@_trend.Last().CapturedUtc.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture)</text>
+                <text x="4" y="20">@MaxRange.ToString("0", CultureInfo.InvariantCulture) km</text>
+                <text x="4" y="188">0</text>
+            </svg>
+        }
+
+        <h2 class="mt-2">Weekly totals</h2>
+        @if (_weekly.Count == 0)
+        {
+            <p class="muted">No trips imported for this period yet.</p>
+        }
+        else
+        {
+            var maxDistance = Math.Max(1, _weekly.Max(week => week.Totals.DistanceKm));
+            <div class="weeks">
+                @foreach (var week in _weekly)
+                {
+                    <div class="week-row">
+                        <span class="muted">@week.WeekStart.ToString("d MMM", CultureInfo.CurrentCulture)</span>
+                        <progress class="bar" value="@((int)Math.Round(week.Totals.DistanceKm / maxDistance * 100))" max="100"></progress>
+                        <span class="num">@week.Totals.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</span>
+                    </div>
+                }
+            </div>
+        }
+
+        <h2 class="mt-2">Service reminder</h2>
+        @if (_service is null)
+        {
+            <p class="muted">Needs at least two odometer readings in this period to estimate the next service.</p>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                <div class="metric"><span>Odometer</span><span>@Km(_service.OdometerKm)</span></div>
+                <div class="metric"><span>Next service at</span><span>@Km(_service.OdometerKm + _service.KmUntilDue)</span></div>
+                <div class="metric"><span>Remaining</span><span>@Km(_service.KmUntilDue)</span></div>
+                <div class="metric">
+                    <span>Estimated date</span>
+                    <span>@(_service.DueUtc is { } due ? due.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture) : "—")</span>
+                </div>
+            </div>
+            <p class="hint">
+                @if (_service.AverageKmPerDay is { } perDay)
+                {
+                    @($"Based on {perDay.ToString("0.#", CultureInfo.InvariantCulture)} km per day over this period, with a {_service.IntervalKm:0} km service interval.")
+                }
+                else
+                {
+                    @($"Service interval {_service.IntervalKm:0} km. Drive on more days to get a date estimate.")
+                }
+            </p>
+        }
+
+        <h2 class="mt-2">Recurring routes</h2>
+        @if (_routes.Count == 0)
+        {
+            <p class="muted">
+                No route has been driven at least twice with both endpoints within 500 m of an earlier trip.
+            </p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th class="num">Trips</th>
+                            <th class="num">Avg distance</th>
+                            <th class="num">Avg time</th>
+                            <th class="num">Avg consumption</th>
+                            <th>Last driven</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var route in _routes)
+                        {
+                            <tr @key="@RouteKey(route)">
+                                <td>
+                                    <a href="@MapUrl(route.StartLat, route.StartLon)" target="_blank" rel="noreferrer noopener">@Coordinates(route.StartLat, route.StartLon)</a>
+                                    <span class="muted">→</span>
+                                    <a href="@MapUrl(route.EndLat, route.EndLon)" target="_blank" rel="noreferrer noopener">@Coordinates(route.EndLat, route.EndLon)</a>
+                                    @if (route.IsRoundTrip)
+                                    {
+                                        <span class="badge info">round trip</span>
+                                    }
+                                </td>
+                                <td class="num">@route.TripCount</td>
+                                <td class="num">@route.AverageDistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</td>
+                                <td class="num">@Units.FormatDuration(route.AverageDurationMinutes)</td>
+                                <td class="num">@Consumption(route.AverageKwhPer100Km)</td>
+                                <td>@route.LastStartedUtc.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">
+                Trips are grouped when their start and end points are both within 500 m of an earlier trip.
+                Consumption is the state-of-charge energy Toyota implicitly reports through the snapshots;
+                a dash means the trips are too old or too short to attribute energy reliably.
+            </p>
+        }
+    }
+</div>
+
+@code {
+    private readonly List<VehicleRecord> _vehicles = [];
+    private IReadOnlyList<SnapshotRecord> _trend = [];
+    private IReadOnlyList<WeeklyTripStats> _weekly = [];
+    private IReadOnlyList<RecurringRoute> _routes = [];
+    private ServiceEstimate? _service;
+    private string? _vin;
+    private int _periodDays = 30;
+    private bool _loading = true;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        var vehicles = await Vehicles.GetAllAsync();
+        _vehicles.AddRange(vehicles);
+        _vin = _vehicles.FirstOrDefault()?.Vin;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_vin is null)
+        {
+            _loading = false;
+            return;
+        }
+
+        _loading = true;
+        var from = DateTimeOffset.UtcNow.AddDays(-_periodDays);
+
+        _trend = await Snapshots.GetDailyTrendAsync(_vin, from);
+        _weekly = await Trips.GetWeeklyStatsAsync(_vin, from, DateTimeOffset.UtcNow);
+
+        var trips = await Analytics.GetTripsWithEnergyAsync(_vin, from, DateTimeOffset.UtcNow, Settings.Value.MaxTripsPerQuery);
+        _routes = TripInsights.FindRecurringRoutes(trips);
+        _service = EstimateService();
+        _loading = false;
+    }
+
+    private ServiceEstimate? EstimateService()
+    {
+        var readings = _trend.Where(snapshot => snapshot.OdometerKm is > 0).ToList();
+        if (readings.Count < 2)
+        {
+            return null;
+        }
+
+        return TripInsights.EstimateService(
+            readings[^1].OdometerKm,
+            readings[0].OdometerKm,
+            readings[0].CapturedUtc,
+            DateTimeOffset.UtcNow,
+            Settings.Value.ServiceIntervalKm);
+    }
+
+    private double MaxRange =>
+        Math.Max(1, _trend.Select(RangeValue).DefaultIfEmpty(0).Max());
+
+    private string LinePath => BuildPath(closeArea: false);
+
+    private string AreaPath => BuildPath(closeArea: true);
+
+    private string BuildPath(bool closeArea)
+    {
+        if (_trend.Count < 2)
+        {
+            return string.Empty;
+        }
+
+        const double left = 40;
+        const double right = 705;
+        const double top = 15;
+        const double bottom = 185;
+
+        var max = MaxRange;
+        var builder = new System.Text.StringBuilder();
+
+        for (var index = 0; index < _trend.Count; index++)
+        {
+            var x = left + ((right - left) * index / (_trend.Count - 1));
+            var y = bottom - (RangeValue(_trend[index]) / max * (bottom - top));
+            builder.Append(index == 0 ? 'M' : 'L');
+            builder.Append(x.ToString("0.#", CultureInfo.InvariantCulture)).Append(',')
+                .Append(y.ToString("0.#", CultureInfo.InvariantCulture));
+        }
+
+        if (closeArea)
+        {
+            builder.Append("L705,185L40,185Z");
+        }
+
+        return builder.ToString();
+    }
+
+    private static double RangeValue(SnapshotRecord snapshot) =>
+        snapshot.EvRangeKm ?? 0;
+
+    private static string Km(double value) =>
+        string.Create(CultureInfo.InvariantCulture, $"{value:0.#} km");
+
+    private static string Consumption(double? kwhPer100Km) =>
+        kwhPer100Km is null
+            ? "—"
+            : string.Create(CultureInfo.InvariantCulture, $"{kwhPer100Km.Value:0.#} kWh/100 km");
+
+    private static string Coordinates(double latitude, double longitude) =>
+        string.Create(CultureInfo.InvariantCulture, $"{latitude:0.####}, {longitude:0.####}");
+
+    private static string RouteKey(RecurringRoute route) =>
+        string.Create(CultureInfo.InvariantCulture,
+            $"{route.StartLat:0.#####}-{route.StartLon:0.#####}-{route.EndLat:0.#####}-{route.EndLon:0.#####}");
+
+    private static string MapUrl(double latitude, double longitude) =>
+        string.Create(CultureInfo.InvariantCulture,
+            $"https://www.openstreetmap.org/?mlat={latitude:0.######}&mlon={longitude:0.######}#map=15/{latitude:0.######}/{longitude:0.######}");
+}

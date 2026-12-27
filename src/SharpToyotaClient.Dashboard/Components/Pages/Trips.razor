@@ -1,0 +1,369 @@
+@page "/trips"
+@inject VehicleRepository Vehicles
+@inject TripRepository TripsRepository
+@inject EvAnalyticsService Analytics
+@inject IOptions<DashboardOptions> Settings
+
+<PageTitle>Trips · Sharp Toyota</PageTitle>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">History</div>
+        <h1>Trips</h1>
+        <p class="muted">Every trip Toyota reports for the selected period, newest first.</p>
+    </div>
+    @if (_vin is not null)
+    {
+        <a class="button ghost" href="@CsvUrl()">Download CSV</a>
+    }
+</div>
+
+<div class="card">
+    @if (_vehicles.Count > 0)
+    {
+        <div class="filters">
+            <div class="field">
+                <label for="vehicle">Vehicle</label>
+                <select id="vehicle" @bind="_vin" @bind:after="LoadAsync">
+                    @foreach (var vehicle in _vehicles)
+                    {
+                        <option value="@vehicle.Vin">@vehicle.DisplayName (@vehicle.Vin)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="from">From</label>
+                <input id="from" type="date" value="@_fromText" @onchange="OnFromChanged" />
+            </div>
+            <div class="field">
+                <label for="to">To</label>
+                <input id="to" type="date" value="@_toText" @onchange="OnToChanged" />
+            </div>
+            <button class="button" @onclick="LoadAsync" disabled="@_loading">Apply</button>
+        </div>
+    }
+
+    @if (_loading)
+    {
+        <p class="muted">Loading trips…</p>
+    }
+    else if (_vehicles.Count == 0)
+    {
+        <p class="muted">No vehicles stored yet. Run a sync from the overview page first.</p>
+    }
+    else if (_trips.Count == 0)
+    {
+        <p class="muted">
+            No trips in this period. Trips are imported every six hours; use “Refresh now” on the
+            overview page to import immediately.
+        </p>
+    }
+    else
+    {
+        <div class="grid grid-4 mb-1">
+            <div class="metric"><span>Trips</span><span>@_totals.TripCount</span></div>
+            <div class="metric"><span>Distance</span><span>@_totals.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</span></div>
+            <div class="metric"><span>Driving time</span><span>@Units.FormatDuration(_totals.DurationMinutes)</span></div>
+            @if (_energyKwh > 0)
+            {
+                <div class="metric"><span>Energy used</span><span>@_energyKwh.ToString("0.##", CultureInfo.InvariantCulture) kWh</span></div>
+            }
+        </div>
+
+        @if (_map is not null && _selected is not null)
+        {
+            <div class="route-map">
+                <div class="row">
+                    <strong>@_selected.StartedUtc.ToLocalTime().ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture)</strong>
+                    <span class="muted">
+                        @_map.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km route ·
+                        @_map.PointCount GPS points
+                    </span>
+                    <span class="spacer"></span>
+                    @if (_selected.StartLat is { } startLat && _selected.StartLon is { } startLon)
+                    {
+                        <a class="button ghost" href="@MapUrl(startLat, startLon)" target="_blank" rel="noreferrer noopener">
+                            OpenStreetMap
+                        </a>
+                    }
+                    <button class="button ghost" @onclick="HideRoute">Hide route</button>
+                </div>
+                <svg viewBox="@ViewBox" role="img" aria-label="Route of the selected trip">
+                    @if (Settings.Value.MapTiles)
+                    {
+                        @foreach (var tile in _map.Tiles)
+                        {
+                            <image href="@tile.Url"
+                                   x="@Coordinate(tile.X)"
+                                   y="@Coordinate(tile.Y)"
+                                   width="@tile.Size"
+                                   height="@tile.Size"
+                                   preserveAspectRatio="none"
+                                   crossorigin="anonymous" />
+                        }
+                    }
+                    <path class="route" d="@_map.Path" />
+                    <circle class="start" cx="@Coordinate(_map.Start.X)" cy="@Coordinate(_map.Start.Y)" r="5" />
+                    <circle class="end" cx="@Coordinate(_map.End.X)" cy="@Coordinate(_map.End.Y)" r="5" />
+                </svg>
+                <div class="legend">
+                    <span><i class="start"></i>Start</span>
+                    <span><i class="end"></i>End</span>
+                    <span class="spacer"></span>
+                    @if (Settings.Value.MapTiles)
+                    {
+                        <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap</a> contributors</span>
+                    }
+                    else
+                    {
+                        <span>Route drawn from the GPS points Toyota reports; no map tiles are loaded.</span>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Started</th>
+                        <th class="num">Distance</th>
+                        <th class="num">Duration</th>
+                        <th class="num">Avg</th>
+                        <th class="num">Max</th>
+                        <th class="num">Energy</th>
+                        <th class="num">kWh/100 km</th>
+                        <th>Route</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var trip in _trips)
+                    {
+                        <tr @key="trip.TripId">
+                            <td>@trip.StartedUtc.ToLocalTime().ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture)</td>
+                            <td class="num">@trip.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</td>
+                            <td class="num">@Units.FormatDuration(trip.DurationMinutes)</td>
+                            <td class="num">@Speed(trip.AvgSpeedKmh)</td>
+                            <td class="num">@Speed(trip.MaxSpeedKmh)</td>
+                            <td class="num">@Energy(trip.EnergyKwh)</td>
+                            <td class="num">@Consumption(trip.KwhPer100Km)</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(trip.RouteJson))
+                                {
+                                    <a class="button ghost" href="@TripUrl(trip)">Map</a>
+                                }
+                                else if (trip.StartLat is { } lat && trip.StartLon is { } lon)
+                                {
+                                    <a href="@MapUrl(lat, lon)" target="_blank" rel="noreferrer noopener">map</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (_trips.Count >= Settings.Value.MaxTripsPerQuery)
+        {
+            <p class="hint">Showing the newest @_trips.Count trips; narrow the date range for older trips.</p>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Trip id from <c>/trips?trip=…</c>; opens that trip's map directly (shareable link).</summary>
+    [SupplyParameterFromQuery(Name = "trip")]
+    public string? Trip { get; set; }
+
+    /// <summary>Optional <c>from</c> date of a shared link.</summary>
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromQuery { get; set; }
+
+    /// <summary>Optional <c>to</c> date of a shared link.</summary>
+    [SupplyParameterFromQuery(Name = "to")]
+    public string? ToQuery { get; set; }
+
+    private readonly List<VehicleRecord> _vehicles = [];
+    private readonly List<TripRecord> _trips = [];
+    private string? _vin;
+    private string _fromText = Today().AddDays(-30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private string _toText = Today().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private TripTotals _totals = new(0, 0, 0);
+    private double _energyKwh;
+    private bool _loading = true;
+    private TripRecord? _selected;
+    private MapView? _map;
+    private string? _openedTripId;
+
+    /// <summary>View box of the current route drawing.</summary>
+    private string ViewBox => _map is null
+        ? string.Empty
+        : string.Create(CultureInfo.InvariantCulture, $"0 0 {_map.Width:0} {_map.Height:0}");
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        var vehicles = await Vehicles.GetAllAsync();
+        _vehicles.AddRange(vehicles);
+        _vin = _vehicles.FirstOrDefault()?.Vin;
+        await LoadAsync();
+    }
+
+    /// <summary>
+    /// Applies the shared-link query parameters (<c>from</c>, <c>to</c>, <c>trip</c>) on every render
+    /// cycle. Blazor's enhanced navigation reuses this component, so <see cref="OnInitializedAsync"/>
+    /// does not run again when a link like <c>/trips?trip=…</c> is followed from the table.
+    /// </summary>
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        if (ApplySharedRange())
+        {
+            await LoadAsync();
+        }
+
+        if (string.IsNullOrWhiteSpace(Trip) || string.Equals(_openedTripId, Trip, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var shared = _trips.FirstOrDefault(candidate =>
+            string.Equals(candidate.TripId, Trip, StringComparison.Ordinal));
+        if (shared is not null)
+        {
+            ShowRoute(shared);
+            _openedTripId = Trip;
+        }
+    }
+
+    /// <summary>Copies a shared <c>from</c>/<c>to</c> range into the filter fields; true when it changed.</summary>
+    private bool ApplySharedRange()
+    {
+        var changed = false;
+
+        if (DateOnly.TryParse(FromQuery, CultureInfo.InvariantCulture, out var sharedFrom))
+        {
+            var text = sharedFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (!string.Equals(text, _fromText, StringComparison.Ordinal))
+            {
+                _fromText = text;
+                changed = true;
+            }
+        }
+
+        if (DateOnly.TryParse(ToQuery, CultureInfo.InvariantCulture, out var sharedTo))
+        {
+            var text = sharedTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (!string.Equals(text, _toText, StringComparison.Ordinal))
+            {
+                _toText = text;
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_vin is null)
+        {
+            _loading = false;
+            return;
+        }
+
+        _loading = true;
+        var (from, to) = ResolveRange();
+
+        var trips = await Analytics.GetTripsWithEnergyAsync(_vin, from, to, Settings.Value.MaxTripsPerQuery);
+        _trips.Clear();
+        _trips.AddRange(trips);
+        _totals = TripRepository.Summarise(_trips);
+        _energyKwh = Math.Round(_trips.Sum(trip => trip.EnergyKwh ?? 0), 2);
+        _loading = false;
+    }
+
+    /// <summary>Shareable link that opens this trip's map with the current date range.</summary>
+    private string TripUrl(TripRecord trip)
+    {
+        var (from, to) = ResolveRange();
+        return string.Create(CultureInfo.InvariantCulture,
+            $"/trips?trip={Uri.EscapeDataString(trip.TripId)}&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+    }
+
+    private (DateTimeOffset From, DateTimeOffset To) ResolveRange()
+    {
+        var from = DateOnly.TryParse(_fromText, CultureInfo.InvariantCulture, out var parsedFrom)
+            ? parsedFrom
+            : Today().AddDays(-30);
+        var to = DateOnly.TryParse(_toText, CultureInfo.InvariantCulture, out var parsedTo)
+            ? parsedTo
+            : Today();
+
+        if (to < from)
+        {
+            (from, to) = (to, from);
+        }
+
+        return (
+            new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
+            new DateTimeOffset(to.ToDateTime(TimeOnly.MaxValue), TimeSpan.Zero));
+    }
+
+    private string CsvUrl()
+    {
+        var (from, to) = ResolveRange();
+        return string.Create(CultureInfo.InvariantCulture,
+            $"/api/vehicles/{_vin}/trips.csv?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+    }
+
+    private async Task OnFromChanged(ChangeEventArgs args)
+    {
+        _fromText = args.Value?.ToString() ?? _fromText;
+        await LoadAsync();
+    }
+
+    private async Task OnToChanged(ChangeEventArgs args)
+    {
+        _toText = args.Value?.ToString() ?? _toText;
+        await LoadAsync();
+    }
+
+    private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    private static string Energy(double? kwh) =>
+        kwh is null ? "—" : $"{kwh.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";
+
+    private static string Consumption(double? kwhPer100Km) =>
+        kwhPer100Km is null ? "—" : $"{kwhPer100Km.Value.ToString("0.#", CultureInfo.InvariantCulture)} kWh/100 km";
+
+    private static string Speed(double? value) =>
+        value is null ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km/h";
+
+    private static string MapUrl(double latitude, double longitude) =>
+        string.Create(CultureInfo.InvariantCulture,
+            $"https://www.openstreetmap.org/?mlat={latitude:0.######}&mlon={longitude:0.######}#map=15/{latitude:0.######}/{longitude:0.######}");
+
+    private void ShowRoute(TripRecord trip)
+    {
+        _selected = trip;
+        _map = TileMap.FromJson(trip.RouteJson);
+    }
+
+    private void HideRoute()
+    {
+        _selected = null;
+        _map = null;
+        _openedTripId = null;
+    }
+
+    private static string Coordinate(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}
