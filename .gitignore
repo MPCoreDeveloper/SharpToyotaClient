@@ -99,3 +99,4 @@ toyota_credentials_cache_contains_secrets.json
 *.scdb.*
 toyota-tokens.json
 master.key
+*.err
