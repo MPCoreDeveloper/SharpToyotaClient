@@ -2,13 +2,13 @@
 @using SafeWebCore.Extensions
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="@L.Culture" data-theme="@Theme">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="Self-hosted Toyota Connected Services dashboard" />
+    <meta name="description" content="@L["app.description"]" />
     <BasePath />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
@@ -17,13 +17,18 @@
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    <CascadingValue Name="DashboardTheme" Value="@Theme">
+        <Routes @rendermode="InteractiveServer" />
+    </CascadingValue>
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]" nonce="@CspNonce"></script>
+    <script src="@Assets["preferences.js"]" nonce="@CspNonce"></script>
 </body>
 
 </html>
 
 @code {
     private string? CspNonce => HttpContextAccessor.HttpContext?.GetCspNonce();
+
+    private string Theme => UiPreferences.GetTheme(HttpContextAccessor.HttpContext);
 }

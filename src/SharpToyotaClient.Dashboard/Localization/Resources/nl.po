@@ -1,0 +1,1208 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SharpToyotaDashboard\n"
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "app.name"
+msgstr "Sharp Toyota"
+
+msgid "app.tagline"
+msgstr "Toyota EV-intelligentie"
+
+msgid "app.skipToContent"
+msgstr "Ga naar de hoofdinhoud"
+
+msgid "app.version"
+msgstr "Dashboard {0}"
+
+msgid "app.footer"
+msgstr "SharpToyotaClient.Dashboard {0} · .NET 11 / C# 15 · SharpCoreDB · SafeWebCore"
+
+msgid "app.disclaimer"
+msgstr "Onafhankelijk communityproject — niet verbonden aan Toyota."
+
+msgid "nav.main"
+msgstr "Hoofdnavigatie"
+
+msgid "nav.menu"
+msgstr "Menu"
+
+msgid "nav.overview"
+msgstr "Overzicht"
+
+msgid "nav.trips"
+msgstr "Ritten"
+
+msgid "nav.energy"
+msgstr "Energie"
+
+msgid "nav.statistics"
+msgstr "Statistieken"
+
+msgid "nav.settings"
+msgstr "Instellingen"
+
+msgid "nav.signout"
+msgstr "Afmelden"
+
+msgid "prefs.title"
+msgstr "Voorkeuren"
+
+msgid "prefs.theme"
+msgstr "Thema"
+
+msgid "prefs.language"
+msgstr "Taal"
+
+msgid "theme.auto"
+msgstr "Systeem"
+
+msgid "theme.dark"
+msgstr "Donker"
+
+msgid "theme.light"
+msgstr "Licht"
+
+msgid "theme.contrast"
+msgstr "Hoog contrast"
+
+msgid "common.apply"
+msgstr "Toepassen"
+
+msgid "common.refresh"
+msgstr "Vernieuwen"
+
+msgid "common.refreshNow"
+msgstr "Nu vernieuwen"
+
+msgid "common.syncing"
+msgstr "Synchroniseren…"
+
+msgid "common.loading"
+msgstr "Laden…"
+
+msgid "common.retry"
+msgstr "Probeer het opnieuw"
+
+msgid "common.cancel"
+msgstr "Annuleren"
+
+msgid "common.confirm"
+msgstr "Bevestigen"
+
+msgid "common.save"
+msgstr "Redden"
+
+msgid "common.close"
+msgstr "Dichtbij"
+
+msgid "common.unknown"
+msgstr "Onbekend"
+
+msgid "common.never"
+msgstr "Nooit"
+
+msgid "common.notConfigured"
+msgstr "Niet geconfigureerd"
+
+msgid "common.enabled"
+msgstr "Ingeschakeld"
+
+msgid "common.disabled"
+msgstr "Uitgeschakeld"
+
+msgid "common.open"
+msgstr "Open"
+
+msgid "common.on"
+msgstr "Aan"
+
+msgid "common.off"
+msgstr "Uit"
+
+msgid "common.locked"
+msgstr "Vergrendeld"
+
+msgid "common.unlocked"
+msgstr "Ontgrendeld"
+
+msgid "common.lockUnknown"
+msgstr "Slot onbekend"
+
+msgid "common.charging"
+msgstr "Laden"
+
+msgid "common.stale"
+msgstr "Verouderd"
+
+msgid "common.allClosed"
+msgstr "Alles gesloten"
+
+msgid "common.noLocation"
+msgstr "Nog geen locatie beschikbaar."
+
+msgid "common.vehicle"
+msgstr "Voertuig"
+
+msgid "common.from"
+msgstr "Van"
+
+msgid "common.to"
+msgstr "Tot"
+
+msgid "common.period"
+msgstr "Periode"
+
+msgid "common.last30"
+msgstr "Laatste 30 dagen"
+
+msgid "common.last90"
+msgstr "Laatste 90 dagen"
+
+msgid "common.lastYear"
+msgstr "Afgelopen jaar"
+
+msgid "common.map"
+msgstr "Kaart"
+
+msgid "common.route"
+msgstr "Route"
+
+msgid "common.start"
+msgstr "Start"
+
+msgid "common.end"
+msgstr "Einde"
+
+msgid "common.openOsm"
+msgstr "Open locatie in OpenStreetMap"
+
+msgid "common.osmAttribution"
+msgstr "© OpenStreetMap-bijdragers"
+
+msgid "common.mapTilesOff"
+msgstr "Route getrokken uit de GPS-punten die Toyota meldt; er zijn geen kaarttegels geladen."
+
+msgid "common.distance"
+msgstr "Afstand"
+
+msgid "common.duration"
+msgstr "Duur"
+
+msgid "common.energy"
+msgstr "Energie"
+
+msgid "common.consumption"
+msgstr "Verbruik"
+
+msgid "common.cost"
+msgstr "Kosten"
+
+msgid "common.status"
+msgstr "Status"
+
+msgid "common.source"
+msgstr "Bron"
+
+msgid "common.stored"
+msgstr "Opgeslagen"
+
+msgid "common.updated"
+msgstr "Bijgewerkt"
+
+msgid "common.lastUpdate"
+msgstr "Laatste update"
+
+msgid "common.trips"
+msgstr "Ritten"
+
+msgid "common.drivingTime"
+msgstr "Rijtijd"
+
+msgid "common.energyUsed"
+msgstr "Verbruikte energie"
+
+msgid "common.serviceReminder"
+msgstr "Onderhoudsherinnering"
+
+msgid "common.recurringRoutes"
+msgstr "Terugkerende routes"
+
+msgid "common.noVehicles"
+msgstr "Nog geen voertuigen opgeslagen. Start eerst een sync op de overzichtspagina."
+
+msgid "common.noData"
+msgstr "Nog geen gegevens beschikbaar."
+
+msgid "common.hide"
+msgstr "Verbergen"
+
+msgid "common.hideRoute"
+msgstr "Route verbergen"
+
+msgid "common.all"
+msgstr "Alle"
+
+msgid "common.none"
+msgstr "Geen"
+
+msgid "common.notAvailable"
+msgstr "—"
+
+msgid "home.pageTitle"
+msgstr "Overzicht · Sharp Toyota"
+
+msgid "home.eyebrow"
+msgstr "Wagenpark"
+
+msgid "home.heading"
+msgstr "Voertuigstatus"
+
+msgid "home.intro"
+msgstr "Gegevens van Toyota Connected Services, opgeslagen in een gecodeerd SharpCoreDB-bestand."
+
+msgid "home.credentialsMissing"
+msgstr "Toyota-inloggegevens zijn niet geconfigureerd."
+
+msgid "home.loading"
+msgstr "Voertuiggegevens laden…"
+
+msgid "home.noVehicles"
+msgstr "Nog geen voertuigen"
+
+msgid "home.noVehiclesBody"
+msgstr "De eerste synchronisatie wordt enkele seconden na het opstarten uitgevoerd. Als dit leeg blijft, controleer dan de containerlogboeken voor het Toyota-aanmeldingsresultaat."
+
+msgid "home.trySync"
+msgstr "Nu synchroniseren"
+
+msgid "home.refreshVehicle"
+msgstr "Vernieuwen"
+
+msgid "home.lock"
+msgstr "Vergrendelen"
+
+msgid "home.unlock"
+msgstr "Ontgrendelen"
+
+msgid "home.climateOn"
+msgstr "Klimaat aan"
+
+msgid "home.climateOff"
+msgstr "Klimaat uit"
+
+msgid "home.commandConfirm"
+msgstr "{0} naar {1} sturen? Dit bedient de auto fysiek."
+
+msgid "home.electricRange"
+msgstr "Elektrische actieradius"
+
+msgid "home.battery"
+msgstr "Accu"
+
+msgid "home.odometer"
+msgstr "Kilometerstand"
+
+msgid "home.toFull"
+msgstr "Tot vol"
+
+msgid "home.charging"
+msgstr "Laden"
+
+msgid "home.climateTarget"
+msgstr "klimaatdoelstelling {0} °C"
+
+msgid "home.noEvData"
+msgstr "Toyota rapporteert geen EV-batterijgegevens voor dit voertuig."
+
+msgid "home.energyInsights"
+msgstr "Energie- en laadinformatie"
+
+msgid "home.doorsWindows"
+msgstr "Deuren en ramen"
+
+msgid "home.consumption30"
+msgstr "Verbruik (30d)"
+
+msgid "home.charged30"
+msgstr "Geladen (30d)"
+
+msgid "home.loss30"
+msgstr "Laadverlies (30d)"
+
+msgid "home.cost30"
+msgstr "Energiekosten (30d)"
+
+msgid "home.lastUpdate"
+msgstr "Laatste update: {0}"
+
+msgid "home.storedSource"
+msgstr "opgeslagen {0} · bron {1}"
+
+msgid "home.openCount"
+msgstr "{0} geopend"
+
+msgid "home.lockedUnknown"
+msgstr "Slot onbekend"
+
+msgid "trips.pageTitle"
+msgstr "Ritten · Sharp Toyota"
+
+msgid "trips.eyebrow"
+msgstr "Geschiedenis"
+
+msgid "trips.heading"
+msgstr "Ritten"
+
+msgid "trips.intro"
+msgstr "Elke rit rapporteert Toyota voor de geselecteerde periode, de nieuwste eerst."
+
+msgid "trips.downloadCsv"
+msgstr "CSV downloaden"
+
+msgid "trips.loading"
+msgstr "Ritten laden…"
+
+msgid "trips.noTrips"
+msgstr "Geen reizen in deze periode. Ritten worden elke zes uur geïmporteerd; gebruik “Nu vernieuwen” op de overzichtspagina om direct te importeren."
+
+msgid "trips.routeSummary"
+msgstr "{0} km route · {1} GPS-punten"
+
+msgid "trips.openOsm"
+msgstr "OpenStreetMap"
+
+msgid "trips.started"
+msgstr "Gestart"
+
+msgid "trips.avg"
+msgstr "Gem"
+
+msgid "trips.max"
+msgstr "Max"
+
+msgid "trips.kwh100"
+msgstr "kWh/100 km"
+
+msgid "trips.route"
+msgstr "Route"
+
+msgid "trips.mapLower"
+msgstr "kaart"
+
+msgid "trips.showingNewest"
+msgstr "Toont de nieuwste {0} reizen; verklein het datumbereik voor oudere reizen."
+
+msgid "trips.noRoute"
+msgstr "Voor de geselecteerde rit is geen GPS-route opgeslagen."
+
+msgid "energy.pageTitle"
+msgstr "Energie · Sharp Toyota"
+
+msgid "energy.eyebrow"
+msgstr "EV-inzichten"
+
+msgid "energy.heading"
+msgstr "Energie en laden"
+
+msgid "energy.intro"
+msgstr "Op de laadtoestand gebaseerde kWh-boekhouding, laadverliezen en waar de energie daadwerkelijk naartoe ging."
+
+msgid "energy.recompute"
+msgstr "Opnieuw berekenen"
+
+msgid "energy.computing"
+msgstr "Computergebruik…"
+
+msgid "energy.capacityHint"
+msgstr "kWh = SOC-wijziging × bruikbare capaciteit ({0} kWh). Toyota stelt geen energietellers bloot."
+
+msgid "energy.loading"
+msgstr "Energierapport berekenen…"
+
+msgid "energy.noData"
+msgstr "Nog geen energiegegevens. De eerste synchronisatie vult de geschiedenis van de momentopnamen."
+
+msgid "energy.charged"
+msgstr "Opgeladen in batterij"
+
+msgid "energy.metered"
+msgstr "Gemeten energie"
+
+msgid "energy.loss"
+msgstr "Oplaadverlies"
+
+msgid "energy.cost"
+msgstr "Energiekosten"
+
+msgid "energy.costPer100"
+msgstr "Kosten"
+
+msgid "energy.fullRange"
+msgstr "Geschat volledig bereik"
+
+msgid "energy.profile"
+msgstr "Profiel"
+
+msgid "energy.reference"
+msgstr "referentie"
+
+msgid "energy.whereWent"
+msgstr "Waar de energie naartoe ging"
+
+msgid "energy.driving"
+msgstr "Rijden"
+
+msgid "energy.climate"
+msgstr "Klimaat"
+
+msgid "energy.standby"
+msgstr "Stand-by / vampierafvoer"
+
+msgid "energy.sessions"
+msgstr "Laadsessies"
+
+msgid "energy.noSessions"
+msgstr "Er zijn geen sessies gedetecteerd in deze periode."
+
+msgid "energy.total"
+msgstr "Totaal"
+
+msgid "energy.measured"
+msgstr "Gemeten"
+
+msgid "energy.estimated"
+msgstr "Geschat"
+
+msgid "energy.acdc"
+msgstr "AC versus DC"
+
+msgid "energy.perMonth"
+msgstr "Per maand"
+
+msgid "energy.daily"
+msgstr "Dagelijkse energie"
+
+msgid "energy.chargedIntoBattery"
+msgstr "Opgeladen in de batterij"
+
+msgid "energy.noDaily"
+msgstr "Nog geen dagelijkse energie in deze periode."
+
+msgid "energy.noMonthly"
+msgstr "Nog geen maandgegevens in deze periode."
+
+msgid "energy.month"
+msgstr "Maand"
+
+msgid "energy.chargedShort"
+msgstr "Opgeladen"
+
+msgid "energy.costPer100Short"
+msgstr "Kosten /100 km"
+
+msgid "energy.lossMonthlyHint"
+msgstr "Het laadverlies wordt gemeten wanneer er een wallbox-teller beschikbaar is en anders geschat; de rij heeft pas betekenis als een teller (of handmatige aflezing) die maand bestrijkt."
+
+msgid "energy.measuredHint"
+msgstr "“Gemeten” telt sessies waarbij een wallbox/handmatige meter de efficiëntieschatting verving. De AC/DC-verdeling wordt afgeleid uit het waargenomen vermogen (≥ 30 kW = DC)."
+
+msgid "energy.chargingCurve"
+msgstr "Laadcurve"
+
+msgid "energy.loadingCurve"
+msgstr "De curve laden…"
+
+msgid "energy.curveEmpty"
+msgstr "Niet genoeg momentopnamen met een positieve SOC-wijziging om een ​​curve te tekenen. Het synchronisatie-interval bepaalt de resolutie."
+
+msgid "energy.curveHint"
+msgstr "Batterijvermogen tussen opeenvolgende snapshots, uitgezet tegen de laadstatus. Op een bZ4X loopt de DC-curve taps toe boven ongeveer 60-70%; een vlakke lage lijn betekent meestal AC."
+
+msgid "energy.byTemperature"
+msgstr "Per temperatuur"
+
+msgid "energy.bySpeed"
+msgstr "Per gemiddelde snelheid"
+
+msgid "energy.noTemperatures"
+msgstr "Nog geen omgevingstemperaturen. Publiceer een buitensensor naar toyota/<vin>/input/ambient_temperature (°C) om deze vergelijking te ontsluiten."
+
+msgid "energy.noSpeedTrips"
+msgstr "In deze periode geen ritten met een gemiddelde snelheid."
+
+msgid "energy.bucket"
+msgstr "Bereik"
+
+msgid "energy.batteryCondition"
+msgstr "Accuconditie"
+
+msgid "energy.usableCapacity"
+msgstr "Bruikbare capaciteit"
+
+msgid "energy.acdcEfficiency"
+msgstr "AC/DC-efficiëntie"
+
+msgid "energy.price"
+msgstr "Elektriciteitsprijs"
+
+msgid "energy.batteryHint"
+msgstr "Het geschatte volledige bereik schaalt het gerapporteerde bereik naar 100% SOC (mediaan van de afgelopen 45 dagen). Een gestage daling gedurende maanden is een vroeg signaal van batterijdegradatie; een enkele koude week is dat niet. Pas capaciteit, prijs en efficiëntie aan in Instellingen."
+
+msgid "energy.fullRangeTrend"
+msgstr "Volledige trend"
+
+msgid "energy.fullRangeAt100"
+msgstr "Geschat bereik op 100%"
+
+msgid "energy.samples"
+msgstr "Monsters"
+
+msgid "energy.changeSince"
+msgstr "Verandering sinds {0}: {1} km — een paar wintermaanden met minder monsters zijn luidruchtiger dan een heel jaar."
+
+msgid "energy.started"
+msgstr "Gestart"
+
+msgid "energy.soc"
+msgstr "SOC"
+
+msgid "energy.power"
+msgstr "Stroom"
+
+msgid "energy.peak"
+msgstr "Piek"
+
+msgid "energy.costLabel"
+msgstr "Kosten"
+
+msgid "energy.curve"
+msgstr "Kromme"
+
+msgid "energy.meter"
+msgstr "Meter"
+
+msgid "energy.noCurve"
+msgstr "Geen bocht"
+
+msgid "energy.day"
+msgstr "Dag"
+
+msgid "energy.chargedEnergy"
+msgstr "Opgeladen energie"
+
+msgid "energy.monthTotal"
+msgstr "Maand"
+
+msgid "stats.pageTitle"
+msgstr "Statistieken · Sharp Toyota"
+
+msgid "stats.eyebrow"
+msgstr "Inzichten"
+
+msgid "stats.heading"
+msgstr "Statistieken"
+
+msgid "stats.intro"
+msgstr "Bereik- en niveautrends uit opgeslagen momentopnamen, plus wekelijkse rittotalen."
+
+msgid "stats.loading"
+msgstr "Statistieken laden…"
+
+msgid "stats.snapshots"
+msgstr "Snapshots"
+
+msgid "stats.trips"
+msgstr "Ritten"
+
+msgid "stats.distance"
+msgstr "Afstand"
+
+msgid "stats.drivingTime"
+msgstr "Rijtijd"
+
+msgid "stats.rangeTrend"
+msgstr "Actieradius-trend"
+
+msgid "stats.notEnoughSnapshots"
+msgstr "Nog niet genoeg momentopnamen voor een trendlijn."
+
+msgid "stats.rangeAria"
+msgstr "Elektrisch bereik in de loop van de tijd"
+
+msgid "stats.weeklyTotals"
+msgstr "Weektotalen"
+
+msgid "stats.noTrips"
+msgstr "Er zijn nog geen reizen geïmporteerd voor deze periode."
+
+msgid "stats.serviceReminder"
+msgstr "Onderhoudsherinnering"
+
+msgid "stats.serviceNeedsData"
+msgstr "Heeft in deze periode minimaal twee kilometerstanden nodig om de volgende onderhoudsbeurt in te kunnen schatten."
+
+msgid "stats.odometer"
+msgstr "Kilometerteller"
+
+msgid "stats.nextService"
+msgstr "Volgende onderhoudsbeurt om"
+
+msgid "stats.remaining"
+msgstr "Overig"
+
+msgid "stats.estimatedDate"
+msgstr "Geschatte datum"
+
+msgid "stats.serviceBasis"
+msgstr "Gebaseerd op {0} km per dag gedurende deze periode, met een onderhoudsinterval van {1} km."
+
+msgid "stats.serviceInterval"
+msgstr "Onderhoudsinterval {0} km. Rijd meer dagen door om een ​​schatting van de datum te krijgen."
+
+msgid "stats.recurringRoutes"
+msgstr "Terugkerende routes"
+
+msgid "stats.noRoutes"
+msgstr "Er is geen route minstens twee keer gereden waarbij beide eindpunten binnen 500 m van een eerdere rit liggen."
+
+msgid "stats.route"
+msgstr "Route"
+
+msgid "stats.avgDistance"
+msgstr "Gem. afstand"
+
+msgid "stats.avgTime"
+msgstr "Gem. tijd"
+
+msgid "stats.avgConsumption"
+msgstr "Gemiddeld verbruik"
+
+msgid "stats.lastDriven"
+msgstr "Laatst gereden"
+
+msgid "stats.roundTrip"
+msgstr "rondreis"
+
+msgid "stats.routesHint"
+msgstr "Ritten worden gegroepeerd als het begin- en eindpunt beide binnen 500 m van een eerdere rit liggen. Het verbruik is de energiestatus die Toyota impliciet rapporteert via de momentopnamen; een streepje betekent dat de ritten te oud of te kort zijn om energie betrouwbaar toe te schrijven."
+
+msgid "settings.pageTitle"
+msgstr "Instellingen · Sharp Toyota"
+
+msgid "settings.eyebrow"
+msgstr "Operaties"
+
+msgid "settings.heading"
+msgstr "Instellingen"
+
+msgid "settings.intro"
+msgstr "Inloggegevens worden gecodeerd opgeslagen in SharpCoreDB; infrastructuur blijft in omgevingsvariabelen."
+
+msgid "settings.toyotaAccount"
+msgstr "Toyota-account"
+
+msgid "settings.effectiveSource"
+msgstr "Effectieve bron:"
+
+msgid "settings.email"
+msgstr "E-mail"
+
+msgid "settings.password"
+msgstr "Wachtwoord"
+
+msgid "settings.passwordStored"
+msgstr "(opgeslagen - voer in om te vervangen)"
+
+msgid "settings.required"
+msgstr "vereist"
+
+msgid "settings.saveAccount"
+msgstr "Account opslaan"
+
+msgid "settings.removeAccount"
+msgstr "Verwijder opgeslagen account"
+
+msgid "settings.accountHint"
+msgstr "Opgeslagen waarden worden naar de gecodeerde database geschreven met een extra AES-GCM-laag en overschrijven TOYOTA_USERNAME/TOYOTA_PASSWORD. Wachtwoorden worden nooit meer getoond."
+
+msgid "settings.mqtt"
+msgstr "Home Assistant MQTT"
+
+msgid "settings.effectiveBroker"
+msgstr "Effectieve broker:"
+
+msgid "settings.status"
+msgstr "status"
+
+msgid "settings.host"
+msgstr "Host"
+
+msgid "settings.port"
+msgstr "Poort"
+
+msgid "settings.username"
+msgstr "Gebruikersnaam"
+
+msgid "settings.discoveryPrefix"
+msgstr "Discovery-prefix"
+
+msgid "settings.baseTopic"
+msgstr "State-topicprefix"
+
+msgid "settings.passwordStoredShort"
+msgstr "(opgeslagen)"
+
+msgid "settings.optional"
+msgstr "optioneel"
+
+msgid "settings.saveMqtt"
+msgstr "MQTT opslaan"
+
+msgid "settings.removeMqtt"
+msgstr "Verwijder opgeslagen MQTT-instellingen"
+
+msgid "settings.mqttHint"
+msgstr "Wijzigingen maken binnen ~15 seconden opnieuw verbinding met de uitgever; geen herstart vereist."
+
+msgid "settings.evEnergy"
+msgstr "EV-energie"
+
+msgid "settings.evIntro"
+msgstr "Toyota rapporteert alleen de laadstatus. De bruikbare batterijcapaciteit zet deze om in kWh; de prijs en de efficiëntie zetten deze om in kosten- en laadverliescijfers. Kies het EV-profiel dat bij de auto past; laat de capaciteit van een voertuig leeg om dat profiel of de algemene standaard te gebruiken."
+
+msgid "settings.evPrice"
+msgstr "Elektriciteitsprijs (€/kWh)"
+
+msgid "settings.evAc"
+msgstr "AC-efficiëntie (%)"
+
+msgid "settings.evDc"
+msgstr "DC-efficiëntie (%)"
+
+msgid "settings.evProfile"
+msgstr "EV-profiel"
+
+msgid "settings.evUsable"
+msgstr "bruikbare kWh"
+
+msgid "settings.automatic"
+msgstr "Automatisch"
+
+msgid "settings.saveEv"
+msgstr "EV-instellingen opslaan"
+
+msgid "settings.evLossHint"
+msgstr "Verliezen worden gemeten wanneer een wallbox-teller arriveert op toyota/<vin>/input/charger_energy; anders worden ze geschat met deze efficiëntie en bestempeld als geschat."
+
+msgid "settings.runtime"
+msgstr "Runtime en hoofdsleutel"
+
+msgid "settings.dataDirectory"
+msgstr "Gegevensmap"
+
+msgid "settings.databaseFile"
+msgstr "Databasebestand"
+
+msgid "settings.masterKey"
+msgstr "Hoofdsleutel"
+
+msgid "settings.syncInterval"
+msgstr "Synchronisatie-interval"
+
+msgid "settings.tripLookback"
+msgstr "Terugblik op de reis"
+
+msgid "settings.snapshotRetention"
+msgstr "Behoud van momentopnamen"
+
+msgid "settings.remoteCommands"
+msgstr "Commando's op afstand"
+
+msgid "settings.dashboardLogin"
+msgstr "Dashboard-aanmelding"
+
+msgid "settings.openNoPassword"
+msgstr "openen (geen wachtwoord)"
+
+msgid "settings.runtimeHint"
+msgstr "Een gegenereerd of onthouden hoofdwachtwoord bevindt zich in {0} met alleen rechten van de eigenaar. Stel SHARPCOREDB_PASSWORD in en verwijder dat bestand voor de sterkste installatie."
+
+msgid "settings.recentRuns"
+msgstr "Recente synchronisaties"
+
+msgid "settings.noRuns"
+msgstr "Er zijn nog geen runs geregistreerd."
+
+msgid "settings.started"
+msgstr "Gestart"
+
+msgid "settings.kind"
+msgstr "Soort"
+
+msgid "settings.outcome"
+msgstr "Resultaat"
+
+msgid "settings.duration"
+msgstr "Duur"
+
+msgid "settings.message"
+msgstr "Bericht"
+
+msgid "settings.endpoints"
+msgstr "Integratie-endpoints"
+
+msgid "settings.endpointsHint"
+msgstr "Alleen-lezen JSON, beschermd door het dashboardwachtwoord wanneer dit is geconfigureerd."
+
+msgid "login.pageTitle"
+msgstr "Aanmelden · Sharp Toyota"
+
+msgid "login.noPassword"
+msgstr "Geen wachtwoord vereist"
+
+msgid "login.noPasswordHint"
+msgstr "Dit dashboard werkt zonder login. Stel DASHBOARD_PASSWORD in de containeromgeving in om de gebruikersinterface en de JSON API te beschermen."
+
+msgid "login.continue"
+msgstr "Ga verder naar het dashboard"
+
+msgid "login.signIn"
+msgstr "Aanmelden"
+
+msgid "login.enterPassword"
+msgstr "Voer het dashboardwachtwoord in dat is geconfigureerd in DASHBOARD_PASSWORD."
+
+msgid "login.wrongPassword"
+msgstr "Dat wachtwoord is niet correct."
+
+msgid "unlock.pageTitle"
+msgstr "Ontgrendelen · Sharp Toyota"
+
+msgid "unlock.heading"
+msgstr "Dashboard ontgrendelen"
+
+msgid "unlock.intro"
+msgstr "De opgeslagen voertuiggegevens zijn gecodeerd. Voer het databasehoofdwachtwoord (SHARPCOREDB_PASSWORD) in om het te openen."
+
+msgid "unlock.wrongPassword"
+msgstr "Met dat wachtwoord werd de database niet geopend."
+
+msgid "unlock.masterPassword"
+msgstr "Hoofdwachtwoord"
+
+msgid "unlock.remember"
+msgstr "Onthouden op dit apparaat ({0}, alleen voor de eigenaar)"
+
+msgid "unlock.unlock"
+msgstr "Ontgrendelen"
+
+msgid "unlock.hint"
+msgstr "Stel SHARPCOREDB_PASSWORD in de containeromgeving in om dit scherm volledig over te slaan."
+
+msgid "error.pageTitle"
+msgstr "Fout · Sharp Toyota"
+
+msgid "error.heading"
+msgstr "Er is iets misgegaan"
+
+msgid "error.intro"
+msgstr "Het verzoek kon niet worden voltooid. De containerlogboeken bevatten de volledige uitzondering."
+
+msgid "error.requestId"
+msgstr "Aanvraag-ID:"
+
+msgid "error.back"
+msgstr "Terug naar het dashboard"
+
+msgid "notfound.pageTitle"
+msgstr "Niet gevonden"
+
+msgid "notfound.heading"
+msgstr "Pagina niet gevonden"
+
+msgid "notfound.intro"
+msgstr "De pagina die je zoekt bestaat niet (404)."
+
+msgid "common.days"
+msgstr "dagen"
+
+msgid "home.climate"
+msgstr "Klimaat"
+
+msgid "home.doors"
+msgstr "deuren"
+
+msgid "home.windows"
+msgstr "ramen"
+
+msgid "home.syncFinished"
+msgstr "Synchronisatie voltooid: {0} momentopname(n), {1} reis(en)."
+
+msgid "home.syncIssues"
+msgstr "Synchronisatie voltooid met problemen: {0}"
+
+msgid "home.vehicleRefreshed"
+msgstr "Voertuiggegevens vernieuwd vanuit de Toyota Gateway-cache."
+
+msgid "trips.routeAria"
+msgstr "Route van de geselecteerde reis"
+
+msgid "energy.liveEta"
+msgstr "Livesessie bij ~{0} kW van {1}%: ≈ {2} tot 80% en ≈ {3} tot 100% bij het huidige gemiddelde vermogen."
+
+msgid "energy.noSessionDetected"
+msgstr "Geen laadsessie gedetecteerd in deze periode. Sessies worden gereconstrueerd op basis van snapshots waarvan de Toyota-laadstatus actief is; het synchronisatie-interval bepaalt de resolutie."
+
+msgid "energy.estimatedHint"
+msgstr "Sommige verliezen worden geschat met een efficiëntie van {0}% AC/{1}% DC. Publiceer uw wallbox-teller op toyota/<vin>/input/charger_energy (kWh) of typ hieronder een meterstand om deze te meten."
+
+msgid "energy.budgetHint"
+msgstr "Rijden komt uit de SOC-daling rond ritten. Klimaat en stand-by komen uit SOC-dalingen tijdens het parkeren, opgesplitst naar of de externe klimaatregeling actief was. Laadverlies is gemeten − batterij-energie."
+
+msgid "energy.climateParked"
+msgstr "Klimaat terwijl geparkeerd"
+
+msgid "energy.closedShort"
+msgstr "Gesloten"
+
+msgid "energy.type"
+msgstr "Type"
+
+msgid "energy.sessionsShort"
+msgstr "Sessies"
+
+msgid "energy.peakPower"
+msgstr "Piekvermogen"
+
+msgid "energy.measuredShort"
+msgstr "Gemeten"
+
+msgid "energy.meterKwh"
+msgstr "Meter (kWh)"
+
+msgid "energy.live"
+msgstr "live"
+
+msgid "energy.meterAria"
+msgstr "Meterstand oplader voor deze sessie"
+
+msgid "energy.sessionsHint"
+msgstr "Typ de kWh die uw oplader voor een sessie heeft gerapporteerd om de schatting te vervangen; maak het veld vrij om terug te vallen op de efficiëntieschatting. Een wallbox-teller gepubliceerd op MQTT vult dit automatisch in. Gebruik Curve om het laadvermogen in verhouding tot de laadstatus te zien."
+
+msgid "energy.curveAria"
+msgstr "Laadvermogen tegen laadtoestand"
+
+msgid "energy.dailyAria"
+msgstr "Dagelijkse rij- en oplaadenergie"
+
+msgid "settings.days"
+msgstr "dagen"
+
+msgid "settings.sourceDashboard"
+msgstr "opgeslagen in dashboard"
+
+msgid "settings.sourceEnvironment"
+msgstr "omgevingsvariabelen"
+
+msgid "settings.sourceConfiguration"
+msgstr "configuratie / add-on"
+
+msgid "settings.sourceDevelopment"
+msgstr "ontwikkelmap"
+
+msgid "settings.sourceNotConfigured"
+msgstr "niet geconfigureerd"
+
+msgid "settings.connected"
+msgstr "verbonden"
+
+msgid "settings.disconnected"
+msgstr "verbroken"
+
+msgid "settings.mqttError"
+msgstr "fout"
+
+msgid "settings.disabledStatus"
+msgstr "uitgeschakeld"
+
+msgid "settings.accountSaved"
+msgstr "Toyota-inloggegevens opgeslagen in de versleutelde database. De volgende sync gebruikt ze."
+
+msgid "settings.accountRemoved"
+msgstr "Opgeslagen Toyota-inloggegevens verwijderd. Omgevings-/configuratiewaarden (indien aanwezig) gelden weer."
+
+msgid "settings.mqttSaved"
+msgstr "MQTT-instellingen opgeslagen. De publisher maakt binnen ongeveer 15 seconden opnieuw verbinding."
+
+msgid "settings.mqttRemoved"
+msgstr "Opgeslagen MQTT-instellingen verwijderd; configuratie-/omgevingswaarden (indien aanwezig) gelden weer."
+
+msgid "settings.evSaved"
+msgstr "EV-instellingen opgeslagen. Het energierapport gebruikt ze bij de volgende berekening."
+
+msgid "app.description"
+msgstr "Zelfgehost dashboard voor Toyota Connected Services"
+
+msgid "app.errorTitle"
+msgstr "Er is een onverwachte fout opgetreden."
+
+msgid "app.reload"
+msgstr "Herladen"
+
+msgid "settings.endpointHealth"
+msgstr "liveness-probe (anoniem; rapporteert locked als de database vergrendeld is)"
+
+msgid "settings.endpointVehicles"
+msgstr "opgeslagen voertuigen"
+
+msgid "settings.endpointLatest"
+msgstr "nieuwste momentopname"
+
+msgid "settings.endpointTrips"
+msgstr "ritten"
+
+msgid "settings.endpointCsv"
+msgstr "CSV-export"
+
+msgid "settings.endpointRefresh"
+msgstr "handmatig vernieuwen (rate-limited)"
+
+msgid "settings.endpointCommands"
+msgstr "vergrendelen/ontgrendelen/klimaat/laden (opt-in)"
+
+msgid "settings.running"
+msgstr "bezig"
+
+msgid "settings.noKnownModel"
+msgstr "geen bekend model"
+
+msgid "settings.profileUnknown"
+msgstr "Geen bekend profiel voor dit model. Voer de bruikbare capaciteit handmatig in."
+
+msgid "settings.profileSpecs"
+msgstr "{0} kWh bruikbaar / {1} kWh bruto · AC {2} kW{3} · DC {4} kW"
+
+msgid "settings.phase"
+msgstr " ({0}-fase)"
+
+msgid "settings.kindSync"
+msgstr "synchronisatie"
+
+msgid "settings.kindScheduler"
+msgstr "planning"
+
+msgid "settings.kindManual"
+msgstr "handmatig"
+
+msgid "settings.kindManualWake"
+msgstr "handmatig met wake"
+
+msgid "settings.kindCommand"
+msgstr "commando"
+
+msgid "settings.outcomeSuccess"
+msgstr "geslaagd"
+
+msgid "settings.outcomeFailed"
+msgstr "mislukt"
+
+msgid "energy.meterCleared"
+msgstr "Handmatige meterstand gewist; de efficiëntieschatting geldt weer."
+
+msgid "energy.meterApplied"
+msgstr "Meterstand van {0} kWh toegepast."
+
+msgid "energy.meterSourceMeter"
+msgstr "meter"
+
+msgid "energy.meterSourceManual"
+msgstr "handmatig"
+
+msgid "energy.meterSourceEstimated"
+msgstr "geschat"
+
+msgid "energy.gross"
+msgstr "bruto"
+
+msgid "energy.phase"
+msgstr " ({0}-fase)"
+
+msgid "home.chargeStatusCharging"
+msgstr "laden"
+
+msgid "home.chargeStatusNotCharging"
+msgstr "niet aan het laden"
+
+msgid "home.commandSent"
+msgstr "{0} is naar het voertuig gestuurd."
+
+msgid "home.commandsDisabled"
+msgstr "Remote commando's zijn uitgeschakeld (ENABLE_REMOTE_COMMANDS=false)."
+
+msgid "sync.credentialsMissing"
+msgstr "Toyota-inloggegevens zijn niet geconfigureerd. Sla ze op in Instellingen of stel TOYOTA_USERNAME/TOYOTA_PASSWORD in."
+
+msgid "sync.databaseLocked"
+msgstr "De database is vergrendeld. Voer het hoofdwachtwoord in op /unlock om door te gaan."
+
+msgid "sync.noVehicles"
+msgstr "Het Toyota-account gaf geen voertuigen terug."
+
+msgid "sync.noUsableValues"
+msgstr "De Toyota-API gaf geen bruikbare waarden voor dit voertuig."
+
+msgid "sync.alreadyRunning"
+msgstr "Er loopt al een synchronisatie."
+
+msgid "sync.cancelled"
+msgstr "Geannuleerd"
+
+msgid "duration.minutes"
+msgstr "{0} min"
+
+msgid "duration.hoursMinutes"
+msgstr "{0} u {1:00} m"
+
+msgid "age.justNow"
+msgstr "zojuist"
+
+msgid "age.minutesAgo"
+msgstr "{0} min geleden"
+
+msgid "age.hoursAgo"
+msgstr "{0} u geleden"
+
+msgid "age.daysAgo"
+msgstr "{0} d geleden"
+
+msgid "home.sourceManual"
+msgstr "handmatig"
+
+msgid "home.sourceSync"
+msgstr "synchronisatie"
+
+msgid "reconnect.rejoining"
+msgstr "Opnieuw verbinden met de server…"
+
+msgid "reconnect.retryingPrefix"
+msgstr "Opnieuw verbinden mislukt… volgende poging over"
+
+msgid "reconnect.retryingSuffix"
+msgstr "seconden."
+
+msgid "reconnect.failed"
+msgstr "Opnieuw verbinden mislukt. Probeer het opnieuw of herlaad de pagina."
+
+msgid "reconnect.retry"
+msgstr "Opnieuw"
+
+msgid "reconnect.paused"
+msgstr "De sessie is door de server gepauzeerd."
+
+msgid "reconnect.resumeFailed"
+msgstr "De sessie hervatten is mislukt. Probeer het opnieuw of herlaad de pagina."
+
+msgid "reconnect.resume"
+msgstr "Hervatten"

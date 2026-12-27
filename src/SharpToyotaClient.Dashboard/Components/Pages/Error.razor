@@ -2,18 +2,18 @@
 @using System.Diagnostics
 @layout MainLayout
 
-<PageTitle>Error · Sharp Toyota</PageTitle>
+<PageTitle>@L["error.pageTitle"]</PageTitle>
 
 <div class="card empty-state">
-    <h1>Something went wrong</h1>
-    <p class="muted">The request could not be completed. The container logs contain the full exception.</p>
+    <h1>@L["error.heading"]</h1>
+    <p class="muted">@L["error.intro"]</p>
 
     @if (ShowRequestId)
     {
-        <p class="mono">Request ID: @RequestId</p>
+        <p class="mono">@L["error.requestId"] @RequestId</p>
     }
 
-    <a class="button" href=".">Back to the dashboard</a>
+    <a class="button" href=".">@L["error.back"]</a>
 </div>
 
 @code {

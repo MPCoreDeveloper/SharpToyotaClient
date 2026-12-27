@@ -1,0 +1,1208 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SharpToyotaDashboard\n"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "app.name"
+msgstr "Sharp Toyota"
+
+msgid "app.tagline"
+msgstr "Toyota EV-Intelligenz"
+
+msgid "app.skipToContent"
+msgstr "Zum Hauptinhalt springen"
+
+msgid "app.version"
+msgstr "Dashboard {0}"
+
+msgid "app.footer"
+msgstr "SharpToyotaClient.Dashboard {0} · .NET 11 / C# 15 · SharpCoreDB · SafeWebCore"
+
+msgid "app.disclaimer"
+msgstr "Unabhängiges Community-Projekt — nicht mit Toyota verbunden."
+
+msgid "nav.main"
+msgstr "Hauptnavigation"
+
+msgid "nav.menu"
+msgstr "Menü"
+
+msgid "nav.overview"
+msgstr "Übersicht"
+
+msgid "nav.trips"
+msgstr "Fahrten"
+
+msgid "nav.energy"
+msgstr "Energie"
+
+msgid "nav.statistics"
+msgstr "Statistiken"
+
+msgid "nav.settings"
+msgstr "Einstellungen"
+
+msgid "nav.signout"
+msgstr "Abmelden"
+
+msgid "prefs.title"
+msgstr "Präferenzen"
+
+msgid "prefs.theme"
+msgstr "Design"
+
+msgid "prefs.language"
+msgstr "Sprache"
+
+msgid "theme.auto"
+msgstr "System"
+
+msgid "theme.dark"
+msgstr "Dunkel"
+
+msgid "theme.light"
+msgstr "Hell"
+
+msgid "theme.contrast"
+msgstr "Hoher Kontrast"
+
+msgid "common.apply"
+msgstr "Anwenden"
+
+msgid "common.refresh"
+msgstr "Aktualisieren"
+
+msgid "common.refreshNow"
+msgstr "Jetzt aktualisieren"
+
+msgid "common.syncing"
+msgstr "Synchronisiere…"
+
+msgid "common.loading"
+msgstr "Lädt…"
+
+msgid "common.retry"
+msgstr "Versuchen Sie es erneut"
+
+msgid "common.cancel"
+msgstr "Abbrechen"
+
+msgid "common.confirm"
+msgstr "Bestätigen"
+
+msgid "common.save"
+msgstr "Speichern"
+
+msgid "common.close"
+msgstr "Schließen"
+
+msgid "common.unknown"
+msgstr "Unbekannt"
+
+msgid "common.never"
+msgstr "Nie"
+
+msgid "common.notConfigured"
+msgstr "Nicht konfiguriert"
+
+msgid "common.enabled"
+msgstr "Aktiviert"
+
+msgid "common.disabled"
+msgstr "Deaktiviert"
+
+msgid "common.open"
+msgstr "Offen"
+
+msgid "common.on"
+msgstr "Ein"
+
+msgid "common.off"
+msgstr "Aus"
+
+msgid "common.locked"
+msgstr "Verriegelt"
+
+msgid "common.unlocked"
+msgstr "Entriegelt"
+
+msgid "common.lockUnknown"
+msgstr "Sperre unbekannt"
+
+msgid "common.charging"
+msgstr "Lädt"
+
+msgid "common.stale"
+msgstr "Veraltet"
+
+msgid "common.allClosed"
+msgstr "Alles geschlossen"
+
+msgid "common.noLocation"
+msgstr "Noch kein Standort verfügbar."
+
+msgid "common.vehicle"
+msgstr "Fahrzeug"
+
+msgid "common.from"
+msgstr "Von"
+
+msgid "common.to"
+msgstr "Bis"
+
+msgid "common.period"
+msgstr "Zeitraum"
+
+msgid "common.last30"
+msgstr "Letzte 30 Tage"
+
+msgid "common.last90"
+msgstr "Letzte 90 Tage"
+
+msgid "common.lastYear"
+msgstr "Letztes Jahr"
+
+msgid "common.map"
+msgstr "Karte"
+
+msgid "common.route"
+msgstr "Route"
+
+msgid "common.start"
+msgstr "Start"
+
+msgid "common.end"
+msgstr "Ziel"
+
+msgid "common.openOsm"
+msgstr "Standort in OpenStreetMap öffnen"
+
+msgid "common.osmAttribution"
+msgstr "© OpenStreetMap-Mitwirkende"
+
+msgid "common.mapTilesOff"
+msgstr "Route anhand der von Toyota gemeldeten GPS-Punkte; Es sind keine Kartenkacheln geladen."
+
+msgid "common.distance"
+msgstr "Distanz"
+
+msgid "common.duration"
+msgstr "Dauer"
+
+msgid "common.energy"
+msgstr "Energie"
+
+msgid "common.consumption"
+msgstr "Verbrauch"
+
+msgid "common.cost"
+msgstr "Kosten"
+
+msgid "common.status"
+msgstr "Status"
+
+msgid "common.source"
+msgstr "Quelle"
+
+msgid "common.stored"
+msgstr "Gelagert"
+
+msgid "common.updated"
+msgstr "Aktualisiert"
+
+msgid "common.lastUpdate"
+msgstr "Letztes Update"
+
+msgid "common.trips"
+msgstr "Fahrten"
+
+msgid "common.drivingTime"
+msgstr "Fahrzeit"
+
+msgid "common.energyUsed"
+msgstr "Verbrauchte Energie"
+
+msgid "common.serviceReminder"
+msgstr "Service-Erinnerung"
+
+msgid "common.recurringRoutes"
+msgstr "Wiederkehrende Routen"
+
+msgid "common.noVehicles"
+msgstr "Noch keine Fahrzeuge gespeichert. Starten Sie zuerst eine Synchronisierung."
+
+msgid "common.noData"
+msgstr "Noch keine Daten verfügbar."
+
+msgid "common.hide"
+msgstr "Ausblenden"
+
+msgid "common.hideRoute"
+msgstr "Route ausblenden"
+
+msgid "common.all"
+msgstr "Alle"
+
+msgid "common.none"
+msgstr "Keiner"
+
+msgid "common.notAvailable"
+msgstr "—"
+
+msgid "home.pageTitle"
+msgstr "Übersicht · Sharp Toyota"
+
+msgid "home.eyebrow"
+msgstr "Flotte"
+
+msgid "home.heading"
+msgstr "Fahrzeugstatus"
+
+msgid "home.intro"
+msgstr "Daten von Toyota Connected Services, zwischengespeichert in einer verschlüsselten SharpCoreDB-Datei."
+
+msgid "home.credentialsMissing"
+msgstr "Toyota-Zugangsdaten sind nicht konfiguriert."
+
+msgid "home.loading"
+msgstr "Fahrzeugdaten werden geladen…"
+
+msgid "home.noVehicles"
+msgstr "Noch keine Fahrzeuge"
+
+msgid "home.noVehiclesBody"
+msgstr "Die erste Synchronisierung erfolgt einige Sekunden nach dem Start. Wenn dies leer bleibt, überprüfen Sie die Containerprotokolle auf das Toyota-Anmeldeergebnis."
+
+msgid "home.trySync"
+msgstr "Jetzt synchronisieren"
+
+msgid "home.refreshVehicle"
+msgstr "Aktualisieren"
+
+msgid "home.lock"
+msgstr "Verriegeln"
+
+msgid "home.unlock"
+msgstr "Entriegeln"
+
+msgid "home.climateOn"
+msgstr "Klima ein"
+
+msgid "home.climateOff"
+msgstr "Klima aus"
+
+msgid "home.commandConfirm"
+msgstr "{0} an {1} senden? Dadurch wird das Fahrzeug physisch bedient."
+
+msgid "home.electricRange"
+msgstr "Elektrische Reichweite"
+
+msgid "home.battery"
+msgstr "Batterie"
+
+msgid "home.odometer"
+msgstr "Kilometerstand"
+
+msgid "home.toFull"
+msgstr "Bis voll"
+
+msgid "home.charging"
+msgstr "Laden"
+
+msgid "home.climateTarget"
+msgstr "Klimaziel {0} °C"
+
+msgid "home.noEvData"
+msgstr "Toyota meldet für dieses Fahrzeug keine EV-Batteriedaten."
+
+msgid "home.energyInsights"
+msgstr "Energie- und Ladeeinblicke"
+
+msgid "home.doorsWindows"
+msgstr "Türen und Fenster"
+
+msgid "home.consumption30"
+msgstr "Verbrauch (30 Tage)"
+
+msgid "home.charged30"
+msgstr "Geladen (30 Tage)"
+
+msgid "home.loss30"
+msgstr "Ladeverlust (30d)"
+
+msgid "home.cost30"
+msgstr "Energiekosten (30 Tage)"
+
+msgid "home.lastUpdate"
+msgstr "Letzte Aktualisierung: {0}"
+
+msgid "home.storedSource"
+msgstr "gespeichert {0} · Quelle {1}"
+
+msgid "home.openCount"
+msgstr "{0} geöffnet"
+
+msgid "home.lockedUnknown"
+msgstr "Sperre unbekannt"
+
+msgid "trips.pageTitle"
+msgstr "Fahrten · Sharp Toyota"
+
+msgid "trips.eyebrow"
+msgstr "Geschichte"
+
+msgid "trips.heading"
+msgstr "Fahrten"
+
+msgid "trips.intro"
+msgstr "Toyota meldet jede Fahrt für den ausgewählten Zeitraum, die neueste zuerst."
+
+msgid "trips.downloadCsv"
+msgstr "CSV herunterladen"
+
+msgid "trips.loading"
+msgstr "Fahrten werden geladen…"
+
+msgid "trips.noTrips"
+msgstr "Keine Reisen in diesem Zeitraum. Fahrten werden alle sechs Stunden importiert; Verwenden Sie „Jetzt aktualisieren“ auf der Übersichtsseite, um sofort zu importieren."
+
+msgid "trips.routeSummary"
+msgstr "{0} km Route · {1} GPS-Punkte"
+
+msgid "trips.openOsm"
+msgstr "OpenStreetMap"
+
+msgid "trips.started"
+msgstr "Gestartet"
+
+msgid "trips.avg"
+msgstr "Durchschn"
+
+msgid "trips.max"
+msgstr "Max"
+
+msgid "trips.kwh100"
+msgstr "kWh/100 km"
+
+msgid "trips.route"
+msgstr "Route"
+
+msgid "trips.mapLower"
+msgstr "Karte"
+
+msgid "trips.showingNewest"
+msgstr "Zeigt die neuesten {0} Reisen an; Schränken Sie den Datumsbereich für ältere Reisen ein."
+
+msgid "trips.noRoute"
+msgstr "Für die ausgewählte Fahrt ist keine GPS-Route gespeichert."
+
+msgid "energy.pageTitle"
+msgstr "Energie · Sharp Toyota"
+
+msgid "energy.eyebrow"
+msgstr "Einblicke in Elektrofahrzeuge"
+
+msgid "energy.heading"
+msgstr "Energie und Laden"
+
+msgid "energy.intro"
+msgstr "Ladezustandsbasierte kWh-Abrechnung, Ladeverluste und wohin die Energie tatsächlich geflossen ist."
+
+msgid "energy.recompute"
+msgstr "Neu berechnen"
+
+msgid "energy.computing"
+msgstr "Computer…"
+
+msgid "energy.capacityHint"
+msgstr "kWh = SOC-Änderung × nutzbare Kapazität ({0} kWh). Toyota stellt keine Energiezähler offen."
+
+msgid "energy.loading"
+msgstr "Energiebericht wird berechnet…"
+
+msgid "energy.noData"
+msgstr "Noch keine Energiedaten. Die erste Synchronisierung füllt den Snapshot-Verlauf."
+
+msgid "energy.charged"
+msgstr "In die Batterie geladen"
+
+msgid "energy.metered"
+msgstr "Dosierte Energie"
+
+msgid "energy.loss"
+msgstr "Ladeverlust"
+
+msgid "energy.cost"
+msgstr "Energiekosten"
+
+msgid "energy.costPer100"
+msgstr "Kosten"
+
+msgid "energy.fullRange"
+msgstr "Geschätzte volle Reichweite"
+
+msgid "energy.profile"
+msgstr "Profil"
+
+msgid "energy.reference"
+msgstr "Referenz"
+
+msgid "energy.whereWent"
+msgstr "Wohin die Energie ging"
+
+msgid "energy.driving"
+msgstr "Fahren"
+
+msgid "energy.climate"
+msgstr "Klima"
+
+msgid "energy.standby"
+msgstr "Standby / Vampirentzug"
+
+msgid "energy.sessions"
+msgstr "Ladesitzungen"
+
+msgid "energy.noSessions"
+msgstr "In diesem Zeitraum wurden keine Sitzungen erkannt."
+
+msgid "energy.total"
+msgstr "Gesamt"
+
+msgid "energy.measured"
+msgstr "Gemessen"
+
+msgid "energy.estimated"
+msgstr "Geschätzt"
+
+msgid "energy.acdc"
+msgstr "Wechselstrom vs. Gleichstrom"
+
+msgid "energy.perMonth"
+msgstr "Pro Monat"
+
+msgid "energy.daily"
+msgstr "Tägliche Energie"
+
+msgid "energy.chargedIntoBattery"
+msgstr "In die Batterie geladen"
+
+msgid "energy.noDaily"
+msgstr "In diesem Zeitraum noch keine tägliche Energie."
+
+msgid "energy.noMonthly"
+msgstr "Für diesen Zeitraum liegen noch keine Monatsdaten vor."
+
+msgid "energy.month"
+msgstr "Monat"
+
+msgid "energy.chargedShort"
+msgstr "Aufgeladen"
+
+msgid "energy.costPer100Short"
+msgstr "Kosten /100 km"
+
+msgid "energy.lossMonthlyHint"
+msgstr "Der Ladeverlust wird gemessen, wenn ein Wallbox-Zähler vorhanden ist, und andernfalls geschätzt; Die Zeile ist nur dann von Bedeutung, wenn ein Zähler (oder ein manueller Messwert) diesen Monat abdeckt."
+
+msgid "energy.measuredHint"
+msgstr "„Gemessen“ zählt Sitzungen, bei denen eine Wallbox/manuelles Messgerät die Effizienzschätzung ersetzt hat. Die AC/DC-Aufteilung wird aus der beobachteten Leistung (≥ 30 kW = DC) abgeleitet."
+
+msgid "energy.chargingCurve"
+msgstr "Ladekurve"
+
+msgid "energy.loadingCurve"
+msgstr "Die Kurve wird geladen…"
+
+msgid "energy.curveEmpty"
+msgstr "Nicht genügend Schnappschüsse mit einer positiven SOC-Änderung, um eine Kurve zu zeichnen. Das Synchronisierungsintervall bestimmt die Auflösung."
+
+msgid "energy.curveHint"
+msgstr "Batterieleistung zwischen aufeinanderfolgenden Schnappschüssen, aufgetragen gegen den Ladezustand. Bei einem bZ4X verjüngt sich die DC-Kurve über etwa 60–70 %; Eine flache niedrige Linie bedeutet normalerweise Wechselstrom."
+
+msgid "energy.byTemperature"
+msgstr "Nach Temperatur"
+
+msgid "energy.bySpeed"
+msgstr "Nach Durchschnittsgeschwindigkeit"
+
+msgid "energy.noTemperatures"
+msgstr "Noch keine Umgebungstemperaturen. Veröffentlichen Sie einen Außensensor in toyota/<vin>/input/ambient_temperature (°C), um diesen Vergleich freizuschalten."
+
+msgid "energy.noSpeedTrips"
+msgstr "Keine Fahrten mit durchschnittlicher Geschwindigkeit in diesem Zeitraum."
+
+msgid "energy.bucket"
+msgstr "Bereich"
+
+msgid "energy.batteryCondition"
+msgstr "Batteriezustand"
+
+msgid "energy.usableCapacity"
+msgstr "Nutzbare Kapazität"
+
+msgid "energy.acdcEfficiency"
+msgstr "AC/DC-Effizienz"
+
+msgid "energy.price"
+msgstr "Strompreis"
+
+msgid "energy.batteryHint"
+msgstr "Die geschätzte Gesamtreichweite skaliert die gemeldete Reichweite auf 100 % SOC (Median der letzten 45 Tage). Ein stetiger Rückgang über Monate hinweg ist ein frühes Signal für eine Verschlechterung der Batterieleistung. Eine einzige kalte Woche ist es nicht. Passen Sie Kapazität, Preis und Effizienz in den Einstellungen an."
+
+msgid "energy.fullRangeTrend"
+msgstr "Vollsortimenter-Trend"
+
+msgid "energy.fullRangeAt100"
+msgstr "Geschätzte Reichweite bei 100 %"
+
+msgid "energy.samples"
+msgstr "Proben"
+
+msgid "energy.changeSince"
+msgstr "Änderung seit {0}: {1} km – einige Wintermonate mit weniger Proben sind lauter als ein ganzes Jahr."
+
+msgid "energy.started"
+msgstr "Begonnen"
+
+msgid "energy.soc"
+msgstr "SOC"
+
+msgid "energy.power"
+msgstr "Leistung"
+
+msgid "energy.peak"
+msgstr "Gipfel"
+
+msgid "energy.costLabel"
+msgstr "Kosten"
+
+msgid "energy.curve"
+msgstr "Kurve"
+
+msgid "energy.meter"
+msgstr "Meter"
+
+msgid "energy.noCurve"
+msgstr "Keine Kurve"
+
+msgid "energy.day"
+msgstr "Tag"
+
+msgid "energy.chargedEnergy"
+msgstr "Geladene Energie"
+
+msgid "energy.monthTotal"
+msgstr "Monat"
+
+msgid "stats.pageTitle"
+msgstr "Statistiken · Sharp Toyota"
+
+msgid "stats.eyebrow"
+msgstr "Einblicke"
+
+msgid "stats.heading"
+msgstr "Statistiken"
+
+msgid "stats.intro"
+msgstr "Reichweiten- und Pegeltrends aus gespeicherten Schnappschüssen sowie wöchentliche Trip-Gesamtwerte."
+
+msgid "stats.loading"
+msgstr "Statistiken werden geladen…"
+
+msgid "stats.snapshots"
+msgstr "Snapshots"
+
+msgid "stats.trips"
+msgstr "Fahrten"
+
+msgid "stats.distance"
+msgstr "Distanz"
+
+msgid "stats.drivingTime"
+msgstr "Fahrzeit"
+
+msgid "stats.rangeTrend"
+msgstr "Reichweitentrend"
+
+msgid "stats.notEnoughSnapshots"
+msgstr "Noch nicht genügend Schnappschüsse für eine Trendlinie."
+
+msgid "stats.rangeAria"
+msgstr "Elektrische Reichweite im Laufe der Zeit"
+
+msgid "stats.weeklyTotals"
+msgstr "Wochensummen"
+
+msgid "stats.noTrips"
+msgstr "Für diesen Zeitraum wurden noch keine Reisen importiert."
+
+msgid "stats.serviceReminder"
+msgstr "Service-Erinnerung"
+
+msgid "stats.serviceNeedsData"
+msgstr "In diesem Zeitraum sind mindestens zwei Kilometerstände erforderlich, um den nächsten Service abzuschätzen."
+
+msgid "stats.odometer"
+msgstr "Kilometerzähler"
+
+msgid "stats.nextService"
+msgstr "Nächster Gottesdienst um"
+
+msgid "stats.remaining"
+msgstr "Übrig"
+
+msgid "stats.estimatedDate"
+msgstr "Voraussichtliches Datum"
+
+msgid "stats.serviceBasis"
+msgstr "Basierend auf {0} km pro Tag in diesem Zeitraum, mit einem Wartungsintervall von {1} km."
+
+msgid "stats.serviceInterval"
+msgstr "Wartungsintervall {0} km. Fahren Sie an mehreren Tagen, um eine Terminschätzung zu erhalten."
+
+msgid "stats.recurringRoutes"
+msgstr "Wiederkehrende Routen"
+
+msgid "stats.noRoutes"
+msgstr "Keine Route wurde mindestens zweimal befahren, wobei beide Endpunkte weniger als 500 m von einer früheren Fahrt entfernt waren."
+
+msgid "stats.route"
+msgstr "Route"
+
+msgid "stats.avgDistance"
+msgstr "Durchschnittliche Entfernung"
+
+msgid "stats.avgTime"
+msgstr "Durchschnittliche Zeit"
+
+msgid "stats.avgConsumption"
+msgstr "Durchschnittlicher Verbrauch"
+
+msgid "stats.lastDriven"
+msgstr "Zuletzt gefahren"
+
+msgid "stats.roundTrip"
+msgstr "Rundfahrt"
+
+msgid "stats.routesHint"
+msgstr "Fahrten werden gruppiert, wenn ihr Start- und Endpunkt jeweils weniger als 500 m von einer früheren Fahrt entfernt liegt. Der Verbrauch ist der Ladezustand der Energie, den Toyota in den Schnappschüssen implizit meldet. Ein Bindestrich bedeutet, dass die Fahrten zu alt oder zu kurz sind, um die Energie zuverlässig zuzuordnen."
+
+msgid "settings.pageTitle"
+msgstr "Einstellungen · Sharp Toyota"
+
+msgid "settings.eyebrow"
+msgstr "Operationen"
+
+msgid "settings.heading"
+msgstr "Einstellungen"
+
+msgid "settings.intro"
+msgstr "Anmeldeinformationen werden verschlüsselt in SharpCoreDB gespeichert; Infrastruktur bleibt in Umgebungsvariablen."
+
+msgid "settings.toyotaAccount"
+msgstr "Toyota-Konto"
+
+msgid "settings.effectiveSource"
+msgstr "Effektive Quelle:"
+
+msgid "settings.email"
+msgstr "E-Mail"
+
+msgid "settings.password"
+msgstr "Passwort"
+
+msgid "settings.passwordStored"
+msgstr "(gespeichert – zum Ersetzen eingeben)"
+
+msgid "settings.required"
+msgstr "erforderlich"
+
+msgid "settings.saveAccount"
+msgstr "Konto speichern"
+
+msgid "settings.removeAccount"
+msgstr "Gespeichertes Konto entfernen"
+
+msgid "settings.accountHint"
+msgstr "Gespeicherte Werte werden mit einer zusätzlichen AES-GCM-Schicht in die verschlüsselte Datenbank geschrieben und überschreiben TOYOTA_USERNAME/TOYOTA_PASSWORD. Passwörter werden nie wieder angezeigt."
+
+msgid "settings.mqtt"
+msgstr "Home Assistant MQTT"
+
+msgid "settings.effectiveBroker"
+msgstr "Effektiver Broker:"
+
+msgid "settings.status"
+msgstr "Status"
+
+msgid "settings.host"
+msgstr "Host"
+
+msgid "settings.port"
+msgstr "Port"
+
+msgid "settings.username"
+msgstr "Benutzername"
+
+msgid "settings.discoveryPrefix"
+msgstr "Discovery-Präfix"
+
+msgid "settings.baseTopic"
+msgstr "State-Topic-Präfix"
+
+msgid "settings.passwordStoredShort"
+msgstr "(gelagert)"
+
+msgid "settings.optional"
+msgstr "optional"
+
+msgid "settings.saveMqtt"
+msgstr "MQTT speichern"
+
+msgid "settings.removeMqtt"
+msgstr "Gespeicherte MQTT-Einstellungen entfernen"
+
+msgid "settings.mqttHint"
+msgstr "Änderungen verbinden den Herausgeber innerhalb von ca. 15 Sekunden erneut; kein Neustart erforderlich."
+
+msgid "settings.evEnergy"
+msgstr "EV-Energie"
+
+msgid "settings.evIntro"
+msgstr "Toyota meldet nur den Ladezustand. Die nutzbare Batteriekapazität wird in kWh angegeben; Preis und Effizienz wandeln diese in Kosten- und Ladeverlustzahlen um. Wählen Sie das zum Fahrzeug passende EV-Profil; Lassen Sie die Kapazität eines Fahrzeugs leer, um dieses Profil oder den globalen Standard zu verwenden."
+
+msgid "settings.evPrice"
+msgstr "Strompreis (€/kWh)"
+
+msgid "settings.evAc"
+msgstr "AC-Wirkungsgrad (%)"
+
+msgid "settings.evDc"
+msgstr "DC-Wirkungsgrad (%)"
+
+msgid "settings.evProfile"
+msgstr "EV-Profil"
+
+msgid "settings.evUsable"
+msgstr "nutzbare kWh"
+
+msgid "settings.automatic"
+msgstr "Automatisch"
+
+msgid "settings.saveEv"
+msgstr "EV-Einstellungen speichern"
+
+msgid "settings.evLossHint"
+msgstr "Verluste werden gemessen, wenn ein Wallbox-Zähler auf toyota/<vin>/input/charger_energy eintrifft; andernfalls werden sie mit diesen Wirkungsgraden geschätzt und als geschätzt gekennzeichnet."
+
+msgid "settings.runtime"
+msgstr "Laufzeit und Hauptschlüssel"
+
+msgid "settings.dataDirectory"
+msgstr "Datenverzeichnis"
+
+msgid "settings.databaseFile"
+msgstr "Datenbankdatei"
+
+msgid "settings.masterKey"
+msgstr "Hauptschlüssel"
+
+msgid "settings.syncInterval"
+msgstr "Synchronisierungsintervall"
+
+msgid "settings.tripLookback"
+msgstr "Reiserückblick"
+
+msgid "settings.snapshotRetention"
+msgstr "Snapshot-Aufbewahrung"
+
+msgid "settings.remoteCommands"
+msgstr "Fernbefehle"
+
+msgid "settings.dashboardLogin"
+msgstr "Dashboard-Anmeldung"
+
+msgid "settings.openNoPassword"
+msgstr "offen (kein Passwort)"
+
+msgid "settings.runtimeHint"
+msgstr "Ein generiertes oder gespeichertes Master-Passwort befindet sich in {0} und hat nur Besitzerberechtigungen. Legen Sie SHARPCOREDB_PASSWORD fest und löschen Sie diese Datei, um das stärkste Setup zu erzielen."
+
+msgid "settings.recentRuns"
+msgstr "Letzte Synchronisierungen"
+
+msgid "settings.noRuns"
+msgstr "Es wurden noch keine Läufe aufgezeichnet."
+
+msgid "settings.started"
+msgstr "Begonnen"
+
+msgid "settings.kind"
+msgstr "Art"
+
+msgid "settings.outcome"
+msgstr "Ergebnis"
+
+msgid "settings.duration"
+msgstr "Dauer"
+
+msgid "settings.message"
+msgstr "Nachricht"
+
+msgid "settings.endpoints"
+msgstr "Integrations-Endpunkte"
+
+msgid "settings.endpointsHint"
+msgstr "Schreibgeschütztes JSON, geschützt durch das Dashboard-Passwort, wenn eines konfiguriert ist."
+
+msgid "login.pageTitle"
+msgstr "Anmelden · Sharp Toyota"
+
+msgid "login.noPassword"
+msgstr "Kein Passwort erforderlich"
+
+msgid "login.noPasswordHint"
+msgstr "Dieses Dashboard läuft ohne Anmeldung. Legen Sie DASHBOARD_PASSWORD in der Containerumgebung fest, um die Benutzeroberfläche und die JSON-API zu schützen."
+
+msgid "login.continue"
+msgstr "Weiter zum Dashboard"
+
+msgid "login.signIn"
+msgstr "Anmelden"
+
+msgid "login.enterPassword"
+msgstr "Geben Sie das in DASHBOARD_PASSWORD konfigurierte Dashboard-Passwort ein."
+
+msgid "login.wrongPassword"
+msgstr "Dieses Passwort ist nicht korrekt."
+
+msgid "unlock.pageTitle"
+msgstr "Entsperren · Sharp Toyota"
+
+msgid "unlock.heading"
+msgstr "Dashboard entsperren"
+
+msgid "unlock.intro"
+msgstr "Die gespeicherten Fahrzeugdaten werden verschlüsselt. Geben Sie das Datenbank-Master-Passwort (SHARPCOREDB_PASSWORD) ein, um es zu öffnen."
+
+msgid "unlock.wrongPassword"
+msgstr "Dieses Passwort hat die Datenbank nicht geöffnet."
+
+msgid "unlock.masterPassword"
+msgstr "Master-Passwort"
+
+msgid "unlock.remember"
+msgstr "Auf diesem Gerät merken ({0}, nur Besitzer)"
+
+msgid "unlock.unlock"
+msgstr "Entsperren"
+
+msgid "unlock.hint"
+msgstr "Legen Sie SHARPCOREDB_PASSWORD in der Containerumgebung fest, um diesen Bildschirm vollständig zu überspringen."
+
+msgid "error.pageTitle"
+msgstr "Fehler · Sharp Toyota"
+
+msgid "error.heading"
+msgstr "Etwas ist schief gelaufen"
+
+msgid "error.intro"
+msgstr "Die Anfrage konnte nicht abgeschlossen werden. Die Containerprotokolle enthalten die vollständige Ausnahme."
+
+msgid "error.requestId"
+msgstr "Anfrage-ID:"
+
+msgid "error.back"
+msgstr "Zurück zum Dashboard"
+
+msgid "notfound.pageTitle"
+msgstr "Nicht gefunden"
+
+msgid "notfound.heading"
+msgstr "Seite nicht gefunden"
+
+msgid "notfound.intro"
+msgstr "Die gesuchte Seite existiert nicht (404)."
+
+msgid "common.days"
+msgstr "Tage"
+
+msgid "home.climate"
+msgstr "Klima"
+
+msgid "home.doors"
+msgstr "Türen"
+
+msgid "home.windows"
+msgstr "Fenster"
+
+msgid "home.syncFinished"
+msgstr "Synchronisierung abgeschlossen: {0} Schnappschüsse, {1} Fahrt(en)."
+
+msgid "home.syncIssues"
+msgstr "Synchronisierung mit Problemen abgeschlossen: {0}"
+
+msgid "home.vehicleRefreshed"
+msgstr "Fahrzeugdaten aus dem Toyota-Gateway-Cache aktualisiert."
+
+msgid "trips.routeAria"
+msgstr "Route der ausgewählten Reise"
+
+msgid "energy.liveEta"
+msgstr "Live-Sitzung bei ~{0} kW von {1} %: ≈ {2} bis 80 % und ≈ {3} bis 100 % bei der aktuellen Durchschnittsleistung."
+
+msgid "energy.noSessionDetected"
+msgstr "In diesem Zeitraum wurde kein Ladevorgang erkannt. Sitzungen werden aus Schnappschüssen rekonstruiert, deren Toyota-Ladestatus aktiv ist; Das Synchronisierungsintervall bestimmt die Auflösung."
+
+msgid "energy.estimatedHint"
+msgstr "Einige Verluste werden mit einem Wirkungsgrad von {0} % AC / {1} % DC geschätzt. Veröffentlichen Sie Ihren Wallbox-Zähler unter toyota/<vin>/input/charger_energy (kWh) oder geben Sie unten einen Zählerstand ein, um ihn zu messen."
+
+msgid "energy.budgetHint"
+msgstr "Das Fahren erfolgt durch den SOC-Abfall bei Fahrten. Klima und Standby ergeben sich aus SOC-Abfällen während des Parkens, aufgeteilt danach, ob die Remote-Klimaanlage in Betrieb war. Ladeverlust wird gemessen − Batterieenergie."
+
+msgid "energy.climateParked"
+msgstr "Klima beim Parken"
+
+msgid "energy.closedShort"
+msgstr "Geschlossen"
+
+msgid "energy.type"
+msgstr "Typ"
+
+msgid "energy.sessionsShort"
+msgstr "Sitzungen"
+
+msgid "energy.peakPower"
+msgstr "Spitzenleistung"
+
+msgid "energy.measuredShort"
+msgstr "Gemessen"
+
+msgid "energy.meterKwh"
+msgstr "Zähler (kWh)"
+
+msgid "energy.live"
+msgstr "live"
+
+msgid "energy.meterAria"
+msgstr "Ladezählerstand für diese Sitzung"
+
+msgid "energy.sessionsHint"
+msgstr "Geben Sie die kWh ein, die Ihr Ladegerät für eine Sitzung gemeldet hat, um die Schätzung zu ersetzen. Löschen Sie das Feld, um zur Effizienzschätzung zurückzukehren. Ein auf MQTT veröffentlichter Wallbox-Zähler füllt diesen automatisch aus. Verwenden Sie Curve, um die Ladeleistung im Vergleich zum Ladezustand anzuzeigen."
+
+msgid "energy.curveAria"
+msgstr "Ladeleistung im Vergleich zum Ladezustand"
+
+msgid "energy.dailyAria"
+msgstr "Tägliche Fahr- und Ladeenergie"
+
+msgid "settings.days"
+msgstr "Tage"
+
+msgid "settings.sourceDashboard"
+msgstr "im Dashboard gespeichert"
+
+msgid "settings.sourceEnvironment"
+msgstr "Umgebungsvariablen"
+
+msgid "settings.sourceConfiguration"
+msgstr "Konfiguration / Add-on"
+
+msgid "settings.sourceDevelopment"
+msgstr "Entwicklungsordner"
+
+msgid "settings.sourceNotConfigured"
+msgstr "nicht konfiguriert"
+
+msgid "settings.connected"
+msgstr "verbunden"
+
+msgid "settings.disconnected"
+msgstr "getrennt"
+
+msgid "settings.mqttError"
+msgstr "Fehler"
+
+msgid "settings.disabledStatus"
+msgstr "deaktiviert"
+
+msgid "settings.accountSaved"
+msgstr "Toyota-Zugangsdaten in der verschlüsselten Datenbank gespeichert. Die nächste Synchronisierung verwendet sie."
+
+msgid "settings.accountRemoved"
+msgstr "Gespeicherte Toyota-Zugangsdaten entfernt. Umgebungs-/Konfigurationswerte (falls vorhanden) gelten wieder."
+
+msgid "settings.mqttSaved"
+msgstr "MQTT-Einstellungen gespeichert. Der Publisher verbindet sich in etwa 15 Sekunden neu."
+
+msgid "settings.mqttRemoved"
+msgstr "Gespeicherte MQTT-Einstellungen entfernt; Konfigurations-/Umgebungswerte (falls vorhanden) gelten wieder."
+
+msgid "settings.evSaved"
+msgstr "EV-Einstellungen gespeichert. Der Energiebericht verwendet sie bei der nächsten Berechnung."
+
+msgid "app.description"
+msgstr "Selbst gehostetes Dashboard für Toyota Connected Services"
+
+msgid "app.errorTitle"
+msgstr "Ein unerwarteter Fehler ist aufgetreten."
+
+msgid "app.reload"
+msgstr "Neu laden"
+
+msgid "settings.endpointHealth"
+msgstr "Liveness-Probe (anonym; meldet locked, wenn die Datenbank gesperrt ist)"
+
+msgid "settings.endpointVehicles"
+msgstr "gespeicherte Fahrzeuge"
+
+msgid "settings.endpointLatest"
+msgstr "neuester Snapshot"
+
+msgid "settings.endpointTrips"
+msgstr "Fahrten"
+
+msgid "settings.endpointCsv"
+msgstr "CSV-Export"
+
+msgid "settings.endpointRefresh"
+msgstr "manuelles Aktualisieren (rate-limited)"
+
+msgid "settings.endpointCommands"
+msgstr "Verriegeln/Entriegeln/Klima/Laden (Opt-in)"
+
+msgid "settings.running"
+msgstr "läuft"
+
+msgid "settings.noKnownModel"
+msgstr "kein bekanntes Modell"
+
+msgid "settings.profileUnknown"
+msgstr "Kein bekanntes Profil für dieses Modell. Geben Sie die nutzbare Kapazität manuell ein."
+
+msgid "settings.profileSpecs"
+msgstr "{0} kWh nutzbar / {1} kWh brutto · AC {2} kW{3} · DC {4} kW"
+
+msgid "settings.phase"
+msgstr " ({0}-phasig)"
+
+msgid "settings.kindSync"
+msgstr "Synchronisierung"
+
+msgid "settings.kindScheduler"
+msgstr "Zeitplan"
+
+msgid "settings.kindManual"
+msgstr "manuell"
+
+msgid "settings.kindManualWake"
+msgstr "manuell mit Wake"
+
+msgid "settings.kindCommand"
+msgstr "Befehl"
+
+msgid "settings.outcomeSuccess"
+msgstr "erfolgreich"
+
+msgid "settings.outcomeFailed"
+msgstr "fehlgeschlagen"
+
+msgid "energy.meterCleared"
+msgstr "Manueller Zählerstand gelöscht; die Effizienzschätzung gilt wieder."
+
+msgid "energy.meterApplied"
+msgstr "Zählerstand von {0} kWh übernommen."
+
+msgid "energy.meterSourceMeter"
+msgstr "Zähler"
+
+msgid "energy.meterSourceManual"
+msgstr "manuell"
+
+msgid "energy.meterSourceEstimated"
+msgstr "geschätzt"
+
+msgid "energy.gross"
+msgstr "brutto"
+
+msgid "energy.phase"
+msgstr " ({0}-phasig)"
+
+msgid "home.chargeStatusCharging"
+msgstr "lädt"
+
+msgid "home.chargeStatusNotCharging"
+msgstr "lädt nicht"
+
+msgid "home.commandSent"
+msgstr "{0} wurde an das Fahrzeug gesendet."
+
+msgid "home.commandsDisabled"
+msgstr "Remote-Befehle sind deaktiviert (ENABLE_REMOTE_COMMANDS=false)."
+
+msgid "sync.credentialsMissing"
+msgstr "Toyota-Zugangsdaten sind nicht konfiguriert. Speichern Sie sie in den Einstellungen oder setzen Sie TOYOTA_USERNAME/TOYOTA_PASSWORD."
+
+msgid "sync.databaseLocked"
+msgstr "Die Datenbank ist gesperrt. Geben Sie das Hauptpasswort auf /unlock ein, um fortzufahren."
+
+msgid "sync.noVehicles"
+msgstr "Das Toyota-Konto hat keine Fahrzeuge zurückgegeben."
+
+msgid "sync.noUsableValues"
+msgstr "Die Toyota-API hat für dieses Fahrzeug keine nutzbaren Werte zurückgegeben."
+
+msgid "sync.alreadyRunning"
+msgstr "Eine Synchronisierung läuft bereits."
+
+msgid "sync.cancelled"
+msgstr "Abgebrochen"
+
+msgid "duration.minutes"
+msgstr "{0} Min."
+
+msgid "duration.hoursMinutes"
+msgstr "{0} Std. {1:00} Min."
+
+msgid "age.justNow"
+msgstr "gerade eben"
+
+msgid "age.minutesAgo"
+msgstr "vor {0} Min."
+
+msgid "age.hoursAgo"
+msgstr "vor {0} Std."
+
+msgid "age.daysAgo"
+msgstr "vor {0} Tagen"
+
+msgid "home.sourceManual"
+msgstr "manuell"
+
+msgid "home.sourceSync"
+msgstr "Synchronisierung"
+
+msgid "reconnect.rejoining"
+msgstr "Erneutes Verbinden mit dem Server…"
+
+msgid "reconnect.retryingPrefix"
+msgstr "Erneutes Verbinden fehlgeschlagen… neuer Versuch in"
+
+msgid "reconnect.retryingSuffix"
+msgstr "Sekunden."
+
+msgid "reconnect.failed"
+msgstr "Erneutes Verbinden fehlgeschlagen. Bitte versuchen Sie es erneut oder laden Sie die Seite neu."
+
+msgid "reconnect.retry"
+msgstr "Erneut versuchen"
+
+msgid "reconnect.paused"
+msgstr "Die Sitzung wurde vom Server pausiert."
+
+msgid "reconnect.resumeFailed"
+msgstr "Die Sitzung konnte nicht fortgesetzt werden. Bitte versuchen Sie es erneut oder laden Sie die Seite neu."
+
+msgid "reconnect.resume"
+msgstr "Fortsetzen"

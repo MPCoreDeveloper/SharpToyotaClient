@@ -4,17 +4,17 @@
 @inject EvAnalyticsService Analytics
 @inject IOptions<DashboardOptions> Settings
 
-<PageTitle>Trips · Sharp Toyota</PageTitle>
+<PageTitle>@L["trips.pageTitle"]</PageTitle>
 
 <div class="page-head">
     <div>
-        <div class="eyebrow">History</div>
-        <h1>Trips</h1>
-        <p class="muted">Every trip Toyota reports for the selected period, newest first.</p>
+        <div class="eyebrow">@L["trips.eyebrow"]</div>
+        <h1>@L["trips.heading"]</h1>
+        <p class="muted">@L["trips.intro"]</p>
     </div>
     @if (_vin is not null)
     {
-        <a class="button ghost" href="@CsvUrl()">Download CSV</a>
+        <a class="button ghost" href="@CsvUrl()">@L["trips.downloadCsv"]</a>
     }
 </div>
 
@@ -23,7 +23,7 @@
     {
         <div class="filters">
             <div class="field">
-                <label for="vehicle">Vehicle</label>
+                <label for="vehicle">@L["common.vehicle"]</label>
                 <select id="vehicle" @bind="_vin" @bind:after="LoadAsync">
                     @foreach (var vehicle in _vehicles)
                     {
@@ -32,41 +32,38 @@
                 </select>
             </div>
             <div class="field">
-                <label for="from">From</label>
+                <label for="from">@L["common.from"]</label>
                 <input id="from" type="date" value="@_fromText" @onchange="OnFromChanged" />
             </div>
             <div class="field">
-                <label for="to">To</label>
+                <label for="to">@L["common.to"]</label>
                 <input id="to" type="date" value="@_toText" @onchange="OnToChanged" />
             </div>
-            <button class="button" @onclick="LoadAsync" disabled="@_loading">Apply</button>
+            <button class="button" @onclick="LoadAsync" disabled="@_loading">@L["common.apply"]</button>
         </div>
     }
 
     @if (_loading)
     {
-        <p class="muted">Loading trips…</p>
+        <p class="muted">@L["trips.loading"]</p>
     }
     else if (_vehicles.Count == 0)
     {
-        <p class="muted">No vehicles stored yet. Run a sync from the overview page first.</p>
+        <p class="muted">@L["common.noVehicles"]</p>
     }
     else if (_trips.Count == 0)
     {
-        <p class="muted">
-            No trips in this period. Trips are imported every six hours; use “Refresh now” on the
-            overview page to import immediately.
-        </p>
+        <p class="muted">@L["trips.noTrips"]</p>
     }
     else
     {
         <div class="grid grid-4 mb-1">
-            <div class="metric"><span>Trips</span><span>@_totals.TripCount</span></div>
-            <div class="metric"><span>Distance</span><span>@_totals.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</span></div>
-            <div class="metric"><span>Driving time</span><span>@Units.FormatDuration(_totals.DurationMinutes)</span></div>
+            <div class="metric"><span>@L["common.trips"]</span><span>@_totals.TripCount</span></div>
+            <div class="metric"><span>@L["common.distance"]</span><span>@_totals.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</span></div>
+            <div class="metric"><span>@L["common.drivingTime"]</span><span>@L.FormatDuration(_totals.DurationMinutes)</span></div>
             @if (_energyKwh > 0)
             {
-                <div class="metric"><span>Energy used</span><span>@_energyKwh.ToString("0.##", CultureInfo.InvariantCulture) kWh</span></div>
+                <div class="metric"><span>@L["common.energyUsed"]</span><span>@_energyKwh.ToString("0.##", CultureInfo.InvariantCulture) kWh</span></div>
             }
         </div>
 
@@ -76,19 +73,20 @@
                 <div class="row">
                     <strong>@_selected.StartedUtc.ToLocalTime().ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture)</strong>
                     <span class="muted">
-                        @_map.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km route ·
-                        @_map.PointCount GPS points
+                        @L.Format("trips.routeSummary",
+                            _map.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture),
+                            _map.PointCount)
                     </span>
                     <span class="spacer"></span>
                     @if (_selected.StartLat is { } startLat && _selected.StartLon is { } startLon)
                     {
                         <a class="button ghost" href="@MapUrl(startLat, startLon)" target="_blank" rel="noreferrer noopener">
-                            OpenStreetMap
+                            @L["trips.openOsm"]
                         </a>
                     }
-                    <button class="button ghost" @onclick="HideRoute">Hide route</button>
+                    <button class="button ghost" @onclick="HideRoute">@L["common.hideRoute"]</button>
                 </div>
-                <svg viewBox="@ViewBox" role="img" aria-label="Route of the selected trip">
+                <svg viewBox="@ViewBox" role="img" aria-label="@L["trips.routeAria"]">
                     @if (Settings.Value.MapTiles)
                     {
                         @foreach (var tile in _map.Tiles)
@@ -107,8 +105,8 @@
                     <circle class="end" cx="@Coordinate(_map.End.X)" cy="@Coordinate(_map.End.Y)" r="5" />
                 </svg>
                 <div class="legend">
-                    <span><i class="start"></i>Start</span>
-                    <span><i class="end"></i>End</span>
+                    <span><i class="start"></i>@L["common.start"]</span>
+                    <span><i class="end"></i>@L["common.end"]</span>
                     <span class="spacer"></span>
                     @if (Settings.Value.MapTiles)
                     {
@@ -116,7 +114,7 @@
                     }
                     else
                     {
-                        <span>Route drawn from the GPS points Toyota reports; no map tiles are loaded.</span>
+                        <span>@L["common.mapTilesOff"]</span>
                     }
                 </div>
             </div>
@@ -126,14 +124,14 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Started</th>
-                        <th class="num">Distance</th>
-                        <th class="num">Duration</th>
-                        <th class="num">Avg</th>
-                        <th class="num">Max</th>
-                        <th class="num">Energy</th>
-                        <th class="num">kWh/100 km</th>
-                        <th>Route</th>
+                        <th>@L["trips.started"]</th>
+                        <th class="num">@L["common.distance"]</th>
+                        <th class="num">@L["common.duration"]</th>
+                        <th class="num">@L["trips.avg"]</th>
+                        <th class="num">@L["trips.max"]</th>
+                        <th class="num">@L["common.energy"]</th>
+                        <th class="num">@L["trips.kwh100"]</th>
+                        <th>@L["trips.route"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -142,7 +140,7 @@
                         <tr @key="trip.TripId">
                             <td>@trip.StartedUtc.ToLocalTime().ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture)</td>
                             <td class="num">@trip.DistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</td>
-                            <td class="num">@Units.FormatDuration(trip.DurationMinutes)</td>
+                            <td class="num">@L.FormatDuration(trip.DurationMinutes)</td>
                             <td class="num">@Speed(trip.AvgSpeedKmh)</td>
                             <td class="num">@Speed(trip.MaxSpeedKmh)</td>
                             <td class="num">@Energy(trip.EnergyKwh)</td>
@@ -150,15 +148,15 @@
                             <td>
                                 @if (!string.IsNullOrWhiteSpace(trip.RouteJson))
                                 {
-                                    <a class="button ghost" href="@TripUrl(trip)">Map</a>
+                                    <a class="button ghost" href="@TripUrl(trip)">@L["common.map"]</a>
                                 }
                                 else if (trip.StartLat is { } lat && trip.StartLon is { } lon)
                                 {
-                                    <a href="@MapUrl(lat, lon)" target="_blank" rel="noreferrer noopener">map</a>
+                                    <a href="@MapUrl(lat, lon)" target="_blank" rel="noreferrer noopener">@L["trips.mapLower"]</a>
                                 }
                                 else
                                 {
-                                    <span class="muted">—</span>
+                                    <span class="muted">@L["common.notAvailable"]</span>
                                 }
                             </td>
                         </tr>
@@ -169,7 +167,7 @@
 
         @if (_trips.Count >= Settings.Value.MaxTripsPerQuery)
         {
-            <p class="hint">Showing the newest @_trips.Count trips; narrow the date range for older trips.</p>
+            <p class="hint">@L.Format("trips.showingNewest", _trips.Count)</p>
         }
     }
 </div>

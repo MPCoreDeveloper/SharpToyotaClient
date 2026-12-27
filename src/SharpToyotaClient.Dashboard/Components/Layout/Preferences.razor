@@ -1,0 +1,58 @@
+@implements IDisposable
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Navigation
+
+<div class="preferences" aria-label="@L["prefs.title"]">
+    <form class="pref-form" method="post" action="preferences/theme" data-auto-submit>
+        <input type="hidden" name="returnUrl" value="@_returnUrl" />
+        <label for="theme-select">@L["prefs.theme"]</label>
+        <select id="theme-select" name="theme" aria-label="@L["prefs.theme"]">
+            @foreach (var theme in UiPreferences.Themes)
+            {
+                <option value="@theme" selected="@(CurrentTheme == theme)">@L[$"theme.{theme}"]</option>
+            }
+        </select>
+        <button type="submit" class="visually-hidden">@L["common.apply"]</button>
+    </form>
+
+    <form class="pref-form" method="post" action="preferences/culture" data-auto-submit>
+        <input type="hidden" name="returnUrl" value="@_returnUrl" />
+        <label for="language-select">@L["prefs.language"]</label>
+        <select id="language-select" name="culture" aria-label="@L["prefs.language"]">
+            @foreach (var culture in DashboardLocalizer.Cultures)
+            {
+                <option value="@culture.Code" selected="@(L.Culture == culture.Code)">@culture.NativeName</option>
+            }
+        </select>
+        <button type="submit" class="visually-hidden">@L["common.apply"]</button>
+    </form>
+</div>
+
+@code {
+    private string _returnUrl = "/";
+
+    [CascadingParameter(Name = "DashboardTheme")]
+    public string? DashboardTheme { get; set; }
+
+    private string CurrentTheme => DashboardTheme ?? UiPreferences.GetTheme(HttpContextAccessor.HttpContext);
+
+    protected override void OnInitialized()
+    {
+        _returnUrl = BuildReturnUrl();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _returnUrl = BuildReturnUrl();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private string BuildReturnUrl()
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        return string.IsNullOrEmpty(relative) ? "/" : "/" + relative;
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

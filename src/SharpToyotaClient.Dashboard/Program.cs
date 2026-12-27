@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
+using SharpToyotaClient.Dashboard.Localization;
 using SafeWebCore.Extensions;
 using SafeWebCore.Presets;
 using SharpToyotaClient.Dashboard;
@@ -21,6 +23,9 @@ if (args is ["--healthcheck"])
 }
 
 var addOnOptions = AddOnOptions.Load();
+
+// English is the fallback. A cookie wins over Accept-Language; the language picker writes that cookie.
+builder.Services.AddDashboardLocalization();
 
 // Toyota client (library from this repository): credentials come from the environment
 // in containers: TOYOTA_USERNAME / TOYOTA_PASSWORD.
@@ -196,6 +201,9 @@ app.Use(async (context, next) =>
 // add routing implicitly, but the automatic middleware runs before this point.
 app.UseRouting();
 
+// Resolve the UI culture before Blazor components and scoped services are created.
+app.UseRequestLocalization(app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
+
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
@@ -245,6 +253,34 @@ app.MapHealthEndpoints();
 app.MapDashboardApi(dashboardSettings.RequiresLogin);
 app.MapDashboardAuthEndpoints(app.Services);
 
+// Cookie-backed UI preferences. The forms are same-site POSTs and redirect only to a local path.
+app.MapPost("/preferences/theme", (HttpContext context, IFormCollection form) =>
+{
+    var theme = UiPreferences.NormalizeTheme(form["theme"].ToString());
+    context.Response.Cookies.Append(
+        UiPreferences.ThemeCookie,
+        theme,
+        CreateCookieOptions(context, DateTimeOffset.UtcNow.AddYears(1)));
+
+    return Results.Redirect(IngressPath.Combine(
+        context.Request,
+        UiPreferences.SafeReturnUrl(form["returnUrl"].ToString())));
+}).DisableAntiforgery().AllowAnonymous();
+
+app.MapPost("/preferences/culture", (HttpContext context, IFormCollection form) =>
+{
+    var culture = DashboardLocalizer.Normalize(form["culture"].ToString());
+    var value = CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture));
+    context.Response.Cookies.Append(
+        UiPreferences.CultureCookie,
+        value,
+        CreateCookieOptions(context, DateTimeOffset.UtcNow.AddYears(1)));
+
+    return Results.Redirect(IngressPath.Combine(
+        context.Request,
+        UiPreferences.SafeReturnUrl(form["returnUrl"].ToString())));
+}).DisableAntiforgery().AllowAnonymous();
+
 // Master-password prompt for a database that already exists but has no key available.
 app.MapPost("/auth/unlock", async (HttpContext context, DashboardDatabase database, IFormCollection form) =>
 {
@@ -270,6 +306,15 @@ if (dashboardSettings.RequiresLogin)
 
 app.Run();
 return 0;
+
+static CookieOptions CreateCookieOptions(HttpContext context, DateTimeOffset expires) => new()
+{
+    Expires = expires,
+    HttpOnly = true,
+    SameSite = SameSiteMode.Lax,
+    Path = "/",
+    Secure = context.Request.IsHttps,
+};
 
 static string FirstNonEmpty(params string?[] values)
 {

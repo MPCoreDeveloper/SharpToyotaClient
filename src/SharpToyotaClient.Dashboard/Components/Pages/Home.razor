@@ -7,50 +7,47 @@
 @inject CredentialStore Credentials
 @inject EvAnalyticsService Analytics
 
-<PageTitle>Overview · Sharp Toyota</PageTitle>
+<PageTitle>@L["home.pageTitle"]</PageTitle>
 
 <div class="page-head">
     <div>
-        <div class="eyebrow">Fleet</div>
-        <h1>Vehicle status</h1>
-        <p class="muted">Data from Toyota Connected Services, cached in an encrypted SharpCoreDB file.</p>
+        <div class="eyebrow">@L["home.eyebrow"]</div>
+        <h1>@L["home.heading"]</h1>
+        <p class="muted">@L["home.intro"]</p>
     </div>
     <div class="button-row">
         <button class="button" @onclick="RefreshAllAsync" disabled="@_busy">
-            @(_busy ? "Syncing…" : "Refresh now")
+            @(_busy ? L["common.syncing"] : L["common.refreshNow"])
         </button>
     </div>
 </div>
 
 @if (!_credentialsConfigured)
 {
-    <div class="alert warn">
+    <div class="alert warn" role="alert">
         <span>⚙</span>
         <span>
-            Toyota credentials are not configured. Open <a href="settings">Settings</a> and save your
-            MyToyota e-mail and password (or set <code>TOYOTA_USERNAME</code>/<code>TOYOTA_PASSWORD</code>).
+            @L["home.credentialsMissing"]
+            <a href="settings">@L["nav.settings"]</a>
         </span>
     </div>
 }
 
 @if (_message is not null)
 {
-    <div class="alert @_messageKind">@_message</div>
+    <div class="alert @_messageKind" role="alert">@_message</div>
 }
 
 @if (_loading)
 {
-    <div class="card"><p class="muted">Loading vehicle data…</p></div>
+    <div class="card"><p class="muted">@L["home.loading"]</p></div>
 }
 else if (_vehicles.Count == 0)
 {
     <div class="card empty-state">
-        <h1>No vehicles yet</h1>
-        <p class="muted">
-            The first sync runs a few seconds after startup. If this stays empty, check the container
-            logs for the Toyota sign-in result.
-        </p>
-        <button class="button" @onclick="RefreshAllAsync" disabled="@_busy">Try a sync now</button>
+        <h1>@L["home.noVehicles"]</h1>
+        <p class="muted">@L["home.noVehiclesBody"]</p>
+        <button class="button" @onclick="RefreshAllAsync" disabled="@_busy">@L["home.trySync"]</button>
     </div>
 }
 else
@@ -77,18 +74,18 @@ else
                             </div>
                             <div class="row">
                                 <span class="badge @(snapshot?.Locked == true ? "ok" : snapshot?.Locked == false ? "warn" : "")">
-                                    @(snapshot?.Locked switch { true => "Locked", false => "Unlocked", null => "Lock unknown" })
+                                    @(snapshot?.Locked switch { true => L["common.locked"], false => L["common.unlocked"], null => L["common.lockUnknown"] })
                                 </span>
                                 <span class="badge @(snapshot?.ClimateOn == true ? "info" : "")">
-                                    Climate @(snapshot?.ClimateOn switch { true => "on", false => "off", null => "unknown" })
+                                    @L["home.climate"] @(snapshot?.ClimateOn switch { true => L["common.on"], false => L["common.off"], null => L["common.unknown"] })
                                 </span>
                                 @if (IsCharging(snapshot))
                                 {
-                                    <span class="badge ok">Charging</span>
+                                    <span class="badge ok">@L["common.charging"]</span>
                                 }
                                 @if (IsStale(snapshot))
                                 {
-                                    <span class="badge warn">Stale</span>
+                                    <span class="badge warn">@L["common.stale"]</span>
                                 }
                             </div>
                         </div>
@@ -96,14 +93,14 @@ else
 
                     <div class="button-row">
                         <button class="button ghost" @onclick="() => RefreshVehicleAsync(vehicle.Vin)" disabled="@_busy">
-                            Refresh
+                            @L["home.refreshVehicle"]
                         </button>
                         @if (Commands.IsEnabled)
                         {
-                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.Lock)">Lock</button>
-                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.Unlock)">Unlock</button>
-                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.ClimateStart)">Climate on</button>
-                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.ClimateStop)">Climate off</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.Lock)">@L["home.lock"]</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.Unlock)">@L["home.unlock"]</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.ClimateStart)">@L["home.climateOn"]</button>
+                            <button class="button ghost" @onclick="() => Ask(vehicle.Vin, VehicleCommand.ClimateStop)">@L["home.climateOff"]</button>
                         }
                     </div>
                 </div>
@@ -113,29 +110,29 @@ else
                     <div class="alert warn">
                         <span>⚠</span>
                         <span class="spacer">
-                            Send <strong>@_pendingCommand</strong> to @vehicle.DisplayName? This physically operates the car.
+                            @L.Format("home.commandConfirm", _pendingCommand, vehicle.DisplayName)
                         </span>
-                        <button class="button" @onclick="ConfirmCommandAsync" disabled="@_busy">Confirm</button>
-                        <button class="button ghost" @onclick="CancelCommand">Cancel</button>
+                        <button class="button" @onclick="ConfirmCommandAsync" disabled="@_busy">@L["common.confirm"]</button>
+                        <button class="button ghost" @onclick="CancelCommand">@L["common.cancel"]</button>
                     </div>
                 }
 
                 <div class="grid grid-4">
                     <div class="metric">
-                        <span>Electric range</span>
+                        <span>@L["home.electricRange"]</span>
                         <span>@Km(snapshot?.EvRangeKm)</span>
                     </div>
                     <div class="metric">
-                        <span>Battery</span>
-                        <span>@(snapshot?.BatteryLevel is { } level ? $"{level}%" : "—")</span>
+                        <span>@L["home.battery"]</span>
+                        <span>@(snapshot?.BatteryLevel is { } level ? $"{level}%" : L["common.notAvailable"])</span>
                     </div>
                     <div class="metric">
-                        <span>Odometer</span>
+                        <span>@L["home.odometer"]</span>
                         <span>@Km(snapshot?.OdometerKm)</span>
                     </div>
                     <div class="metric">
-                        <span>To full</span>
-                        <span>@(snapshot?.MinutesToFull is { } minutes ? Units.FormatDuration(minutes) : "—")</span>
+                        <span>@L["home.toFull"]</span>
+                        <span>@(snapshot?.MinutesToFull is { } minutes ? L.FormatDuration(minutes) : L["common.notAvailable"])</span>
                     </div>
                 </div>
 
@@ -146,34 +143,34 @@ else
                             <progress class="bar" value="@battery" max="100"></progress>
                         }
                         <div class="hint">
-                            Charging: @(string.IsNullOrWhiteSpace(snapshot?.ChargingStatus) ? "unknown" : snapshot!.ChargingStatus)
+                            @L["home.charging"]: @ChargingLabel(snapshot?.ChargingStatus)
                             @if (snapshot?.ClimateTargetC is { } target)
                             {
-                                <text> · climate target @target.ToString("0.#", CultureInfo.InvariantCulture) °C</text>
+                                <text> · @L.Format("home.climateTarget", target.ToString("0.#", CultureInfo.InvariantCulture))</text>
                             }
                         </div>
                         @if (!vehicle.IsElectric)
                         {
-                            <div class="hint">Toyota reports no EV battery data for this vehicle.</div>
+                            <div class="hint">@L["home.noEvData"]</div>
                         }
-                        <a class="button ghost" href="energy">Energy &amp; charging insights</a>
+                        <a class="button ghost" href="energy">@L["home.energyInsights"]</a>
                     </div>
 
                     <div class="stack">
                         <div class="metric">
-                            <span>Doors &amp; windows</span>
+                            <span>@L["home.doorsWindows"]</span>
                             <span>@Openings(snapshot)</span>
                         </div>
                         @if (snapshot?.Latitude is { } lat && snapshot.Longitude is { } lon)
                         {
                             <a class="button ghost" href="@MapUrl(lat, lon)" target="_blank" rel="noreferrer noopener">
-                                Open location in OpenStreetMap
+                                @L["common.openOsm"]
                             </a>
                             <div class="hint">@snapshot.LocationName</div>
                         }
                         else
                         {
-                            <div class="hint">No location reported yet.</div>
+                            <div class="hint">@L["common.noLocation"]</div>
                         }
                     </div>
                 </div>
@@ -182,18 +179,18 @@ else
                      (energy.SessionCount > 0 || energy.DistanceKm > 0))
                 {
                     <div class="grid grid-4">
-                        <div class="metric"><span>Consumption (30d)</span><span>@Kwh100(energy.KwhPer100Km)</span></div>
-                        <div class="metric"><span>Charged (30d)</span><span>@Kwh(energy.ChargedKwh)</span></div>
-                        <div class="metric"><span>Charging loss (30d)</span><span>@Loss(energy)</span></div>
-                        <div class="metric"><span>Energy cost (30d)</span><span>@Euro(energy.Cost)</span></div>
+                        <div class="metric"><span>@L["home.consumption30"]</span><span>@Kwh100(energy.KwhPer100Km)</span></div>
+                        <div class="metric"><span>@L["home.charged30"]</span><span>@Kwh(energy.ChargedKwh)</span></div>
+                        <div class="metric"><span>@L["home.loss30"]</span><span>@Loss(energy)</span></div>
+                        <div class="metric"><span>@L["home.cost30"]</span><span>@Euro(energy.Cost)</span></div>
                     </div>
                 }
 
                 <div class="hint">
-                    Last update: @(snapshot is null ? "never" : Units.FormatAge(snapshot.CapturedUtc, DateTimeOffset.UtcNow))
+                    @L.Format("home.lastUpdate", snapshot is null ? L["common.never"] : L.FormatAge(snapshot.CapturedUtc, DateTimeOffset.UtcNow))
                     @if (snapshot is not null)
                     {
-                        <text> · stored @snapshot.StoredUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · source @snapshot.Source</text>
+                        <text> · @L.Format("home.storedSource", snapshot.StoredUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), SourceLabel(snapshot.Source))</text>
                     }
                 </div>
 
@@ -282,40 +279,64 @@ else
     private static bool IsStale(SnapshotRecord? snapshot) =>
         snapshot is not null && DateTimeOffset.UtcNow - snapshot.CapturedUtc > TimeSpan.FromMinutes(30);
 
-    private static string Km(double? value) =>
-        value is null ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km";
+    private string Km(double? value) =>
+        value is null ? L["common.notAvailable"] : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km";
 
-    private static string Kwh(double? value) =>
-        value is null ? "—" : $"{value.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";
+    private string Kwh(double? value) =>
+        value is null ? L["common.notAvailable"] : $"{value.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";
 
-    private static string Kwh100(double? value) =>
-        value is null || value <= 0 ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} kWh/100 km";
+    private string Kwh100(double? value) =>
+        value is null || value <= 0 ? L["common.notAvailable"] : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} kWh/100 km";
 
-    private static string Euro(double? value) =>
-        value is null ? "—" : $"€ {value.Value.ToString("0.00", CultureInfo.InvariantCulture)}";
+    private string Euro(double? value) =>
+        value is null ? L["common.notAvailable"] : $"€ {value.Value.ToString("0.00", CultureInfo.InvariantCulture)}";
 
-    private static string Loss(EnergySummary summary) =>
+    private string Loss(EnergySummary summary) =>
         $"{summary.LossKwh.ToString("0.##", CultureInfo.InvariantCulture)} kWh ({summary.LossPercent.ToString("0.#", CultureInfo.InvariantCulture)}%)";
 
-    private static string Openings(SnapshotRecord? snapshot)
+    private string SourceLabel(string? source) => source switch
+    {
+        "manual" => L["home.sourceManual"],
+        "sync" => L["home.sourceSync"],
+        _ => source ?? L["common.unknown"],
+    };
+
+    private string ChargingLabel(string? status) => status?.Trim().ToUpperInvariant() switch
+    {
+        "CHARGING" => L["home.chargeStatusCharging"],
+        "NOT_CHARGING" or "NONE" => L["home.chargeStatusNotCharging"],
+        "" or null => L["common.unknown"],
+        _ => status,
+    };
+
+    private string CommandName(VehicleCommand command) => command switch
+    {
+        VehicleCommand.Lock => L["home.lock"],
+        VehicleCommand.Unlock => L["home.unlock"],
+        VehicleCommand.ClimateStart => L["home.climateOn"],
+        VehicleCommand.ClimateStop => L["home.climateOff"],
+        _ => command.ToString(),
+    };
+
+    private string Openings(SnapshotRecord? snapshot)
     {
         if (snapshot is null)
         {
-            return "unknown";
+            return L["common.unknown"];
         }
 
         var parts = new List<string>();
         if (snapshot.OpenDoors.Count > 0)
         {
-            parts.Add($"doors: {string.Join(", ", snapshot.OpenDoors)}");
+            parts.Add($"{L["home.doors"]}: {string.Join(", ", snapshot.OpenDoors)}");
         }
 
         if (snapshot.OpenWindows.Count > 0)
         {
-            parts.Add($"windows: {string.Join(", ", snapshot.OpenWindows)}");
+            parts.Add($"{L["home.windows"]}: {string.Join(", ", snapshot.OpenWindows)}");
         }
 
-        return parts.Count == 0 ? "All closed" : string.Join(" · ", parts);
+        return parts.Count == 0 ? L["common.allClosed"] : string.Join(" · ", parts);
     }
 
     private static string MapUrl(double latitude, double longitude) =>
@@ -333,8 +354,8 @@ else
             var result = await Coordinator.RunCycleAsync("manual");
             _messageKind = result.Succeeded ? "ok" : "warn";
             _message = result.Succeeded
-                ? $"Sync finished: {result.SnapshotsStored} snapshot(s), {result.TripsUpserted} trip(s)."
-                : $"Sync finished with issues: {result.Message}";
+                ? L.Format("home.syncFinished", result.SnapshotsStored, result.TripsUpserted)
+                : L.Format("home.syncIssues", SyncMessageText.Localize(L, result.Message));
             await LoadAsync();
         }
         catch (Exception ex)
@@ -359,7 +380,7 @@ else
             await Coordinator.RefreshVehicleAsync(vin, wake: false);
             await LoadAsync();
             _messageKind = "ok";
-            _message = "Vehicle data refreshed from the Toyota gateway cache.";
+            _message = L["home.vehicleRefreshed"];
         }
         catch (Exception ex)
         {
@@ -397,9 +418,15 @@ else
 
         try
         {
-            var outcome = await Commands.ExecuteAsync(_pendingVin, _pendingCommand.Value);
+            var command = _pendingCommand.Value;
+            var outcome = await Commands.ExecuteAsync(_pendingVin, command);
             _messageKind = outcome.Status == "ok" ? "ok" : "danger";
-            _message = outcome.Message;
+            _message = outcome.Status switch
+            {
+                "ok" => L.Format("home.commandSent", CommandName(command)),
+                "disabled" => L["home.commandsDisabled"],
+                _ => outcome.Message,
+            };
             await LoadAsync();
         }
         catch (Exception ex)

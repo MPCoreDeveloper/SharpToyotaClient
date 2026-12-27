@@ -41,6 +41,46 @@ implemented in modern C# instead of Python.
   integration endpoint list.
 - **Login** (`/login`) — only when `DASHBOARD_PASSWORD` is set.
 
+## UI screenshots
+
+The root README contains the UI client gallery. The files live in
+[`screenshots/`](screenshots/): dark, light and high-contrast captures from a live vehicle in English.
+VIN and location links are redacted in the published images.
+
+## Themes, responsiveness and languages
+
+The layout is a responsive cockpit shell: a sticky sidebar on desktop, an off-canvas drawer below
+900 px, and Bootstrap-style cards, metric grids, tables and buttons. Navigation links stay relative,
+so the shell keeps working below a Home Assistant ingress prefix.
+
+The theme selector in the top bar offers **System**, **Dark**, **Light** and **High contrast**. The
+choice is stored in the `dashboard.theme` cookie and rendered on `<html data-theme="…">` by the server;
+there is no theme flash. `System` follows the operating system, while high contrast switches to
+black/white/yellow tokens, 2 px borders and a yellow focus ring. Focus-visible styles and
+`prefers-reduced-motion` are handled in `wwwroot/app.css`.
+
+Five languages ship as embedded gettext Portable Object catalogs:
+
+| Code | Language | File |
+|------|----------|------|
+| `en` | English (default/fallback) | `Localization/Resources/en.po` |
+| `nl` | Nederlands | `Localization/Resources/nl.po` |
+| `de` | Deutsch | `Localization/Resources/de.po` |
+| `fr` | Français | `Localization/Resources/fr.po` |
+| `es` | Español | `Localization/Resources/es.po` |
+
+`AddDashboardLocalization` registers `RequestLocalization` with `CookieRequestCultureProvider`
+first and `AcceptLanguageHeaderRequestCultureProvider` second. With no cookie, the browser's
+`Accept-Language` decides; unsupported languages fall back to English. The language picker posts to
+`/preferences/culture`, writes `.AspNetCore.Culture` for one year and redirects to the same local
+page. The theme picker uses the same pattern at `/preferences/theme`. The selected UI culture also
+sets `<html lang>` and the culture used by `ToString("d MMM …")` formatting.
+
+To add a language, copy `en.po`, translate the `msgstr` values, keep the `{0}` placeholders intact,
+add the code/native name to `DashboardLocalizer.Cultures`, and include the new culture in the
+localization options. The catalog is embedded automatically by the `Localization\Resources\*.po`
+item in the dashboard project.
+
 ## Request pipeline
 
 ```

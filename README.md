@@ -24,6 +24,20 @@ file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/Sa
 
 </div>
 
+## UI client
+
+The Blazor client is a responsive cockpit: a sticky desktop sidebar, mobile drawer, metric cards,
+accessible focus states and localized controls. The screenshots below are captured from a live
+vehicle in **English** and show the three built-in display modes. VIN and location links are redacted.
+
+| Dark | Light | High contrast |
+|:---:|:---:|:---:|
+| [![Dark dashboard](docs/screenshots/dashboard-dark.png)](docs/screenshots/dashboard-dark.png) | [![Light dashboard](docs/screenshots/dashboard-light.png)](docs/screenshots/dashboard-light.png) | [![High-contrast dashboard](docs/screenshots/dashboard-contrast.png)](docs/screenshots/dashboard-contrast.png) |
+
+The theme and language selectors in the top-right are available on every page. System, dark, light
+and high-contrast themes are stored per browser; the UI falls back to the browser language and
+supports English, Dutch, German, French and Spanish.
+
 ## 🚗 Dashboard (EV-first)
 
 ```bash
@@ -53,6 +67,12 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
   taper is visible, and the Energy page splits AC and DC loss and peak power.
 - **Trips** — route map over OpenStreetMap tiles, CSV export with `energy_kwh` and `kwh_per_100km`,
   recurring-route comparison and a service reminder from the odometer trend.
+- **Responsive cockpit UI** — a sticky desktop sidebar and mobile off-canvas drawer, Bootstrap-style
+  cards, grids, buttons and tables, plus **system/dark/light/high-contrast** themes with WCAG focus
+  states and reduced-motion support.
+- **Five UI languages** — English, Dutch, German, French and Spanish via portable gettext `.po`
+  catalogs. The browser `Accept-Language` header is used by default; an explicit choice is stored in
+  a cookie and wins on later visits.
 - Credentials are entered in **Settings** and stored in the encrypted SharpCoreDB (master password from
   env, a generated `master.key`, or the unlock screen). The same page sets battery capacity, price and
   charging efficiency.

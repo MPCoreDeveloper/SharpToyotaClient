@@ -4,39 +4,36 @@
 @inject IOptions<DashboardOptions> Settings
 @inject NavigationManager Navigation
 
-<PageTitle>Sign in · Sharp Toyota</PageTitle>
+<PageTitle>@L["login.pageTitle"]</PageTitle>
 
 <div class="login-shell">
     @if (!Settings.Value.RequiresLogin)
     {
         <div class="card login-card">
-            <h1>No password required</h1>
-            <p class="muted">
-                This dashboard runs without a login. Set <code>DASHBOARD_PASSWORD</code> in the container
-                environment to protect the UI and the JSON API.
-            </p>
-            <a class="button" href=".">Continue to the dashboard</a>
+            <h1>@L["login.noPassword"]</h1>
+            <p class="muted">@L["login.noPasswordHint"]</p>
+            <a class="button" href=".">@L["login.continue"]</a>
         </div>
     }
     else
     {
         <form class="card login-card" method="post" action="auth/login">
-            <h1>Sign in</h1>
-            <p class="muted">Enter the dashboard password configured in <code>DASHBOARD_PASSWORD</code>.</p>
+            <h1>@L["login.signIn"]</h1>
+            <p class="muted">@L["login.enterPassword"]</p>
 
             @if (HasError)
             {
-                <div class="alert danger">That password is not correct.</div>
+                <div class="alert danger" role="alert">@L["login.wrongPassword"]</div>
             }
 
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
 
             <div class="field">
-                <label for="password">Password</label>
+                <label for="password">@L["settings.password"]</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
             </div>
 
-            <button class="button" type="submit">Sign in</button>
+            <button class="button" type="submit">@L["login.signIn"]</button>
         </form>
     }
 </div>

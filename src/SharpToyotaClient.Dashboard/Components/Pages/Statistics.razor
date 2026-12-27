@@ -5,13 +5,13 @@
 @inject EvAnalyticsService Analytics
 @inject IOptions<DashboardOptions> Settings
 
-<PageTitle>Statistics · Sharp Toyota</PageTitle>
+<PageTitle>@L["stats.pageTitle"]</PageTitle>
 
 <div class="page-head">
     <div>
-        <div class="eyebrow">Insights</div>
-        <h1>Statistics</h1>
-        <p class="muted">Range and level trends from stored snapshots, plus weekly trip totals.</p>
+        <div class="eyebrow">@L["stats.eyebrow"]</div>
+        <h1>@L["stats.heading"]</h1>
+        <p class="muted">@L["stats.intro"]</p>
     </div>
 </div>
 
@@ -20,7 +20,7 @@
     {
         <div class="filters">
             <div class="field">
-                <label for="vehicle">Vehicle</label>
+                <label for="vehicle">@L["common.vehicle"]</label>
                 <select id="vehicle" @bind="_vin" @bind:after="LoadAsync">
                     @foreach (var vehicle in _vehicles)
                     {
@@ -29,11 +29,11 @@
                 </select>
             </div>
             <div class="field">
-                <label for="period">Period</label>
+                <label for="period">@L["common.period"]</label>
                 <select id="period" @bind="_periodDays" @bind:after="LoadAsync">
-                    <option value="30">Last 30 days</option>
-                    <option value="90">Last 90 days</option>
-                    <option value="365">Last year</option>
+                    <option value="30">@L["common.last30"]</option>
+                    <option value="90">@L["common.last90"]</option>
+                    <option value="365">@L["common.lastYear"]</option>
                 </select>
             </div>
         </div>
@@ -41,29 +41,29 @@
 
     @if (_loading)
     {
-        <p class="muted">Loading statistics…</p>
+        <p class="muted">@L["stats.loading"]</p>
     }
     else if (_vehicles.Count == 0)
     {
-        <p class="muted">No vehicles stored yet. Run a sync from the overview page first.</p>
+        <p class="muted">@L["common.noVehicles"]</p>
     }
     else
     {
         <div class="grid grid-4 mb-1">
-            <div class="metric"><span>Snapshots</span><span>@_trend.Count</span></div>
-            <div class="metric"><span>Trips</span><span>@_weekly.Sum(week => week.Totals.TripCount)</span></div>
-            <div class="metric"><span>Distance</span><span>@_weekly.Sum(week => week.Totals.DistanceKm).ToString("0.#", CultureInfo.InvariantCulture) km</span></div>
-            <div class="metric"><span>Driving time</span><span>@Units.FormatDuration(_weekly.Sum(week => week.Totals.DurationMinutes))</span></div>
+            <div class="metric"><span>@L["stats.snapshots"]</span><span>@_trend.Count</span></div>
+            <div class="metric"><span>@L["stats.trips"]</span><span>@_weekly.Sum(week => week.Totals.TripCount)</span></div>
+            <div class="metric"><span>@L["stats.distance"]</span><span>@_weekly.Sum(week => week.Totals.DistanceKm).ToString("0.#", CultureInfo.InvariantCulture) km</span></div>
+            <div class="metric"><span>@L["stats.drivingTime"]</span><span>@L.FormatDuration(_weekly.Sum(week => week.Totals.DurationMinutes))</span></div>
         </div>
 
-        <h2>Range trend</h2>
+        <h2>@L["stats.rangeTrend"]</h2>
         @if (_trend.Count < 2)
         {
-            <p class="muted">Not enough snapshots yet for a trend line.</p>
+            <p class="muted">@L["stats.notEnoughSnapshots"]</p>
         }
         else
         {
-            <svg class="chart" viewBox="0 0 720 220" role="img" aria-label="Electric range over time">
+            <svg class="chart" viewBox="0 0 720 220" role="img" aria-label="@L["stats.rangeAria"]">
                 <defs>
                     <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#e8112d" stop-opacity="0.55" />
@@ -81,10 +81,10 @@
             </svg>
         }
 
-        <h2 class="mt-2">Weekly totals</h2>
+        <h2 class="mt-2">@L["stats.weeklyTotals"]</h2>
         @if (_weekly.Count == 0)
         {
-            <p class="muted">No trips imported for this period yet.</p>
+            <p class="muted">@L["stats.noTrips"]</p>
         }
         else
         {
@@ -101,40 +101,38 @@
             </div>
         }
 
-        <h2 class="mt-2">Service reminder</h2>
+        <h2 class="mt-2">@L["stats.serviceReminder"]</h2>
         @if (_service is null)
         {
-            <p class="muted">Needs at least two odometer readings in this period to estimate the next service.</p>
+            <p class="muted">@L["stats.serviceNeedsData"]</p>
         }
         else
         {
             <div class="grid grid-4">
-                <div class="metric"><span>Odometer</span><span>@Km(_service.OdometerKm)</span></div>
-                <div class="metric"><span>Next service at</span><span>@Km(_service.OdometerKm + _service.KmUntilDue)</span></div>
-                <div class="metric"><span>Remaining</span><span>@Km(_service.KmUntilDue)</span></div>
+                <div class="metric"><span>@L["stats.odometer"]</span><span>@Km(_service.OdometerKm)</span></div>
+                <div class="metric"><span>@L["stats.nextService"]</span><span>@Km(_service.OdometerKm + _service.KmUntilDue)</span></div>
+                <div class="metric"><span>@L["stats.remaining"]</span><span>@Km(_service.KmUntilDue)</span></div>
                 <div class="metric">
-                    <span>Estimated date</span>
-                    <span>@(_service.DueUtc is { } due ? due.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture) : "—")</span>
+                    <span>@L["stats.estimatedDate"]</span>
+                    <span>@(_service.DueUtc is { } due ? due.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture) : L["common.notAvailable"])</span>
                 </div>
             </div>
             <p class="hint">
                 @if (_service.AverageKmPerDay is { } perDay)
                 {
-                    @($"Based on {perDay.ToString("0.#", CultureInfo.InvariantCulture)} km per day over this period, with a {_service.IntervalKm:0} km service interval.")
+                    @L.Format("stats.serviceBasis", perDay.ToString("0.#", CultureInfo.InvariantCulture), _service.IntervalKm)
                 }
                 else
                 {
-                    @($"Service interval {_service.IntervalKm:0} km. Drive on more days to get a date estimate.")
+                    @L.Format("stats.serviceInterval", _service.IntervalKm)
                 }
             </p>
         }
 
-        <h2 class="mt-2">Recurring routes</h2>
+        <h2 class="mt-2">@L["stats.recurringRoutes"]</h2>
         @if (_routes.Count == 0)
         {
-            <p class="muted">
-                No route has been driven at least twice with both endpoints within 500 m of an earlier trip.
-            </p>
+            <p class="muted">@L["stats.noRoutes"]</p>
         }
         else
         {
@@ -142,12 +140,12 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Route</th>
-                            <th class="num">Trips</th>
-                            <th class="num">Avg distance</th>
-                            <th class="num">Avg time</th>
-                            <th class="num">Avg consumption</th>
-                            <th>Last driven</th>
+                            <th>@L["stats.route"]</th>
+                            <th class="num">@L["common.trips"]</th>
+                            <th class="num">@L["stats.avgDistance"]</th>
+                            <th class="num">@L["stats.avgTime"]</th>
+                            <th class="num">@L["stats.avgConsumption"]</th>
+                            <th>@L["stats.lastDriven"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -160,12 +158,12 @@
                                     <a href="@MapUrl(route.EndLat, route.EndLon)" target="_blank" rel="noreferrer noopener">@Coordinates(route.EndLat, route.EndLon)</a>
                                     @if (route.IsRoundTrip)
                                     {
-                                        <span class="badge info">round trip</span>
+                                        <span class="badge info">@L["stats.roundTrip"]</span>
                                     }
                                 </td>
                                 <td class="num">@route.TripCount</td>
                                 <td class="num">@route.AverageDistanceKm.ToString("0.#", CultureInfo.InvariantCulture) km</td>
-                                <td class="num">@Units.FormatDuration(route.AverageDurationMinutes)</td>
+                                <td class="num">@L.FormatDuration(route.AverageDurationMinutes)</td>
                                 <td class="num">@Consumption(route.AverageKwhPer100Km)</td>
                                 <td>@route.LastStartedUtc.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture)</td>
                             </tr>
@@ -173,11 +171,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="hint">
-                Trips are grouped when their start and end points are both within 500 m of an earlier trip.
-                Consumption is the state-of-charge energy Toyota implicitly reports through the snapshots;
-                a dash means the trips are too old or too short to attribute energy reliably.
-            </p>
+            <p class="hint">@L["stats.routesHint"]</p>
         }
     }
 </div>
@@ -282,9 +276,9 @@
     private static string Km(double value) =>
         string.Create(CultureInfo.InvariantCulture, $"{value:0.#} km");
 
-    private static string Consumption(double? kwhPer100Km) =>
+    private string Consumption(double? kwhPer100Km) =>
         kwhPer100Km is null
-            ? "—"
+            ? L["common.notAvailable"]
             : string.Create(CultureInfo.InvariantCulture, $"{kwhPer100Km.Value:0.#} kWh/100 km");
 
     private static string Coordinates(double latitude, double longitude) =>

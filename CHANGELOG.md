@@ -72,6 +72,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trip payloads and CSV now expose `energy_kwh` / `kwh_per_100km` instead of `fuel_consumed_l`;
   recurring-route consumption is kWh/100 km.
 
+### UI, accessibility and localization
+
+- New responsive cockpit shell: a sticky desktop sidebar, mobile off-canvas drawer, Bootstrap-style
+  cards/metrics/tables/buttons, a consistent page header and theme-aware controls. All pages keep
+  working inside the Home Assistant ingress prefix.
+- Theme picker with **System**, **Dark**, **Light** and **High contrast** modes. The choice is stored
+  in `dashboard.theme`, rendered server-side to avoid a flash, and high contrast uses black/white/
+  yellow tokens with 2 px borders and strong focus rings. Focus-visible styling and reduced-motion
+  support are applied globally.
+- Localization via embedded **Portable Object (`.po`)** catalogs in
+  `src/SharpToyotaClient.Dashboard/Localization/Resources`: English (default/fallback), Dutch,
+  German, French and Spanish. `RequestLocalization` selects the browser `Accept-Language` culture;
+  the language picker writes the standard `.AspNetCore.Culture` cookie and overrides the browser on
+  later visits. The selected culture drives dates, numbers and `<html lang>`.
+- Secondary text is localized too: endpoint descriptions, sync-run kinds/outcomes/messages, sync
+  diagnostics, meter/source labels, profile specs, reconnect modal, error banner, and localized
+  duration/relative-age formatting. Unknown provider errors stay verbatim for support.
+- Added `LocalizationTests` for catalog loading, culture normalization, fallback, duration/age
+  formatting and sync-message mapping, and updated the page-render tests for the localized UI.
+- Added an English UI client gallery to the README with live-vehicle dark, light and high-contrast
+  screenshots (`docs/screenshots/`); VIN and location links are redacted in the published images.
+
 ## [2.2.0] - 2026-12-27
 
 ### Added

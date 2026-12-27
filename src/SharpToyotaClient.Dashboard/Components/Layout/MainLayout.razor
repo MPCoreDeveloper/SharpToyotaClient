@@ -1,32 +1,66 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="app">
-    <header class="topbar">
-        <a class="brand" href="." title="Sharp Toyota Dashboard">
+<div class="app-shell">
+    <a class="skip-link" href="#main-content">@L["app.skipToContent"]</a>
+
+    <input id="nav-toggle" class="nav-toggle-input" type="checkbox" aria-label="@L["nav.menu"]" />
+    <header class="mobile-bar">
+        <label for="nav-toggle" class="icon-button" title="@L["nav.menu"]">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+            <span class="visually-hidden">@L["nav.menu"]</span>
+        </label>
+        <a class="brand" href="." title="@L["app.name"]">
             <span class="brand-mark">T</span>
             <span class="brand-text">Sharp<strong>Toyota</strong></span>
         </a>
-        <NavMenu />
     </header>
 
-    <main class="main">
-        @Body
-    </main>
+    <label class="sidebar-backdrop" for="nav-toggle" aria-hidden="true"></label>
 
-    <footer class="footer">
-        <span>SharpToyotaClient.Dashboard @Version · .NET 11 / C# 15 · SharpCoreDB · SafeWebCore</span>
-        <span class="muted">Independent community project — not affiliated with Toyota.</span>
-    </footer>
+    <aside class="sidebar">
+        <a class="brand sidebar-brand" href="." title="@L["app.name"]">
+            <span class="brand-mark">T</span>
+            <span class="brand-text">Sharp<strong>Toyota</strong></span>
+            <span class="brand-kicker">@L["app.tagline"]</span>
+        </a>
+
+        <NavMenu />
+
+        <div class="sidebar-foot">
+            <span class="sidebar-version">@L.Format("app.version", Version)</span>
+            <span class="sidebar-disclaimer">@L["app.disclaimer"]</span>
+        </div>
+    </aside>
+
+    <div class="app-content">
+        <header class="topbar">
+            <div class="topbar-context">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>@L["app.tagline"]</span>
+            </div>
+            <Preferences />
+        </header>
+
+        <main id="main-content" class="main">
+            @Body
+        </main>
+
+        <footer class="footer">
+            <span>@L.Format("app.footer", Version)</span>
+            <span class="muted">@L["app.disclaimer"]</span>
+        </footer>
+    </div>
 </div>
 
 @code {
-    /// <summary>Shown in the footer so a stale browser tab is recognisable at a glance.</summary>
     private static string Version =>
         typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
 }
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    @L["app.errorTitle"]
+    <a href="." class="reload">@L["app.reload"]</a>
     <span class="dismiss">✕</span>
 </div>

@@ -3,36 +3,31 @@
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject DashboardDatabase Database
 
-<PageTitle>Unlock · Sharp Toyota</PageTitle>
+<PageTitle>@L["unlock.pageTitle"]</PageTitle>
 
 <div class="login-shell">
     <form class="card login-card" method="post" action="auth/unlock">
-        <h1>Unlock the dashboard</h1>
-        <p class="muted">
-            The stored vehicle data is encrypted. Enter the database master password
-            (<code>SHARPCOREDB_PASSWORD</code>) to open it.
-        </p>
+        <h1>@L["unlock.heading"]</h1>
+        <p class="muted">@L["unlock.intro"]</p>
 
         @if (HasError)
         {
-            <div class="alert danger">That password did not open the database.</div>
+            <div class="alert danger" role="alert">@L["unlock.wrongPassword"]</div>
         }
 
         <div class="field">
-            <label for="password">Master password</label>
+            <label for="password">@L["unlock.masterPassword"]</label>
             <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
         </div>
 
         <label class="row stack-tight">
             <input type="checkbox" name="remember" value="on" />
-            Remember on this device (<code>@Database.KeyFilePath</code>, owner-only)
+            @L.Format("unlock.remember", Database.KeyFilePath)
         </label>
 
-        <button class="button" type="submit">Unlock</button>
+        <button class="button" type="submit">@L["unlock.unlock"]</button>
 
-        <p class="hint">
-            Set <code>SHARPCOREDB_PASSWORD</code> in the container environment to skip this screen entirely.
-        </p>
+        <p class="hint">@L["unlock.hint"]</p>
     </form>
 </div>
 

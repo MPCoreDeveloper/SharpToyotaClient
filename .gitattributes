@@ -5,3 +5,4 @@
 # Container scripts must keep LF endings even on Windows checkouts.
 *.sh text eol=lf
 Dockerfile text eol=lf
+*.po text eol=lf

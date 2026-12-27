@@ -1,16 +1,34 @@
 @inject IOptions<DashboardOptions> Options
 
-<nav class="nav" aria-label="Main">
-    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Overview</NavLink>
-    <NavLink class="nav-link" href="trips">Trips</NavLink>
-    <NavLink class="nav-link" href="energy">Energy</NavLink>
-    <NavLink class="nav-link" href="statistics">Statistics</NavLink>
-    <NavLink class="nav-link" href="settings">Settings</NavLink>
+<nav class="nav" aria-label="@L["nav.main"]">
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+        <span>@L["nav.overview"]</span>
+    </NavLink>
+    <NavLink class="nav-link" href="trips">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.7-5.1A2 2 0 0 1 8.6 9.5h6.8a2 2 0 0 1 1.9 1.4L19 16M5 16h14M7 16v3M17 16v3M7 16a1.5 1.5 0 1 0 0 .1M17 16a1.5 1.5 0 1 0 0 .1M6 13h12" /></svg>
+        <span>@L["nav.trips"]</span>
+    </NavLink>
+    <NavLink class="nav-link" href="energy">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" /></svg>
+        <span>@L["nav.energy"]</span>
+    </NavLink>
+    <NavLink class="nav-link" href="statistics">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10H4zm6 0V4h4v16h-4zm6 0v-7h4v7h-4z" /></svg>
+        <span>@L["nav.statistics"]</span>
+    </NavLink>
+    <NavLink class="nav-link" href="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.4 4a8.5 8.5 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.7-1L15.9 2h-4l-.3 2.6a8 8 0 0 0-1.7 1l-2.4-1-2 3.4L7.5 11a8.5 8.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.7 1l.3 2.6h4l.3-2.6a8 8 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a8.5 8.5 0 0 0 .1-1z" /></svg>
+        <span>@L["nav.settings"]</span>
+    </NavLink>
 
     @if (Options.Value.RequiresLogin)
     {
         <form method="post" action="auth/logout" class="nav-form">
-            <button type="submit" class="nav-link nav-button">Sign out</button>
+            <button type="submit" class="nav-link nav-button">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" /></svg>
+                <span>@L["nav.signout"]</span>
+            </button>
         </form>
     }
 </nav>

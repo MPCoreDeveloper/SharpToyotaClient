@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using SharpToyotaClient.Dashboard.Components.Pages;
 using SharpToyotaClient.Dashboard.Data;
+using SharpToyotaClient.Dashboard.Localization;
 using SharpToyotaClient.Dashboard.Services;
 using SharpToyotaClient.Dashboard.Services.HomeAssistant;
 
@@ -188,6 +189,7 @@ public sealed class PageRenderTests
         services.AddSingleton<MqttSettingsProvider>();
         services.AddSingleton<MqttConnection>();
         services.AddSingleton<CredentialStore>();
+        services.AddSingleton(new DashboardLocalizer("en"));
 
         await using var provider = services.BuildServiceProvider();
         await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());
