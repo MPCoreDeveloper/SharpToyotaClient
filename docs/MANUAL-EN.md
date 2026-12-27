@@ -113,7 +113,7 @@ high-grade option: on the bZ4X 73.1 kWh and the C-HR+ 77 kWh. The 57.7 kWh Icon 
 
 ## 2.5 Operations
 
-- One container, non-root, `/data` volume, health check, A+ security headers.
+- One container with a non-root app process, `/data` volume, health check, A+ security headers.
 - Multi-arch image (`linux/amd64`, `linux/arm64`) on GHCR.
 - Home Assistant add-on using the same image.
 - Encrypted SharpCoreDB database; credentials encrypted with an extra layer.
@@ -234,7 +234,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build of `master` |
-| `1.2.0` | version from the dashboard csproj |
+| `1.3.0` | version from the dashboard csproj |
 | `sha-<commit>` | immutable build of one commit |
 
 The multi-arch index (amd64 + arm64) has digest
@@ -295,26 +295,35 @@ docker compose logs -f
 
 Then open <http://localhost:8080>.
 
-> **Note:** the container runs as the non-root `app` user and writes only to `/data`. Without
+> **Note:** a tiny entrypoint fixes `/data` ownership and then runs the app as the non-root `app` user.
+> It writes only to `/data`. Without
 > `SHARPCOREDB_PASSWORD` the app generates a `master.key` in `/data`; with your own password the key
 > stays outside the data volume. Keep that password safe: without it the database cannot be opened.
 
-## 4.4 Home Assistant add-on
+## 4.4 Home Assistant app (add-on)
 
-1. Home Assistant → **Settings → Add-ons → Add-on store → ⋮ → Repositories**.
+1. Home Assistant → **Settings → Apps → Install app → ⋮ → Repositories** (older releases: **Settings →
+   Add-ons → Add-on store → ⋮ → Repositories**).
 2. Add the repository URL: `https://github.com/MPCoreDeveloper/SharpToyotaClient`.
-3. Install **Sharp Toyota Dashboard**.
-4. On the **Configuration** tab, enter your Toyota account, database password and optional MQTT.
-5. Start the add-on and click **Open Web UI**.
+3. Install **Sharp Toyota Dashboard** (version 1.3.0 or newer).
+4. On the **Configuration** tab, enter your Toyota account, database password and optional MQTT
+   (`mqtt_host: core-mosquitto` for the Mosquitto app).
+5. Start the app and click **Open Web UI**. Enable **Show in sidebar** for a permanent entry.
 
-The add-on uses the same image and reads `/data/options.json`; environment variables still win from
-the add-on options. See [HOME_ASSISTANT.md](HOME_ASSISTANT.md) for all options and topics.
+The app uses the same multi-arch image and reads `/data/options.json`; environment variables still win
+from the app options. The web UI runs through **Home Assistant ingress**, so no host port is exposed by
+default and `dashboard_password` can stay empty. The optional `8080/tcp` port is off by default; set a
+dashboard password before enabling it. Backups use `backup: cold` for a consistent database. See
+[HOME_ASSISTANT.md](HOME_ASSISTANT.md) and [`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOCS.md)
+for all options and topics.
 
 ## 4.5 Reverse proxy and TLS
 
 The container listens on **8080** over HTTP. Terminate TLS in Caddy, Traefik, nginx or HA ingress.
-The app trusts `X-Forwarded-For` and `X-Forwarded-Proto`. HSTS is sent in Production; enable it only
-when the whole domain uses HTTPS.
+The app trusts `X-Forwarded-For` and `X-Forwarded-Proto`. For a path-prefixed proxy it also reads
+`X-Forwarded-Prefix` (and Home Assistant's legacy `X-Ingress-Path`), so Blazor links, redirects and
+SignalR stay under the prefix. HSTS is sent in Production; enable it only when the whole domain uses
+HTTPS.
 
 ## 4.6 First start
 
@@ -1124,6 +1133,10 @@ Development only: `TOYOTA_CREDENTIALS_DIR` points to a directory with
 | `mqtt_username` / `mqtt_password` | str/password | empty |
 | `mqtt_discovery_prefix` | str | `homeassistant` |
 
+The app version is `1.3.0`; it serves the UI through Home Assistant ingress. Use
+`mqtt_host: core-mosquitto` for the Mosquitto app. The optional `8080/tcp` port is off by default;
+set `dashboard_password` before enabling direct access.
+
 ## 11.3 Precedence
 
 ```text
@@ -1213,7 +1226,7 @@ and trips are preserved. Always make a backup before a large jump.
 The published image has tags:
 
 - `latest` — newest `master`;
-- `1.2.0` — version;
+- `1.3.0` — version;
 - `sha-<commit>` — reproducible.
 
 For production, prefer a version tag or digest over `latest`.

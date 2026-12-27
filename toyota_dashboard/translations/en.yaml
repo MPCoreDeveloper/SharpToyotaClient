@@ -1,0 +1,60 @@
+configuration:
+  toyota_username:
+    name: Toyota account e-mail
+    description: MyToyota (Toyota Connected Services Europe) account e-mail.
+  toyota_password:
+    name: Toyota account password
+    description: MyToyota password. Stored encrypted in the add-on data volume.
+  database_password:
+    name: Database password
+    description: Long random string used to encrypt the SharpCoreDB file. Keep it safe.
+  dashboard_password:
+    name: Dashboard password
+    description: Optional extra login. Leave empty when using Home Assistant ingress.
+  enable_remote_commands:
+    name: Enable remote commands
+    description: Adds lock/unlock, climate and refresh controls to the dashboard and MQTT.
+  sync_interval_minutes:
+    name: Sync interval (minutes)
+    description: How often the Toyota account is polled.
+  trip_lookback_days:
+    name: Trip history (days)
+    description: How many days of trips are imported on each sync.
+  snapshot_retention_days:
+    name: Snapshot retention (days)
+    description: How long snapshots and energy history are retained.
+  service_interval_km:
+    name: Service interval (km)
+    description: Interval used by the service reminder.
+  ev_battery_capacity_kwh:
+    name: Usable battery capacity (kWh)
+    description: Fallback capacity for EV energy calculations. Override per vehicle in Settings.
+  electricity_price_per_kwh:
+    name: Electricity price (EUR/kWh)
+    description: Price used for charging-cost estimates.
+  ev_ac_efficiency:
+    name: AC charging efficiency (%)
+    description: Grid-to-battery efficiency when no wallbox meter is available.
+  ev_dc_efficiency:
+    name: DC charging efficiency (%)
+    description: Charger-to-battery efficiency for DC fast charging.
+  energy_lookback_days:
+    name: Energy history (days)
+    description: Snapshot window used to detect charging sessions and energy trends.
+  mqtt_host:
+    name: MQTT broker host
+    description: Use core-mosquitto for the Mosquitto add-on, or the host/IP of another broker. Leave empty to keep MQTT off.
+  mqtt_port:
+    name: MQTT broker port
+    description: Usually 1883, or 8883 for TLS.
+  mqtt_username:
+    name: MQTT username
+    description: Optional broker username.
+  mqtt_password:
+    name: MQTT password
+    description: Optional broker password.
+  mqtt_discovery_prefix:
+    name: MQTT discovery prefix
+    description: Home Assistant discovery prefix, normally homeassistant.
+network:
+  "8080/tcp": Optional direct web/API access. Not needed when the app is opened through ingress.

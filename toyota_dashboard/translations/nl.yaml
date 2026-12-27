@@ -1,0 +1,60 @@
+configuration:
+  toyota_username:
+    name: Toyota-account e-mailadres
+    description: E-mailadres van je MyToyota-account (Toyota Connected Services Europe).
+  toyota_password:
+    name: Toyota-account wachtwoord
+    description: Wachtwoord van je MyToyota-account. Wordt versleuteld opgeslagen.
+  database_password:
+    name: Databasewachtwoord
+    description: Lang willekeurig wachtwoord voor de versleutelde SharpCoreDB-database. Bewaar het veilig.
+  dashboard_password:
+    name: Dashboardwachtwoord
+    description: Optionele extra login. Laat leeg wanneer je Home Assistant ingress gebruikt.
+  enable_remote_commands:
+    name: Opdrachten op afstand inschakelen
+    description: Voegt slot/toeter, klimaat en verversen toe aan het dashboard en MQTT.
+  sync_interval_minutes:
+    name: Synchronisatie-interval (minuten)
+    description: Hoe vaak het Toyota-account wordt opgehaald.
+  trip_lookback_days:
+    name: Rittenhistorie (dagen)
+    description: Hoeveel dagen ritten bij iedere synchronisatie worden opgehaald.
+  snapshot_retention_days:
+    name: Bewaartermijn snapshots (dagen)
+    description: Hoe lang snapshots en energiehistorie worden bewaard.
+  service_interval_km:
+    name: Onderhoudsinterval (km)
+    description: Interval voor de onderhoudsherinnering.
+  ev_battery_capacity_kwh:
+    name: Bruikbare accucapaciteit (kWh)
+    description: Standaardcapaciteit voor EV-berekeningen. Stel dit per auto in bij Instellingen.
+  electricity_price_per_kwh:
+    name: Elektriciteitsprijs (EUR/kWh)
+    description: Prijs voor laadkosten en kosten per 100 km.
+  ev_ac_efficiency:
+    name: AC-laadefficiëntie (%)
+    description: Rendement van stopcontact naar accu zonder laadpaalmeter.
+  ev_dc_efficiency:
+    name: DC-laadefficiëntie (%)
+    description: Rendement bij snelladen.
+  energy_lookback_days:
+    name: Energiehistorie (dagen)
+    description: Periode waarin laadsessies en energietrends worden berekend.
+  mqtt_host:
+    name: MQTT-brokerhost
+    description: Gebruik core-mosquitto voor de Mosquitto-add-on, of het adres van een andere broker. Laat leeg om MQTT uit te zetten.
+  mqtt_port:
+    name: MQTT-poort
+    description: Meestal 1883, of 8883 voor TLS.
+  mqtt_username:
+    name: MQTT-gebruikersnaam
+    description: Optionele gebruikersnaam voor de broker.
+  mqtt_password:
+    name: MQTT-wachtwoord
+    description: Optioneel wachtwoord voor de broker.
+  mqtt_discovery_prefix:
+    name: MQTT-discoveryprefix
+    description: Prefix voor Home Assistant-discovery, normaal homeassistant.
+network:
+  "8080/tcp": Optionele directe web/API-toegang. Niet nodig via ingress.

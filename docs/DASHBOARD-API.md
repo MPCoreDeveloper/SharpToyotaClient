@@ -137,5 +137,5 @@ Allowed values: `lock`, `unlock`, `climate_start`, `climate_stop`, `charge_now`.
 ## Related
 
 - [DASHBOARD.md](DASHBOARD.md) — behaviour and calculations
-- [CONFIGURATION.md](CONFIGURATION.md) — all environment/add-on options
+- [CONFIGURATION.md](CONFIGURATION.md) — all environment/app options
 - [HOME_ASSISTANT.md](HOME_ASSISTANT.md) — MQTT alternative to this API

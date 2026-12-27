@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.3.0
+
+- Open the dashboard through Home Assistant ingress instead of a fixed host port.
+- Honour `X-Forwarded-Prefix` and the legacy `X-Ingress-Path` header for Blazor links, redirects and
+  SignalR.
+- Add a `/healthz` watchdog and request the Supervisor MQTT service.
+- Stop the app during Home Assistant backups (`backup: cold`) for a consistent SharpCoreDB file.
+- Add English and Dutch option translations, app icon/logo and extended documentation.
+
+## 1.2.0
+
+- EV-first dashboard with charging-loss analytics, energy budget and MQTT JSON state dump.
+- Toyota EV presets, per-VIN profile selection and charging curves.
+- First Home Assistant app packaging.

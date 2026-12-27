@@ -113,7 +113,7 @@ uitvoeringen hebben 11 kW.
 
 ## 2.5 Operationeel
 
-- Eén container, non-root, `/data`-volume, healthcheck, A+ security headers.
+- Eén container met non-root app-proces, `/data`-volume, healthcheck, A+ security headers.
 - Multi-arch image (`linux/amd64`, `linux/arm64`) op GHCR.
 - Home Assistant add-on met dezelfde image.
 - Versleutelde SharpCoreDB-database; credentials extra versleuteld.
@@ -234,7 +234,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Betekenis |
 |-----|-----------|
 | `latest` | nieuwste build van `master` |
-| `1.2.0` | versie uit de dashboard-csproj |
+| `1.3.0` | versie uit de dashboard-csproj |
 | `sha-<commit>` | onveranderlijke build van één commit |
 
 De multi-arch index (amd64 + arm64) heeft digest
@@ -295,25 +295,34 @@ docker compose logs -f
 
 Open daarna <http://localhost:8080>.
 
-> **Let op:** de container draait als non-root `app` en schrijft alleen naar `/data`. Zonder
+> **Let op:** een kleine entrypoint herstelt de eigenaar van `/data` en start daarna de app als non-root
+> `app`. De app schrijft alleen naar `/data`. Zonder
 > `SHARPCOREDB_PASSWORD` genereert de app een `master.key` in `/data`; met een eigen wachtwoord blijft de
 > sleutel buiten het datavolume. Bewaar dat wachtwoord veilig: zonder sleutel is de database niet te openen.
 
-## 4.4 Home Assistant add-on
+## 4.4 Home Assistant-app (add-on)
 
-1. Home Assistant → **Settings → Add-ons → Add-on store → ⋮ → Repositories**.
+1. Home Assistant → **Settings → Apps → Install app → ⋮ → Repositories** (oudere releases:
+   **Settings → Add-ons → Add-on store → ⋮ → Repositories**).
 2. Voeg de repository-URL toe: `https://github.com/MPCoreDeveloper/SharpToyotaClient`.
-3. Installeer **Sharp Toyota Dashboard**.
-4. Vul op het tabblad **Configuration** je Toyota-account, databasewachtwoord en optioneel MQTT in.
-5. Start de add-on en klik **Open Web UI**.
+3. Installeer **Sharp Toyota Dashboard** (versie 1.3.0 of nieuwer).
+4. Vul op het tabblad **Configuration** je Toyota-account, databasewachtwoord en optioneel MQTT in
+   (`mqtt_host: core-mosquitto` voor de Mosquitto-app).
+5. Start de app en klik **Open Web UI**. Zet **Show in sidebar** aan voor een vaste vermelding.
 
-De add-on gebruikt dezelfde image en leest `/data/options.json`; environment variables winnen nog
-steeds van de add-on-opties. Zie [HOME_ASSISTANT.md](HOME_ASSISTANT.md) voor alle opties en topics.
+De app gebruikt dezelfde multi-arch image en leest `/data/options.json`; environment variables winnen
+nog steeds van de app-opties. De webinterface loopt via **Home Assistant ingress**, dus er is standaard
+geen host-poort open en `dashboard_password` mag leeg blijven. De optionele `8080/tcp`-poort staat uit;
+stel een dashboardwachtwoord in voordat je die inschakelt. Back-ups gebruiken `backup: cold` voor een
+consistente database. Zie [HOME_ASSISTANT.md](HOME_ASSISTANT.md) en
+[`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOCS.md) voor alle opties en topics.
 
 ## 4.5 Reverse proxy en TLS
 
 De container luistert op **8080** met HTTP. Termineer TLS in Caddy, Traefik, nginx of HA-ingress. De app
-vertrouwt `X-Forwarded-For` en `X-Forwarded-Proto`. HSTS wordt in Productie verstuurd; schakel dat alleen
+vertrouwt `X-Forwarded-For` en `X-Forwarded-Proto`. Bij een proxy met een pathprefix leest hij ook
+`X-Forwarded-Prefix` (en de oude Home Assistant-header `X-Ingress-Path`), zodat Blazor-links,
+redirects en SignalR onder dat prefix blijven. HSTS wordt in Productie verstuurd; schakel dat alleen
 in als het hele domein HTTPS is.
 
 ## 4.6 Eerste start
@@ -1123,6 +1132,10 @@ Alleen voor ontwikkeling: `TOYOTA_CREDENTIALS_DIR` wijst naar een map met
 | `mqtt_username` / `mqtt_password` | str/password | leeg |
 | `mqtt_discovery_prefix` | str | `homeassistant` |
 
+De appversie is `1.3.0`; de UI loopt via Home Assistant ingress. Gebruik
+`mqtt_host: core-mosquitto` voor de Mosquitto-app. De optionele `8080/tcp`-poort staat standaard uit;
+stel `dashboard_password` in voordat je directe toegang inschakelt.
+
 ## 11.3 Precedentie
 
 ```text
@@ -1211,7 +1224,7 @@ snapshots en ritten blijven behouden. Maak vóór een grote sprong altijd een ba
 De gepubliceerde image heeft tags:
 
 - `latest` — nieuwste `master`;
-- `1.2.0` — versie;
+- `1.3.0` — versie;
 - `sha-<commit>` — reproduceerbaar.
 
 Voor productie kun je het beste een versie-tag of digest gebruiken in plaats van `latest`.

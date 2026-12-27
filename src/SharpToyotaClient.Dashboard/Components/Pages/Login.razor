@@ -1,5 +1,6 @@
 @page "/login"
 @layout MainLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject IOptions<DashboardOptions> Settings
 @inject NavigationManager Navigation
 
@@ -14,12 +15,12 @@
                 This dashboard runs without a login. Set <code>DASHBOARD_PASSWORD</code> in the container
                 environment to protect the UI and the JSON API.
             </p>
-            <a class="button" href="/">Continue to the dashboard</a>
+            <a class="button" href=".">Continue to the dashboard</a>
         </div>
     }
     else
     {
-        <form class="card login-card" method="post" action="/auth/login">
+        <form class="card login-card" method="post" action="auth/login">
             <h1>Sign in</h1>
             <p class="muted">Enter the dashboard password configured in <code>DASHBOARD_PASSWORD</code>.</p>
 

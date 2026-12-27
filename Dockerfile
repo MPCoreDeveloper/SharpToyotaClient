@@ -31,8 +31,13 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
 RUN mkdir -p /data && chown -R app:app /data
 
 COPY --from=build --chown=app:app /app/publish ./
+COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 0755 /usr/local/bin/docker-entrypoint.sh
 
-USER app
+# The entrypoint repairs /data ownership as root and immediately drops to `app`
+# with setpriv (provided by util-linux in the runtime image).
+# A bind-mounted /data (Docker Compose and Home Assistant) is root-owned; keeping
+# USER app here would make the first database write fail.
 VOLUME ["/data"]
 EXPOSE 8080
 
@@ -40,4 +45,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=6s --start-period=25s --retries=3 \
     CMD ["dotnet", "SharpToyotaClient.Dashboard.dll", "--healthcheck"]
 
-ENTRYPOINT ["dotnet", "SharpToyotaClient.Dashboard.dll"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

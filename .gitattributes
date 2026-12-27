@@ -1,3 +1,7 @@
 # Keep generated/manual binaries out of textual diffs.
 *.pdf binary
 *.png binary
+
+# Container scripts must keep LF endings even on Windows checkouts.
+*.sh text eol=lf
+Dockerfile text eol=lf

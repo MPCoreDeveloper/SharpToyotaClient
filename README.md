@@ -12,17 +12,17 @@
 A modern .NET 11 / C# 15 client library for interacting with Toyota's MyToyota Connected Services API. This project provides a fluent, async-first interface to access comprehensive vehicle data including location, status, climate control, remote commands, and more.
 
 The repository also ships **SharpToyotaDashboard**: a self-hosted Blazor dashboard (Docker + Home Assistant
-add-on) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
+app) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
 file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/SafeWebCore).
 
-**Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
-[English PDF](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf) ·
+**Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.3.0.pdf) ·
+[English PDF](docs/SharpToyotaDashboard-Manual-EN-1.3.0.pdf) ·
 [Markdown NL](docs/MANUAL.md) · [Markdown EN](docs/MANUAL-EN.md) ·
 [documentatie-index](docs/README.md)
 
 </div>
 
-## 🚗 Dashboard (EV-first, new in 2.0)
+## 🚗 Dashboard (EV-first)
 
 ```bash
 cp .env.example .env          # TOYOTA_USERNAME, TOYOTA_PASSWORD, SHARPCOREDB_PASSWORD
@@ -57,8 +57,12 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 - **Home Assistant** — MQTT discovery for EV sensors (including kWh/100 km, charging loss, energy cost
   and estimated full range), a **full JSON state dump** on `toyota/<vin>/state`, and input topics for
   charger energy, ambient temperature and electricity price.
-- Single non-root container on .NET 11, `/data` volume, built-in health check, A+ security headers.
-- Also installable as a Home Assistant add-on from this repository.
+- Single container on .NET 11 with a non-root app process, `/data` volume, built-in health check and
+  A+ security headers.
+- Also installable as a Home Assistant app from this repository, with ingress, MQTT discovery and a
+  `/healthz` watchdog. Add the repository under **Settings → Apps → Repositories**, install **Sharp
+  Toyota Dashboard** and open it from the sidebar. See
+  [`toyota_dashboard/DOCS.md`](toyota_dashboard/DOCS.md).
 
 ### bZ4X example profile
 
@@ -75,15 +79,15 @@ the usable capacity stays editable for a calibrated value.
 Docs: [Dashboard](docs/DASHBOARD.md) · [Dashboard API](docs/DASHBOARD-API.md) ·
 [Architecture](docs/DASHBOARD-ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) ·
 [Docker](docs/DOCKER.md) · [Home Assistant](docs/HOME_ASSISTANT.md) ·
-[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF (NL)](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
-[Manual PDF (EN)](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf) ·
+[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF (NL)](docs/SharpToyotaDashboard-Manual-1.3.0.pdf) ·
+[Manual PDF (EN)](docs/SharpToyotaDashboard-Manual-EN-1.3.0.pdf) ·
 [Spec & plan](specs/001-toyota-dashboard/spec.md)
 
 ## 📋 Table of Contents
 
 - [Dashboard](#-dashboard-ev-first-new-in-20)
-- [Manual (PDF, NL)](docs/SharpToyotaDashboard-Manual-1.2.0.pdf)
-- [Manual (PDF, EN)](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf)
+- [Manual (PDF, NL)](docs/SharpToyotaDashboard-Manual-1.3.0.pdf)
+- [Manual (PDF, EN)](docs/SharpToyotaDashboard-Manual-EN-1.3.0.pdf)
 - [Features](#-features)
 - [Installation](#-installation)
 - [Quick Start](#-quick-start)
@@ -239,8 +243,8 @@ For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)*
 | Document | Contents |
 |----------|----------|
 | [Documentation index](docs/README.md) | Start page for every doc |
-| [Manual (Dutch)](docs/MANUAL.md) · [PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) | Installatie- en gebruikershandleiding |
-| [Manual (English)](docs/MANUAL-EN.md) · [PDF](docs/SharpToyotaDashboard-Manual-EN-1.2.0.pdf) | Installation and user guide |
+| [Manual (Dutch)](docs/MANUAL.md) · [PDF](docs/SharpToyotaDashboard-Manual-1.3.0.pdf) | Installatie- en gebruikershandleiding |
+| [Manual (English)](docs/MANUAL-EN.md) · [PDF](docs/SharpToyotaDashboard-Manual-EN-1.3.0.pdf) | Installation and user guide |
 | [Dashboard](docs/DASHBOARD.md) | Pages, EV model, calculations, JSON API |
 | [Dashboard architecture](docs/DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, MQTT design |
 | [Dashboard API](docs/DASHBOARD-API.md) | HTTP endpoints and examples |
@@ -284,13 +288,14 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build from `master` |
-| `1.2.0` | version from the dashboard csproj |
+| `1.3.0` | version from the dashboard csproj |
 | `sha-<commit>` | immutable build of one commit |
 
 - Platforms: `linux/amd64`, `linux/arm64` (Raspberry Pi 4/5, NAS, mini-PC)
 - Index digest: `sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32`
 - Built and pushed by `.github/workflows/container.yml` (Buildx + QEMU, GHCR, public package)
-- Runs as non-root `app`, listens on `8080`, persists only `/data`, built-in health check
+- Runs the app as non-root `app` after a short `/data` ownership fix, listens on `8080`, persists only
+  `/data`, built-in health check
 
 
 ## 🛠️ Requirements

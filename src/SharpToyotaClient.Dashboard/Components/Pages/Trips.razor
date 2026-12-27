@@ -322,7 +322,7 @@
     {
         var (from, to) = ResolveRange();
         return string.Create(CultureInfo.InvariantCulture,
-            $"/api/vehicles/{_vin}/trips.csv?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+            $"api/vehicles/{_vin}/trips.csv?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
     }
 
     private async Task OnFromChanged(ChangeEventArgs args)

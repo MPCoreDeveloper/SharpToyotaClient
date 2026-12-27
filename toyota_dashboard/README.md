@@ -1,26 +1,35 @@
-# Sharp Toyota Dashboard — Home Assistant add-on
+# Sharp Toyota Dashboard — Home Assistant app
 
-The same container image as `docker compose`, packaged as a Home Assistant add-on. The add-on
-writes its options to `/data/options.json`; the application reads that file directly (environment
-variables, when present, still win), so no s6-overlay or bashio scripts are required.
+The same container image as `docker compose`, packaged as a Home Assistant app (formerly called an
+add-on). The app writes its options to `/data/options.json`; the application reads that file directly
+(environment variables, when present, still win), so no s6-overlay or bashio scripts are required.
+
+[![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMPCoreDeveloper%2FSharpToyotaClient)
 
 Published image: `ghcr.io/mpcoredeveloper/sharp-toyota-dashboard` (public, multi-arch amd64/arm64).
-Manual: [`docs/MANUAL.md`](../docs/MANUAL.md) and
-[`docs/SharpToyotaDashboard-Manual-1.2.0.pdf`](../docs/SharpToyotaDashboard-Manual-1.2.0.pdf).
+The app uses **Home Assistant ingress**: the UI appears under **Open Web UI** and can be pinned to the
+sidebar. No host port is exposed by default, so Home Assistant handles authentication.
+
+Full app documentation: [`DOCS.md`](DOCS.md). Manual: [`docs/MANUAL.md`](../docs/MANUAL.md),
+[`docs/MANUAL-EN.md`](../docs/MANUAL-EN.md) and the PDFs in [`docs`](../docs).
 
 ## Install
 
-1. Settings → Add-ons → Add-on store → ⋮ → **Repositories** → add this repository URL.
-2. Install **Sharp Toyota Dashboard**.
+1. Settings → Apps → Install app → ⋮ → **Repositories** → add this repository URL.
+   On older Home Assistant: Settings → Add-ons → Add-on store → ⋮ → **Repositories**.
+2. Install **Sharp Toyota Dashboard**, version **1.3.0** or newer.
 3. Open the **Configuration** tab and fill in:
    - `toyota_username` / `toyota_password` — your MyToyota (Toyota Connected Services Europe) account.
    - `database_password` — long random string that encrypts `/data/toyotaclient.scdb`.
-   - `dashboard_password` — optional UI password.
+   - `dashboard_password` — leave empty with ingress; set it only when enabling the optional direct port.
    - `ev_battery_capacity_kwh` — usable battery capacity (bZ4X profile default: 64).
    - `electricity_price_per_kwh` / `ev_ac_efficiency` / `ev_dc_efficiency` — cost and loss estimates.
    - `mqtt_host` / `mqtt_username` / `mqtt_password` — usually `core-mosquitto` and your MQTT credentials.
    - `enable_remote_commands` — leave `false` unless you want lock/unlock and climate buttons.
-4. Start the add-on and click **Open Web UI**.
+4. Start the app and click **Open Web UI**. Enable **Show in sidebar** for a permanent Toyota entry.
+
+The app declares `services: mqtt:want` and a `/healthz` watchdog. Backups use `backup: cold` so the
+single-file SharpCoreDB database is consistent.
 
 ## Entities in Home Assistant
 

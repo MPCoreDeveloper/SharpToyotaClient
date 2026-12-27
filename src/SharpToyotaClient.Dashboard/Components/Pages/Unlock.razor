@@ -1,11 +1,12 @@
 @page "/unlock"
 @layout MainLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @inject DashboardDatabase Database
 
 <PageTitle>Unlock · Sharp Toyota</PageTitle>
 
 <div class="login-shell">
-    <form class="card login-card" method="post" action="/auth/unlock">
+    <form class="card login-card" method="post" action="auth/unlock">
         <h1>Unlock the dashboard</h1>
         <p class="muted">
             The stored vehicle data is encrypted. Enter the database master password

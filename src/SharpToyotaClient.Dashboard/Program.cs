@@ -183,6 +183,19 @@ builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 var app = builder.Build();
 var dashboardSettings = app.Services.GetRequiredService<IOptions<DashboardOptions>>().Value;
 
+// Home Assistant ingress serves the app below /api/hassio_ingress/<token>/. Set PathBase before
+// routing and static assets so Blazor's <BasePath />, links, cookies and redirects stay inside that
+// changing prefix. The middleware also accepts a prefix that is still present on the path.
+app.Use(async (context, next) =>
+{
+    IngressPath.Apply(context.Request);
+    await next(context);
+});
+
+// Explicit routing keeps the ingress path-base middleware ahead of endpoint selection. Minimal APIs
+// add routing implicitly, but the automatic middleware runs before this point.
+app.UseRouting();
+
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
@@ -224,7 +237,7 @@ app.Use(async (context, next) =>
         return;
     }
 
-    context.Response.Redirect("/unlock");
+    context.Response.Redirect(IngressPath.Combine(context.Request, "/unlock"));
 });
 
 app.MapStaticAssets();
@@ -242,11 +255,11 @@ app.MapPost("/auth/unlock", async (HttpContext context, DashboardDatabase databa
 
     if (string.IsNullOrWhiteSpace(password))
     {
-        return Results.Redirect("/unlock?error=1");
+        return Results.Redirect(IngressPath.Combine(context.Request, "/unlock?error=1"));
     }
 
     var unlocked = await database.TryUnlockAsync(password, remember, context.RequestAborted);
-    return unlocked ? Results.Redirect("/") : Results.Redirect("/unlock?error=1");
+    return Results.Redirect(IngressPath.Combine(context.Request, unlocked ? "/" : "/unlock?error=1"));
 }).DisableAntiforgery().AllowAnonymous();
 
 var razorComponents = app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

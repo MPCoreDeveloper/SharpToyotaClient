@@ -9,14 +9,14 @@ Everything about the client library and the EV-first dashboard. New here? Start 
 |----------|----------------|
 | [Manual (Dutch)](MANUAL.md) | Complete installation and user guide, with the bZ4X as example |
 | [Manual (English)](MANUAL-EN.md) | Complete English installation and user guide |
-| [Manual PDF (Dutch)](SharpToyotaDashboard-Manual-1.2.0.pdf) | Printable Dutch manual (generated) |
-| [Manual PDF (English)](SharpToyotaDashboard-Manual-EN-1.2.0.pdf) | Printable English manual (generated) |
+| [Manual PDF (Dutch)](SharpToyotaDashboard-Manual-1.3.0.pdf) | Printable Dutch manual (generated) |
+| [Manual PDF (English)](SharpToyotaDashboard-Manual-EN-1.3.0.pdf) | Printable English manual (generated) |
 | [Getting started](GETTING_STARTED.md) | Client library: install, configure, first API call |
 | [Dashboard](DASHBOARD.md) | Pages, EV energy model, architecture choices, JSON API |
 | [Dashboard architecture](DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, threading, caching |
 | [Dashboard API](DASHBOARD-API.md) | All HTTP endpoints with request/response examples |
-| [Configuration](CONFIGURATION.md) | Environment variables, add-on options, Settings precedence |
-| [Docker](DOCKER.md) | Published image, compose, add-on, backup, upgrades |
+| [Configuration](CONFIGURATION.md) | Environment variables, app options, Settings precedence |
+| [Docker](DOCKER.md) | Published image, compose, Home Assistant app, backup, upgrades |
 | [Home Assistant](HOME_ASSISTANT.md) | MQTT discovery, entities, JSON dump, input topics, automations |
 | [Troubleshooting](TROUBLESHOOTING.md) | Symptom → cause → fix, logs and diagnostics |
 | [Development](DEVELOPMENT.md) | Build, tests, local run, manual PDFs, container publishing |

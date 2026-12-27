@@ -56,7 +56,7 @@ public static class DashboardAuth
 
         endpoints.MapPost("/auth/login", async (HttpContext context, IFormCollection form) =>
         {
-            var returnUrl = SafeReturnUrl(form["returnUrl"].ToString());
+            var returnUrl = IngressPath.Combine(context.Request, SafeReturnUrl(form["returnUrl"].ToString()));
             if (!options.RequiresLogin)
             {
                 return Results.Redirect(returnUrl);
@@ -65,7 +65,9 @@ public static class DashboardAuth
             var submitted = form["password"].ToString();
             if (!Matches(options.DashboardPassword, submitted))
             {
-                return Results.Redirect($"/login?error=1&returnUrl={Uri.EscapeDataString(returnUrl)}");
+                return Results.Redirect(IngressPath.Combine(
+                    context.Request,
+                    $"/login?error=1&returnUrl={Uri.EscapeDataString(returnUrl)}"));
             }
 
             var identity = new ClaimsIdentity(
@@ -83,7 +85,9 @@ public static class DashboardAuth
         endpoints.MapPost("/auth/logout", async (HttpContext context) =>
         {
             await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme).ConfigureAwait(false);
-            return Results.Redirect(options.RequiresLogin ? "/login" : "/");
+            return Results.Redirect(IngressPath.Combine(
+                context.Request,
+                options.RequiresLogin ? "/login" : "/"));
         }).DisableAntiforgery();
 
         return endpoints;

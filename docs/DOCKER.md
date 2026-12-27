@@ -1,7 +1,7 @@
 # Docker deployment
 
 > New to the project? Read the [Dutch manual](MANUAL.md) / [English manual](MANUAL-EN.md) or the
-> [Dutch PDF](SharpToyotaDashboard-Manual-1.2.0.pdf) / [English PDF](SharpToyotaDashboard-Manual-EN-1.2.0.pdf)
+> [Dutch PDF](SharpToyotaDashboard-Manual-1.3.0.pdf) / [English PDF](SharpToyotaDashboard-Manual-EN-1.3.0.pdf)
 > first. Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Quick start
@@ -26,16 +26,25 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build from `master` |
-| `1.2.0` | version from `SharpToyotaClient.Dashboard.csproj` |
+| `1.3.0` | version from `SharpToyotaClient.Dashboard.csproj` |
 | `sha-<commit>` | immutable build of one commit |
 
 Workflow: `.github/workflows/container.yml` (Buildx + QEMU, GHCR login with `GITHUB_TOKEN`, package
 made public after the push). No registry credentials are needed to run the image.
 
+## Home Assistant app
+
+The same image is packaged in [`toyota_dashboard`](../toyota_dashboard) and installable as a Home
+Assistant app. Add this repository under **Settings → Apps → Install app → ⋮ → Repositories**. The app
+uses ingress (`ingress_port: 8080`) and the Supervisor handles authentication; the optional host port
+is disabled by default. See [`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOCS.md).
+
 ## What the image is
 
 - Multi-stage build: `mcr.microsoft.com/dotnet/sdk:11.0` → `mcr.microsoft.com/dotnet/aspnet:11.0`.
-- Runs as the built-in non-root `app` user (UID 1654).
+- Starts a minimal root entrypoint that repairs bind-mounted `/data` ownership, then `exec`s the
+  application as the built-in non-root `app` user (UID 1654). This keeps Compose bind mounts and the
+  Home Assistant `/data` mount writable without running the app as root.
 - Listens on **8080** (`ASPNETCORE_HTTP_PORTS`), no HTTPS inside the container — terminate TLS in your
   reverse proxy (Caddy, Traefik, nginx, Home Assistant ingress).
 - Health check runs `dotnet SharpToyotaClient.Dashboard.dll --healthcheck`, which performs one
@@ -48,7 +57,7 @@ made public after the push). No registry credentials are needed to run the image
 The SharpCoreDB file is encrypted with a **master password**. It is resolved in this order:
 
 1. `SHARPCOREDB_PASSWORD` (recommended for Docker/compose),
-2. the Home Assistant add-on option `database_password`,
+2. the Home Assistant app option `database_password`,
 3. `<data>/master.key` — a generated or remembered key file with owner-only permissions (`0600`),
 4. when the database **exists** but no password is available: the app starts **locked** and asks for the
    password on `/unlock` (optionally remembering it in `master.key`),

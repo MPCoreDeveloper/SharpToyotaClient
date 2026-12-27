@@ -1,11 +1,10 @@
 name: Sharp Toyota Dashboard
-version: "1.2.0"
+version: "1.3.0"
 slug: sharp_toyota_dashboard
 description: >-
   EV-first, self-hosted Toyota Connected Services dashboard (Blazor + SharpCoreDB) with SOC-based
-  energy accounting, charging-loss analysis and automatic Home Assistant MQTT discovery (plus a full
-  JSON state dump).
-url: https://github.com/MPCoreDeveloper/SharpToyotaClient
+  energy accounting, charging-loss analysis and automatic Home Assistant MQTT discovery.
+url: https://github.com/MPCoreDeveloper/SharpToyotaClient/tree/master/toyota_dashboard
 image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard
 arch:
   - amd64
@@ -13,16 +12,20 @@ arch:
 init: false
 startup: application
 boot: auto
+stage: stable
+ingress: true
+ingress_port: 8080
 panel_icon: mdi:car-connected
 panel_title: Toyota
-webui: http://[HOST]:[PORT:8080]
+panel_admin: true
 ports:
-  8080/tcp: 8080
+  8080/tcp: null
 ports_description:
-  8080/tcp: Web interface and JSON API
-map:
-  - type: data
-    read_only: false
+  8080/tcp: Optional direct access (not needed with ingress)
+watchdog: http://[HOST]:[PORT:8080]/healthz
+backup: cold
+services:
+  - mqtt:want
 options:
   toyota_username: ""
   toyota_password: ""

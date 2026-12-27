@@ -5,12 +5,12 @@ All runtime configuration for `SharpToyotaClient.Dashboard`. Values come from (h
 ```text
 Settings saved in the encrypted database
     > environment variables
-        > Home Assistant add-on options (/data/options.json)
+        > Home Assistant app options (/data/options.json)
             > appsettings.json
 ```
 
 Toyota credentials saved in **Settings** override the environment. Removing them falls back to the
-environment/add-on values.
+environment/app values.
 
 ## Environment variables
 
@@ -44,7 +44,7 @@ environment/add-on values.
 | `ASPNETCORE_HTTP_PORTS` | `8080` | Container listen port |
 | `TOYOTA_CREDENTIALS_DIR` | unset | Development-only credential folder |
 
-## Home Assistant add-on options
+## Home Assistant app options
 
 ```yaml
 toyota_username: ""
@@ -68,7 +68,10 @@ mqtt_password: ""
 mqtt_discovery_prefix: homeassistant
 ```
 
-The add-on reads `/data/options.json` directly; no s6-overlay or bashio is involved.
+The app reads `/data/options.json` directly; no s6-overlay or bashio is involved. In a Home Assistant
+app the UI is served through ingress and the optional `8080/tcp` host port is off by default. Leave
+`dashboard_password` empty with ingress; set it before enabling direct access. The app declares
+`services: mqtt:want` and uses `mqtt_host: core-mosquitto` for the Mosquitto app.
 
 ## Settings in the dashboard
 
@@ -143,7 +146,7 @@ repository query is bounded per vehicle with a `LIMIT`; see
 - A selected EV profile wins from model detection; a per-vehicle capacity wins from both the profile and
   `EV_BATTERY_CAPACITY_KWH`.
 - An MQTT electricity price updates `energy.price_per_kwh` in the database and wins from the env value.
-- Environment variables always win from add-on options, which win from `appsettings.json`.
+- Environment variables always win from app options, which win from `appsettings.json`.
 
 ## Docker compose example
 

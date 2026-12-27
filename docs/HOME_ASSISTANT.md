@@ -1,11 +1,20 @@
 ﻿# Home Assistant integration
 
 > Full install/use guide: [Dutch](MANUAL.md) / [English](MANUAL-EN.md) ·
-> [PDF NL](SharpToyotaDashboard-Manual-1.2.0.pdf) / [PDF EN](SharpToyotaDashboard-Manual-EN-1.2.0.pdf).
+> [PDF NL](SharpToyotaDashboard-Manual-1.3.0.pdf) / [PDF EN](SharpToyotaDashboard-Manual-EN-1.3.0.pdf).
 > Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
 
 The dashboard publishes **MQTT discovery** payloads, so Home Assistant creates a device per vehicle
-with zero manual YAML. It works with the Mosquitto add-on or any external broker.
+with zero manual YAML. It works with the Mosquitto app (formerly add-on) or any external broker.
+
+## 0. Install as a Home Assistant app
+
+The repository is a valid Home Assistant app repository. Add
+`https://github.com/MPCoreDeveloper/SharpToyotaClient` under **Settings → Apps → Install app → ⋮ →
+Repositories**, install **Sharp Toyota Dashboard** and open it through **ingress** (**Open Web UI** or
+the sidebar). The app uses `ingress: true`, a `/healthz` watchdog and `backup: cold`; no host port is
+exposed by default. See [`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOCS.md) for the option
+reference. Set `mqtt_host` to `core-mosquitto` (or your broker) when using MQTT.
 
 ## 1. Connect the dashboard
 
@@ -13,7 +22,7 @@ Either save the broker in **Settings → Home Assistant MQTT** (recommended: rec
 no restart) or use environment variables:
 
 ```env
-HOMEASSISTANT__MQTT__HOST=core-mosquitto   # add-on hostname, or your broker IP/hostname
+HOMEASSISTANT__MQTT__HOST=core-mosquitto   # Mosquitto app hostname, or your broker IP/hostname
 HOMEASSISTANT__MQTT__PORT=1883
 HOMEASSISTANT__MQTT__USERNAME=mqtt
 HOMEASSISTANT__MQTT__PASSWORD=your-broker-password
@@ -22,7 +31,7 @@ HOMEASSISTANT__MQTT__BASE_TOPIC=toyota
 ```
 
 Restart the container. The log shows `MQTT connected` and `Published N Home Assistant entities for
-<VIN>`. Entities appear under **Settings â†’ Devices & services â†’ MQTT** within a few seconds.
+<VIN>`. Entities appear under **Settings → Devices & services → MQTT** within a few seconds.
 
 ## 2. Entities
 
@@ -60,16 +69,16 @@ Restart the container. The log shows `MQTT connected` and `Published N Home Assi
 
 | Topic | Direction | Retained | Payload |
 |-------|-----------|----------|---------|
-| `homeassistant/<component>/toyota_<vin>/<object>/config` | â†’ | yes | discovery |
-| `toyota/bridge/availability` | â†’ | yes | `online` / `offline` |
-| `toyota/<vin>/sensor/<object>` | â†’ | yes | value |
-| `toyota/<vin>/binary_sensor/<object>` | â†’ | yes | `ON` / `OFF` |
-| `toyota/<vin>/device_tracker/location` | â†’ | yes | `lat,lon` |
-| `toyota/<vin>/lock/state` | â†’ | yes | `LOCKED` / `UNLOCKED` |
-| `toyota/<vin>/lock/set` | â† | no | `LOCK` / `UNLOCK` |
-| `toyota/<vin>/switch/climate/state` | â†’ | yes | `ON` / `OFF` |
-| `toyota/<vin>/switch/climate/set` | â† | no | `ON` / `OFF` |
-| `toyota/<vin>/button/refresh/set` | â† | no | `PRESS` |
+| `homeassistant/<component>/toyota_<vin>/<object>/config` | → | yes | discovery |
+| `toyota/bridge/availability` | → | yes | `online` / `offline` |
+| `toyota/<vin>/sensor/<object>` | → | yes | value |
+| `toyota/<vin>/binary_sensor/<object>` | → | yes | `ON` / `OFF` |
+| `toyota/<vin>/device_tracker/location` | → | yes | `lat,lon` |
+| `toyota/<vin>/lock/state` | → | yes | `LOCKED` / `UNLOCKED` |
+| `toyota/<vin>/lock/set` | ← | no | `LOCK` / `UNLOCK` |
+| `toyota/<vin>/switch/climate/state` | → | yes | `ON` / `OFF` |
+| `toyota/<vin>/switch/climate/set` | ← | no | `ON` / `OFF` |
+| `toyota/<vin>/button/refresh/set` | ← | no | `PRESS` |
 | `toyota/<vin>/state` | out | yes | full JSON dump (snapshot + energy summary + raw payload when stored) |
 | `toyota/<vin>/input/charger_energy` | in | no | cumulative wallbox kWh |
 | `toyota/<vin>/input/ambient_temperature` | in | no | °C |
