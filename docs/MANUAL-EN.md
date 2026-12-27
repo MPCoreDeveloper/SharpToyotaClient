@@ -1205,7 +1205,8 @@ Stop the container so the database file is consistent:
 
 ```bash
 docker compose stop
-tar -czf toyota-backup-$(date +%F).tgz data/
+rm -rf toyota-data-backup && mkdir toyota-data-backup
+docker cp toyota-dashboard:/data/. toyota-data-backup/
 docker compose start
 ```
 
@@ -1213,7 +1214,7 @@ Restore:
 
 ```bash
 docker compose stop
-tar -xzf toyota-backup-YYYY-MM-DD.tgz
+docker cp toyota-data-backup/. toyota-dashboard:/data/
 docker compose start
 ```
 
@@ -1248,11 +1249,10 @@ For production, prefer a version tag or digest over `latest`.
 
 ## 12.5 Resetting
 
-For a full reset, remove the container and the data directory. This is irreversible:
+For a full reset, remove the stack and its named data volume. This is irreversible:
 
 ```bash
-docker compose down
-rm -rf data/        # note: database + master.key are gone
+docker compose down -v   # note: database + master.key are gone
 docker compose up -d
 ```
 
@@ -1556,7 +1556,7 @@ Because the dashboard is EV-first. The CSV contains `energy_kwh` and `kwh_per_10
 - [ ] Optional: MQTT configured and the HA device appeared.
 - [ ] Optional: wallbox counter on `input/charger_energy`.
 - [ ] Optional: ambient temperature on `input/ambient_temperature`.
-- [ ] Backup of `data/` and the master key made.
+- [ ] Backup of the `toyota-data` volume and the master key made.
 - [ ] Remote commands enabled only if you really need them.
 
 # Appendix B — MQTT quick reference

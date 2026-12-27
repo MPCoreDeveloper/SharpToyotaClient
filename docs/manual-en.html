@@ -2213,12 +2213,13 @@ the image.</p>
 <h2 id="122-backup-and-restore">12.2 Backup and restore</h2>
 <p>Stop the container so the database file is consistent:</p>
 <pre><code class="language-bash">docker compose stop
-tar -czf toyota-backup-$(date +%F).tgz data/
+rm -rf toyota-data-backup &amp;&amp; mkdir toyota-data-backup
+docker cp toyota-dashboard:/data/. toyota-data-backup/
 docker compose start
 </code></pre>
 <p>Restore:</p>
 <pre><code class="language-bash">docker compose stop
-tar -xzf toyota-backup-YYYY-MM-DD.tgz
+docker cp toyota-data-backup/. toyota-dashboard:/data/
 docker compose start
 </code></pre>
 <p>The database is AES-256-GCM encrypted. Without <code>SHARPCOREDB_PASSWORD</code> or <code>master.key</code>, a backup
@@ -2245,9 +2246,8 @@ and trips are preserved. Always make a backup before a large jump.</p>
 <li>Do not run two containers on the same <code>/data</code> directory; SharpCoreDB is single-writer.</li>
 </ul>
 <h2 id="125-resetting">12.5 Resetting</h2>
-<p>For a full reset, remove the container and the data directory. This is irreversible:</p>
-<pre><code class="language-bash">docker compose down
-rm -rf data/        # note: database + master.key are gone
+<p>For a full reset, remove the stack and its named data volume. This is irreversible:</p>
+<pre><code class="language-bash">docker compose down -v   # note: database + master.key are gone
 docker compose up -d
 </code></pre>
 <h1 id="13-security-and-privacy">13. Security and privacy</h1>
@@ -2668,7 +2668,7 @@ Because the dashboard is EV-first. The CSV contains <code>energy_kwh</code> and 
 <li>[ ] Optional: MQTT configured and the HA device appeared.</li>
 <li>[ ] Optional: wallbox counter on <code>input/charger_energy</code>.</li>
 <li>[ ] Optional: ambient temperature on <code>input/ambient_temperature</code>.</li>
-<li>[ ] Backup of <code>data/</code> and the master key made.</li>
+<li>[ ] Backup of the <code>toyota-data</code> volume and the master key made.</li>
 <li>[ ] Remote commands enabled only if you really need them.</li>
 </ul>
 <h1 id="appendix-b-mqtt-quick-reference">Appendix B — MQTT quick reference</h1>

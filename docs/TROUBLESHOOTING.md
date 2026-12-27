@@ -29,7 +29,7 @@ curl -s http://localhost:8080/healthz | jq
 | Wrong master password | key does not match the file | use the original key; the file cannot be recovered without it |
 | `401` from API | `DASHBOARD_PASSWORD` is set | log in through the UI first |
 | Login loop | wrong cookie domain/proxy headers | set `X-Forwarded-Proto`/host correctly in the proxy |
-| Data lost after reset | `data/` removed | restore from backup + key |
+| Data lost after reset | `toyota-data` volume removed | restore from backup + key |
 
 ## EV energy
 
@@ -62,7 +62,7 @@ curl -s http://localhost:8080/healthz | jq
 |---------|-------|-----|
 | Container unhealthy | app not started / DB / port | `docker logs`; check `/data` permissions |
 | Port already in use | host port conflict | change the host side of `-p` |
-| `no such file` on start | missing `data/` mount | create the folder; the app creates files inside it |
+| `no such file` on start | missing `/data` mount | use the `toyota-data` named volume or a directory owned by `1654:1654` |
 | High CPU/memory | very short sync, large DB, many tabs | raise interval, lower retention, restart |
 | Image pull denied | private registry/old login | the GHCR package is public; `docker logout` and retry |
 

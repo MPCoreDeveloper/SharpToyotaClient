@@ -139,12 +139,21 @@ usual; `TZ` also drives the local timestamps in the UI.
 
 ```bash
 docker compose stop
-tar -czf toyota-backup-$(date +%F).tgz data/
+rm -rf toyota-data-backup && mkdir toyota-data-backup
+docker cp toyota-dashboard:/data/. toyota-data-backup/
 docker compose start
 ```
 
-Restore by stopping the container, extracting the archive back into `data/` and starting it again.
-The `.scdb` file is AES-256-GCM encrypted; restoring without `SHARPCOREDB_PASSWORD` is not possible.
+Restore by stopping the container and copying the backup back:
+
+```bash
+docker compose stop
+docker cp toyota-data-backup/. toyota-dashboard:/data/
+docker compose start
+```
+
+With a host bind mount, archive the mounted directory instead. The `.scdb` file is AES-256-GCM
+encrypted; restoring without `SHARPCOREDB_PASSWORD` is not possible.
 
 ## Upgrading
 

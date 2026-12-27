@@ -2212,12 +2212,13 @@ curl -s http://localhost:8080/healthz | jq
 <h2 id="122-back-up-en-herstel">12.2 Back-up en herstel</h2>
 <p>Stop de container zodat het databasebestand consistent is:</p>
 <pre><code class="language-bash">docker compose stop
-tar -czf toyota-backup-$(date +%F).tgz data/
+rm -rf toyota-data-backup &amp;&amp; mkdir toyota-data-backup
+docker cp toyota-dashboard:/data/. toyota-data-backup/
 docker compose start
 </code></pre>
 <p>Terugzetten:</p>
 <pre><code class="language-bash">docker compose stop
-tar -xzf toyota-backup-YYYY-MM-DD.tgz
+docker cp toyota-data-backup/. toyota-dashboard:/data/
 docker compose start
 </code></pre>
 <p>De database is AES-256-GCM versleuteld. Zonder <code>SHARPCOREDB_PASSWORD</code> of <code>master.key</code> is een back-up
@@ -2244,9 +2245,8 @@ snapshots en ritten blijven behouden. Maak vóór een grote sprong altijd een ba
 <li>Draai geen twee containers op dezelfde <code>/data</code>-map; SharpCoreDB is single-writer.</li>
 </ul>
 <h2 id="125-resetten">12.5 Resetten</h2>
-<p>Verwijder bij een volledige reset de container en de datamap. Dit is onomkeerbaar:</p>
-<pre><code class="language-bash">docker compose down
-rm -rf data/        # let op: database + master.key weg
+<p>Verwijder bij een volledige reset de stack en het named datavolume. Dit is onomkeerbaar:</p>
+<pre><code class="language-bash">docker compose down -v   # let op: database + master.key weg
 docker compose up -d
 </code></pre>
 <h1 id="13-beveiliging-en-privacy">13. Beveiliging en privacy</h1>
@@ -2661,7 +2661,7 @@ Omdat het dashboard EV-first is. De CSV bevat <code>energy_kwh</code> en <code>k
 <li>[ ] Optioneel: MQTT ingesteld en HA-apparaat verschenen.</li>
 <li>[ ] Optioneel: wallbox-counter op <code>input/charger_energy</code>.</li>
 <li>[ ] Optioneel: buitentemperatuur op <code>input/ambient_temperature</code>.</li>
-<li>[ ] Back-up van <code>data/</code> en de master key gemaakt.</li>
+<li>[ ] Back-up van het <code>toyota-data</code>-volume en de master key gemaakt.</li>
 <li>[ ] Remote commands alleen aan als je ze echt nodig hebt.</li>
 </ul>
 <h1 id="bijlage-b-mqtt-quick-reference">Bijlage B — MQTT quick reference</h1>
