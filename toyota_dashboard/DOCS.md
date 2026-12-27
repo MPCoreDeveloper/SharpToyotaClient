@@ -1,6 +1,7 @@
 # Sharp Toyota Dashboard — Home Assistant app documentation
 
-This app runs the same published multi-architecture container as the Docker Compose deployment. Home
+This app runs the same application as the Docker Compose deployment, published as a Home Assistant
+variant of the multi-architecture container. Home
 Assistant starts it on the internal app network and opens the Blazor UI through **ingress**, so there
 is no host port to expose and no second login when `dashboard_password` is left empty.
 
@@ -16,7 +17,9 @@ is no host port to expose and no second login when `dashboard_password` is left 
    entry.
 
 The app version in `config.yaml` is also the image tag. Version `1.3.0` pulls
-`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:1.3.0` (linux/amd64 and linux/arm64) from GHCR.
+`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon:1.3.0` (linux/amd64 and linux/arm64) from GHCR.
+This variant uses the same application as the main image, but its entrypoint repairs the Supervisor's
+root-owned `/data` bind mount and then drops to the non-root `app` user.
 
 ## Home Assistant ingress
 

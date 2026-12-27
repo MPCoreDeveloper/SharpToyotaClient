@@ -9,7 +9,9 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./data:/data
+      # Named volume so Docker initializes /data with the non-root app ownership
+      # from the image. To use a host directory instead, chown it to 1654:1654.
+      - toyota-data:/data
     env_file:
       - .env
     environment:
@@ -31,3 +33,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  toyota-data:

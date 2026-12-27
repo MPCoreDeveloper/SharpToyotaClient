@@ -1,12 +1,15 @@
 # Sharp Toyota Dashboard — Home Assistant app
 
-The same container image as `docker compose`, packaged as a Home Assistant app (formerly called an
-add-on). The app writes its options to `/data/options.json`; the application reads that file directly
+The same dashboard as `docker compose`, packaged as a Home Assistant app (formerly called an add-on)
+with a small `/data`-ownership wrapper. The app writes its options to `/data/options.json`; the
+application reads that file directly
 (environment variables, when present, still win), so no s6-overlay or bashio scripts are required.
 
 [![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMPCoreDeveloper%2FSharpToyotaClient)
 
-Published image: `ghcr.io/mpcoredeveloper/sharp-toyota-dashboard` (public, multi-arch amd64/arm64).
+Published image: `ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon` (public, multi-arch
+amd64/arm64). It is the Home Assistant variant of the main dashboard image and adds the root-to-`app`
+entrypoint needed for the Supervisor's root-owned `/data` bind mount.
 The app uses **Home Assistant ingress**: the UI appears under **Open Web UI** and can be pinned to the
 sidebar. No host port is exposed by default, so Home Assistant handles authentication.
 

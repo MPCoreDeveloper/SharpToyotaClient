@@ -5,7 +5,7 @@ description: >-
   EV-first, self-hosted Toyota Connected Services dashboard (Blazor + SharpCoreDB) with SOC-based
   energy accounting, charging-loss analysis and automatic Home Assistant MQTT discovery.
 url: https://github.com/MPCoreDeveloper/SharpToyotaClient/tree/master/toyota_dashboard
-image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard
+image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon
 arch:
   - amd64
   - aarch64

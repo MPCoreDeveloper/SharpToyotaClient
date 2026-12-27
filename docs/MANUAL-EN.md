@@ -254,7 +254,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./data:/data
+      - toyota-data:/data
     env_file:
       - .env
     environment:
@@ -270,7 +270,13 @@ services:
       start_period: 25s
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  toyota-data:
 ```
+
+The named volume keeps the non-root ownership from the image. For a host directory, `chown` it to
+`1654:1654` first.
 
 `.env`:
 
@@ -310,9 +316,9 @@ Then open <http://localhost:8080>.
    (`mqtt_host: core-mosquitto` for the Mosquitto app).
 5. Start the app and click **Open Web UI**. Enable **Show in sidebar** for a permanent entry.
 
-The app uses the same multi-arch image and reads `/data/options.json`; environment variables still win
-from the app options. The web UI runs through **Home Assistant ingress**, so no host port is exposed by
-default and `dashboard_password` can stay empty. The optional `8080/tcp` port is off by default; set a
+The app uses a Home Assistant variant of the same multi-arch image and reads `/data/options.json`;
+environment variables still win from the app options. The web UI runs through **Home Assistant ingress**,
+so no host port is exposed by default and `dashboard_password` can stay empty. The optional `8080/tcp` port is off by default; set a
 dashboard password before enabling it. Backups use `backup: cold` for a consistent database. See
 [HOME_ASSISTANT.md](HOME_ASSISTANT.md) and [`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOCS.md)
 for all options and topics.

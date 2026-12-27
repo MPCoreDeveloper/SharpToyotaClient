@@ -20,6 +20,7 @@ RUN dotnet publish src/SharpToyotaClient.Dashboard/SharpToyotaClient.Dashboard.c
 
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+ARG RUNTIME_USER=app
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
@@ -34,10 +35,11 @@ COPY --from=build --chown=app:app /app/publish ./
 COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/docker-entrypoint.sh
 
-# The entrypoint repairs /data ownership as root and immediately drops to `app`
-# with setpriv (provided by util-linux in the runtime image).
-# A bind-mounted /data (Docker Compose and Home Assistant) is root-owned; keeping
-# USER app here would make the first database write fail.
+# The default image is non-root. Home Assistant bind-mounts /data as root, so its
+# separate image is built with RUNTIME_USER=root; docker-entrypoint.sh then repairs
+# /data and drops back to `app` with setpriv. Named volumes initialized from this
+# image already carry app:app ownership for the default non-root image.
+USER ${RUNTIME_USER}
 VOLUME ["/data"]
 EXPOSE 8080
 

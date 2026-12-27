@@ -159,7 +159,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./data:/data
+      - toyota-data:/data
     env_file:
       - .env
     environment:
@@ -167,7 +167,13 @@ services:
       HOMEASSISTANT__MQTT__PORT: "1883"
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  toyota-data:
 ```
+
+The named volume is initialized with the image's non-root `app` ownership. When you prefer a host
+directory, give it to UID/GID `1654:1654` before starting the container.
 
 See [DOCKER.md](DOCKER.md) for backup, upgrades and reverse proxy notes, and
 [HOME_ASSISTANT.md](HOME_ASSISTANT.md) for the entity/topic reference.

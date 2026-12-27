@@ -66,3 +66,34 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh api --method PATCH /user/packages/container/sharp-toyota-dashboard -f visibility=public
+
+      - name: Home Assistant image metadata
+        id: addon-meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=sha,prefix=sha-
+
+      - name: Build and push the Home Assistant image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # Home Assistant bind-mounts /data as root. This image keeps the same
+          # entrypoint but starts as root so it can chown /data and drop to app.
+          build-args: RUNTIME_USER=root
+          tags: ${{ steps.addon-meta.outputs.tags }}
+          labels: ${{ steps.addon-meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Make the Home Assistant GHCR package public
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api --method PATCH /user/packages/container/sharp-toyota-dashboard-addon -f visibility=public

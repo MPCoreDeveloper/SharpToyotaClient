@@ -294,8 +294,8 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 - Platforms: `linux/amd64`, `linux/arm64` (Raspberry Pi 4/5, NAS, mini-PC)
 - Index digest: `sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32`
 - Built and pushed by `.github/workflows/container.yml` (Buildx + QEMU, GHCR, public package)
-- Runs the app as non-root `app` after a short `/data` ownership fix, listens on `8080`, persists only
-  `/data`, built-in health check
+- Runs as non-root `app` by default (the Home Assistant image briefly fixes `/data` ownership and
+  drops to `app`), listens on `8080`, persists only `/data`, built-in health check
 
 
 ## 🛠️ Requirements

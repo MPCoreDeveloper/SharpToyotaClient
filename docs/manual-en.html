@@ -822,7 +822,7 @@ The package is public; no registry login is needed to run it.</p>
     ports:
       - &quot;8080:8080&quot;
     volumes:
-      - ./data:/data
+      - toyota-data:/data
     env_file:
       - .env
     environment:
@@ -838,7 +838,12 @@ The package is public; no registry login is needed to run it.</p>
       start_period: 25s
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  toyota-data:
 </code></pre>
+<p>The named volume keeps the non-root ownership from the image. For a host directory, <code>chown</code> it to
+<code>1654:1654</code> first.</p>
 <p><code>.env</code>:</p>
 <pre><code class="language-env">TOYOTA_USERNAME=you@example.com
 TOYOTA_PASSWORD=your-password
@@ -871,9 +876,9 @@ stays outside the data volume. Keep that password safe: without it the database 
    (<code>mqtt_host: core-mosquitto</code> for the Mosquitto app).</li>
 <li>Start the app and click <strong>Open Web UI</strong>. Enable <strong>Show in sidebar</strong> for a permanent entry.</li>
 </ol>
-<p>The app uses the same multi-arch image and reads <code>/data/options.json</code>; environment variables still win
-from the app options. The web UI runs through <strong>Home Assistant ingress</strong>, so no host port is exposed by
-default and <code>dashboard_password</code> can stay empty. The optional <code>8080/tcp</code> port is off by default; set a
+<p>The app uses a Home Assistant variant of the same multi-arch image and reads <code>/data/options.json</code>;
+environment variables still win from the app options. The web UI runs through <strong>Home Assistant ingress</strong>,
+so no host port is exposed by default and <code>dashboard_password</code> can stay empty. The optional <code>8080/tcp</code> port is off by default; set a
 dashboard password before enabling it. Backups use <code>backup: cold</code> for a consistent database. See
 <a href="HOME_ASSISTANT.md">HOME_ASSISTANT.md</a> and <a href="../toyota_dashboard/DOCS.md"><code>toyota_dashboard/DOCS.md</code></a>
 for all options and topics.</p>

@@ -23,6 +23,9 @@ Every push to `master` that touches the dashboard sources builds and publishes a
 docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 ```
 
+The Home Assistant variant is published separately as
+`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon` with the same tags.
+
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build from `master` |
@@ -42,9 +45,11 @@ is disabled by default. See [`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOC
 ## What the image is
 
 - Multi-stage build: `mcr.microsoft.com/dotnet/sdk:11.0` → `mcr.microsoft.com/dotnet/aspnet:11.0`.
-- Starts a minimal root entrypoint that repairs bind-mounted `/data` ownership, then `exec`s the
-  application as the built-in non-root `app` user (UID 1654). This keeps Compose bind mounts and the
-  Home Assistant `/data` mount writable without running the app as root.
+- The default image runs as the built-in non-root `app` user (UID 1654). Compose uses a named volume,
+  which Docker initializes with that ownership.
+- The separate Home Assistant image (`sharp-toyota-dashboard-addon`) starts a minimal root entrypoint
+  only to repair the Supervisor's bind-mounted `/data`, then `exec`s the application as `app` with
+  `setpriv`. The application process is unprivileged there too.
 - Listens on **8080** (`ASPNETCORE_HTTP_PORTS`), no HTTPS inside the container — terminate TLS in your
   reverse proxy (Caddy, Traefik, nginx, Home Assistant ingress).
 - Health check runs `dotnet SharpToyotaClient.Dashboard.dll --healthcheck`, which performs one

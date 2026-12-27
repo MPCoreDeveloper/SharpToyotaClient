@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Home Assistant app** — the repository is a ready-to-add app repository with ingress, a `/healthz`
   watchdog, `backup: cold`, MQTT service discovery and English/Dutch option translations. The Blazor
   UI now honours `X-Forwarded-Prefix` and the legacy `X-Ingress-Path`, so links, redirects and SignalR
-  work below `/api/hassio_ingress/<token>/`.
+  work below `/api/hassio_ingress/<token>/`. A dedicated `sharp-toyota-dashboard-addon` image repairs
+  the Supervisor's bind-mounted `/data` and then drops to the non-root `app` user.
 - **EV-first dashboard** — fuel/ICE fields are gone from the overview, JSON API, CSV and Home
   Assistant discovery. The dashboard now tracks state of charge, charging and energy only.
 - **Energy page (`/energy`)** — kWh accounting derived from SOC: consumption in kWh/100 km,
