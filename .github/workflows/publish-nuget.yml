@@ -1,0 +1,116 @@
+name: Publish NuGet package
+
+# Publishes the SharpToyotaClient library to nuget.org with Trusted Publishing (OIDC).
+# No long-lived API key is stored: NuGet/login exchanges the GitHub OIDC token for a
+# short-lived (1 hour, single-use) key right before the push.
+#
+# The nuget.org trusted publishing policy is bound to this file name, so renaming the
+# file invalidates the policy. Keep it at .github/workflows/publish-nuget.yml.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version to publish (default: <Version> from the library csproj)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: nuget-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Resolve package version
+        id: version
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/SharpToyotaClient/SharpToyotaClient.csproj | head -n1)
+          fi
+          if [ -z "${VERSION}" ]; then
+            echo "::error::Could not determine the package version."
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Resolved version: ${VERSION}"
+
+      - name: Check whether the version already exists on nuget.org
+        id: exists
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          PACKAGE_ID="sharptoyotaclient"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://api.nuget.org/v3-flatcontainer/${PACKAGE_ID}/${VERSION,,}/${PACKAGE_ID}.${VERSION,,}.nupkg")
+          echo "HTTP ${STATUS} for ${VERSION}"
+          if [ "${STATUS}" = "200" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::SharpToyotaClient ${VERSION} is already published; the push will be skipped."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pack
+        if: steps.exists.outputs.exists == 'false'
+        run: >
+          dotnet pack src/SharpToyotaClient/SharpToyotaClient.csproj
+          --configuration Release
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:PackageOutputPath=${{ github.workspace }}/artifacts
+          --nologo
+
+      - name: NuGet login (OIDC → short-lived API key)
+        if: steps.exists.outputs.exists == 'false'
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          # nuget.org account that owns the package. Override with a repository variable
+          # (NUGET_USER) if the profile name differs — the workflow file name must stay
+          # the same for the trusted publishing policy to keep matching.
+          user: ${{ vars.NUGET_USER || 'MPCoreDeveloper' }}
+
+      - name: Push to nuget.org
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          # Both the package and its symbols package carry the same version.
+          dotnet nuget push "artifacts/*.nupkg" \
+            --api-key "${NUGET_API_KEY}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+          shopt -s nullglob
+          SYMBOLS=(artifacts/*.snupkg)
+          if [ ${#SYMBOLS[@]} -gt 0 ]; then
+            dotnet nuget push "${SYMBOLS[@]}" \
+              --api-key "${NUGET_API_KEY}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          fi
+
+      - name: Upload the package as a workflow artifact
+        if: steps.exists.outputs.exists == 'false'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SharpToyotaClient-${{ steps.version.outputs.version }}
+          path: artifacts/*
+          if-no-files-found: error

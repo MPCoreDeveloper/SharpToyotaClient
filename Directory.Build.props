@@ -9,7 +9,12 @@
     <LangVersion>15.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <TargetFramework Condition="'$(TargetFramework)' == ''">net11.0</TargetFramework>
+    <!-- No TargetFramework fallback here on purpose: Directory.Build.props is imported before the
+         project body, so $(TargetFrameworks) is still empty at this point. A fallback would set
+         TargetFramework=net11.0 for multi-targeted projects as well, turning the outer build into a
+         single-target build while `dotnet pack` still packs every $(TargetFrameworks) entry
+         (NU5026: "file ... net10.0\SharpToyotaClient.dll ... not found on disk"). Every project
+         declares its own TargetFramework(s) instead. -->
 
     <!-- Reproducible builds + debuggable packages -->
     <Deterministic>true</Deterministic>

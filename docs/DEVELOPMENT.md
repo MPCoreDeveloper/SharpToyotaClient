@@ -132,6 +132,49 @@ The published image is built by `.github/workflows/container.yml` on every push 
 the dashboard sources. It builds `linux/amd64` + `linux/arm64`, pushes `latest`, the csproj version and
 `sha-<commit>` to GHCR, and makes the package public.
 
+## NuGet package
+
+The client library is packed from `src/SharpToyotaClient/SharpToyotaClient.csproj` and published to
+nuget.org by `.github/workflows/publish-nuget.yml` using **NuGet Trusted Publishing** (GitHub OIDC).
+There is no `NUGET_API_KEY` secret: `NuGet/login@v1` exchanges the GitHub OIDC token for a
+short-lived key (valid one hour, single use) immediately before the push.
+
+nuget.org trusted publishing policy for package `SharpToyotaClient`:
+
+| Field | Value |
+|-------|-------|
+| Publisher | GitHub Actions |
+| Repository owner | `MPCoreDeveloper` |
+| Repository | `SharpToyotaClient` |
+| Workflow file | `publish-nuget.yml` — the **file name only**; renaming breaks the policy |
+| Environment | none |
+
+Pack locally:
+
+```bash
+dotnet pack src/SharpToyotaClient/SharpToyotaClient.csproj -c Release -p:Version=2.0.1
+```
+
+Publish by hand (workflow dispatch, optional explicit version):
+
+```bash
+gh workflow run publish-nuget.yml
+gh workflow run publish-nuget.yml -f version=2.0.1
+```
+
+The workflow is idempotent: if the version already exists on nuget.org it logs a notice and skips
+the push, so re-running a release never fails. It publishes the `.nupkg` and the `.snupkg`
+(symbols), and uploads both as a workflow artifact.
+
+Notes:
+
+- The library multi-targets `net10.0;net11.0`, so `dotnet pack` builds both assets on every publish.
+- Never add a `TargetFramework` fallback to `Directory.Build.props`: that file is imported before the
+  project body, where `$(TargetFrameworks)` is still empty, so the outer build would collapse to a
+  single TFM while `dotnet pack` still packs every `$(TargetFrameworks)` entry (`NU5026`).
+- The nuget.org profile name defaults to `MPCoreDeveloper`; set the repository variable `NUGET_USER`
+  to override it without touching the workflow.
+
 ## Conventions
 
 - Async all the way; `CancellationToken` on I/O.

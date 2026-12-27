@@ -45,6 +45,10 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard
+          labels: |
+            org.opencontainers.image.title=Sharp Toyota Dashboard
+            org.opencontainers.image.description=EV-first Toyota dashboard: kWh/100 km, measured or estimated charging loss, energy budget, charging curves, 16 bZ4X/C-HR+ presets, MQTT/Home Assistant discovery, five UI languages, WCAG themes.
+            org.opencontainers.image.documentation=https://github.com/MPCoreDeveloper/SharpToyotaClient#readme
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.version.outputs.version }}
@@ -73,6 +77,10 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon
+          labels: |
+            org.opencontainers.image.title=Sharp Toyota Dashboard (Home Assistant app)
+            org.opencontainers.image.description=Home Assistant app image for the EV-first Toyota dashboard: ingress UI, MQTT discovery, 16 bZ4X/C-HR+ presets, kWh/100 km and charging-loss accounting, five UI languages.
+            org.opencontainers.image.documentation=https://github.com/MPCoreDeveloper/SharpToyotaClient/blob/master/toyota_dashboard/DOCS.md
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.version.outputs.version }}

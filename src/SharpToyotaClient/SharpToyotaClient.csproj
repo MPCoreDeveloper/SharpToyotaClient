@@ -17,12 +17,12 @@
     <Company>MPCoreDeveloper</Company>
     <Product>Sharp Toyota Client</Product>
     <Description>
-      A .NET 11 / C# 15 client library for the Toyota MyT (My Toyota) Connected Services API.
+      A .NET 10 / .NET 11 client library for the Toyota MyT (My Toyota) Connected Services API.
       Supports vehicle status, EV/battery data, remote climate control, lock status,
       trip history, notifications, telemetry and more.
       Includes first-class dependency injection support via AddToyotaClient().
     </Description>
-    <PackageTags>toyota;mytoyota;api-client;dotnet;dotnet11;csharp15;ev;connected-car;iot;opentelemetry;aspnetcore</PackageTags>
+    <PackageTags>toyota;mytoyota;api-client;dotnet;dotnet10;dotnet11;csharp15;ev;connected-car;iot;opentelemetry;aspnetcore</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/MPCoreDeveloper/SharpToyotaClient</PackageProjectUrl>
     <RepositoryUrl>https://github.com/MPCoreDeveloper/SharpToyotaClient</RepositoryUrl>

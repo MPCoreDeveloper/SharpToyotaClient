@@ -15,6 +15,17 @@ The repository also ships **SharpToyotaDashboard**: a self-hosted Blazor dashboa
 app) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
 file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/SafeWebCore).
 
+**Library (NuGet):**
+
+```bash
+dotnet add package SharpToyotaClient
+```
+
+The package is multi-targeted (`net10.0` + `net11.0`) and is published by
+[`.github/workflows/publish-nuget.yml`](.github/workflows/publish-nuget.yml) with **NuGet Trusted
+Publishing** (GitHub OIDC): no long-lived API key is stored anywhere, the workflow exchanges a
+short-lived key right before the push.
+
 [![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMPCoreDeveloper%2FSharpToyotaClient)
 
 **Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.4.0.pdf) ·
@@ -86,17 +97,37 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
   Toyota Dashboard** and open it from the sidebar. See
   [`toyota_dashboard/DOCS.md`](toyota_dashboard/DOCS.md).
 
-### bZ4X example profile
+### Toyota EV profiles (16 presets)
 
-| Property | Default | Used for |
-|----------|---------|----------|
-| Usable battery | **64.0 kWh** | every kWh/loss/cost calculation |
-| Gross battery | 71.4 kWh | reference only |
-| Reference consumption | **18.3 kWh/100 km** | period comparison |
-| Max AC / DC | 11 kW (3-phase) / 150 kW | session context, DC taper |
+Pick the exact car per VIN in **Settings → EV energy**. `Automatic` matches the model name the
+Toyota API returns; every other preset is chosen manually. Usable capacity drives every kWh, loss
+and cost calculation and stays editable for a calibrated value.
 
-Choose a 1-phase, Launch Edition, facelift, Touring or C-HR+ preset in Settings when the car differs;
-the usable capacity stays editable for a calibrated value.
+| Preset key | Car | Usable | Gross | kWh/100 km | AC | DC |
+|---|---|---:|---:|---:|---|---:|
+| `bz4x` *(auto)* | bZ4X 2022–2024 | 64.0 | 71.4 | 18.3 | 11 kW · 3-phase | 150 kW |
+| `bz4x-touring` *(auto)* | bZ4X Touring 2026 | 71.0 | 74.7 | 17.8 | 11 kW · 3-phase | 150 kW |
+| `chrplus` *(auto)* | C-HR+ 2026 | 54.0 | 57.7 | 16.6 | 11 kW · 3-phase | 150 kW |
+| `bz4x-2022-1phase` | bZ4X 2022–2024 · early cars | 64.0 | 71.4 | 18.3 | 6.6 kW · 1-phase | 150 kW |
+| `bz4x-2022-launch-edition` | bZ4X 2022 Launch Edition · 20" · glass roof | 64.0 | 71.4 | **19.4** | 6.6 kW · 1-phase | 150 kW |
+| `bz4x-2022-launch-edition-3phase` | same trim, 3-phase charger | 64.0 | 71.4 | **19.4** | 11 kW · 3-phase | 150 kW |
+| `bz4x-2022-awd` | bZ4X 2022–2024 AWD | 64.0 | 71.4 | 18.6 | 11 kW · 3-phase | 150 kW |
+| `bz4x-2025-577` | bZ4X 2025+ · 57.7 kWh | 54.0 | 57.7 | 17.7 | 11 kW · 3-phase | 150 kW |
+| `bz4x-2025-731-11` | bZ4X 2025+ · 73.1 kWh | 69.0 | 73.1 | 17.9 | 11 kW · 3-phase | 150 kW |
+| `bz4x-2025-731-22` | bZ4X 2025+ · 73.1 kWh · high grade | 69.0 | 73.1 | 17.9 | 22 kW · 3-phase | 150 kW |
+| `bz4x-2025-awd-22` | bZ4X 2025+ AWD · 73.1 kWh | 69.0 | 73.1 | 18.4 | 22 kW · 3-phase | 150 kW |
+| `bz4x-touring-awd-22` | bZ4X Touring 2026 AWD | 71.0 | 74.7 | 18.4 | 22 kW · 3-phase | 150 kW |
+| `chrplus-577` | C-HR+ · 57.7 kWh | 54.0 | 57.7 | 16.6 | 11 kW · 3-phase | 150 kW |
+| `chrplus-77-11` | C-HR+ · 77 kWh | 72.0 | 77.0 | 16.7 | 11 kW · 3-phase | 150 kW |
+| `chrplus-77-22` | C-HR+ · 77 kWh · high grade | 72.0 | 77.0 | 16.7 | 22 kW · 3-phase | 150 kW |
+| `chrplus-77-awd-22` | C-HR+ AWD · 77 kWh | 72.0 | 77.0 | 18.7 | 22 kW · 3-phase | 150 kW |
+
+Two things people ask about:
+
+- **There is no 64 kWh *gross* bZ4X.** 64 kWh is the usable part of the 71.4 kWh pack; a 64 kWh
+  gross preset would make every kWh, loss and cost figure wrong.
+- **Toyota does not offer a 2-phase charger.** It is 6.6 kW single-phase or 11/22 kW three-phase.
+  Using two phases of a three-phase supply is a wallbox decision, not a car profile.
 
 Docs: [Dashboard](docs/DASHBOARD.md) · [Dashboard API](docs/DASHBOARD-API.md) ·
 [Architecture](docs/DASHBOARD-ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) ·

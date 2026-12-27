@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **NuGet publishing with Trusted Publishing (OIDC)** — `.github/workflows/publish-nuget.yml` packs
+  `SharpToyotaClient` and publishes it with a short-lived key obtained by `NuGet/login@v1`, so no
+  `NUGET_API_KEY` secret exists. The job is idempotent (skips versions that are already on
+  nuget.org) and uploads the `.nupkg`/`.snupkg` as workflow artifacts.
+- **Full preset documentation** — all 16 bZ4X/C-HR+ profiles are now tabulated in the README, the
+  Home Assistant app README and the manuals — including the clarification that 64 kWh is *usable*
+  (71.4 kWh gross) and that Toyota offers 1-phase 6.6 kW or 3-phase 11/22 kW, never 2-phase.
+
+### Fixed
+
+- **`dotnet pack` of the multi-targeted library (NU5026)** — `Directory.Build.props` set a
+  `TargetFramework` fallback before the project body was evaluated. The outer build then collapsed to
+  `net11.0` while `pack` still expected the `net10.0` output. The fallback is gone; every project
+  declares its own TFM, and packing builds both assets again.
+
 ### Fixed
 
 - **Toyota gateway headers are now enforced by tests (issue #1)** — `MyToyotaClient.CreateRequest`
