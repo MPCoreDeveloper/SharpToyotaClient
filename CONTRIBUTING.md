@@ -29,8 +29,9 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - Visual Studio 2026, VS Code, or JetBrains Rider
+- Docker for container checks; Python 3 + Chrome/Edge for the PDF manual
 
 ### Building
 
@@ -38,6 +39,13 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 git clone https://github.com/<your-username>/SharpToyotaClient.git
 cd SharpToyotaClient
 dotnet build SharpToyotaClient.slnx
+```
+
+### Dashboard tests and docs
+
+```bash
+dotnet test tests/SharpToyotaClient.Dashboard.Tests
+python scripts/build-manual.py   # regenerates the Dutch PDF manual
 ```
 
 ### Running Tests
@@ -82,7 +90,7 @@ dotnet test
 3. **Keep it focused** — One PR per feature or fix
 4. **Follow conventions** — Match the existing code style
 5. **Add tests** — All new public API methods need at least one test
-6. **Update docs** — Update `docs/api-reference.md` if you add new methods
+6. **Update docs** — Update `docs/` and `docs/MANUAL.md` (and regenerate the PDF) when behaviour changes
 7. **Ensure build passes** — Run `dotnet build` and `dotnet test` before submitting
 8. **Write a clear description** — Explain what, why, and how
 
@@ -91,13 +99,13 @@ dotnet test
 - [ ] Code compiles without warnings
 - [ ] New/changed public methods have XML documentation
 - [ ] Tests added for new functionality
-- [ ] `docs/api-reference.md` updated if API surface changed
+- [ ] `docs/` and `docs/MANUAL.md` updated; PDF regenerated if user-facing
 - [ ] No secrets, credentials, or personal data in the code
 - [ ] Follows existing naming conventions
 
 ## Coding Standards
 
-- **Target Framework:** .NET 10 / C# 14
+- **Target Framework:** .NET 11 / C# 15
 - **Async all the way** — All I/O methods must be async with `Async` suffix
 - **CancellationToken** — All async methods must accept `CancellationToken`
 - **Nullable reference types** — Enabled; use `?` for nullable types

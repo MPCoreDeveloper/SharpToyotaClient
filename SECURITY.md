@@ -41,3 +41,30 @@ This library handles authentication tokens for the Toyota Connected Services API
 3. Use short-lived tokens when possible
 4. Do not log full access tokens in production
 5. Keep the library updated to the latest version
+
+## Dashboard security model
+
+The self-hosted dashboard (`src/SharpToyotaClient.Dashboard`) adds:
+
+- **Encrypted storage** — SharpCoreDB AES-256-GCM; the master password comes from
+  `SHARPCOREDB_PASSWORD`, the add-on option, a generated `master.key`, or the unlock screen. The app never
+  silently runs unencrypted.
+- **Layered secrets** — Toyota and MQTT passwords get an extra AES-256-GCM layer (PBKDF2-SHA256,
+  210,000 iterations, per-install salt) on top of the database encryption. They are never logged, never
+  rendered back and never returned by the JSON API.
+- **Locked mode** — without a key the API answers `423`; only `/unlock`, `/login`, `/healthz`, `/auth/*`
+  and static assets are reachable.
+- **Web hardening** — SafeWebCore Blazor/WebSocket preset: nonce-based CSP, HSTS, frame-ancestors and A+
+  headers. No third-party assets except optional OpenStreetMap tiles (`MAP_TILES=false` removes them).
+- **Optional login** — `DASHBOARD_PASSWORD` enables a cookie login for UI and API; unset means "trusted
+  network only" and the UI says so.
+- **Opt-in remote control** — lock/unlock/climate/charge commands require `ENABLE_REMOTE_COMMANDS=true`
+  and a UI confirmation; every run is audited in `sync_runs`.
+- **MQTT inputs** — `input/*` payloads are numeric only and invalid values are ignored/logged. The JSON
+  dump contains location and energy; use a trusted broker.
+- **No hidden telemetry** — the only outbound traffic is Toyota, your MQTT broker and (optionally) OSM
+  tiles.
+
+If you expose the dashboard publicly, put it behind TLS and enable `DASHBOARD_PASSWORD`. Do not publish
+the MQTT JSON dump to a public broker.
+

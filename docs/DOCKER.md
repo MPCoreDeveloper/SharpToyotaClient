@@ -1,5 +1,9 @@
 # Docker deployment
 
+> New to the project? Read the [Dutch manual](MANUAL.md) or the
+> [PDF](SharpToyotaDashboard-Manual-1.2.0.pdf) first. Configuration reference:
+> [CONFIGURATION.md](CONFIGURATION.md).
+
 ## Quick start
 
 ```bash

@@ -1,0 +1,141 @@
+# Configuration reference
+
+All runtime configuration for `SharpToyotaClient.Dashboard`. Values come from (highest priority first):
+
+```text
+Settings saved in the encrypted database
+    > environment variables
+        > Home Assistant add-on options (/data/options.json)
+            > appsettings.json
+```
+
+Toyota credentials saved in **Settings** override the environment. Removing them falls back to the
+environment/add-on values.
+
+## Environment variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TOYOTA_USERNAME` | — | MyToyota account e-mail |
+| `TOYOTA_PASSWORD` | — | MyToyota password |
+| `TOYOTA_API_KEY` | public OneApp key | Override if Toyota rotates the public key |
+| `TOYOTA_TIMEOUT_SECONDS` | `60` | Toyota HTTP timeout |
+| `DASHBOARD_DATA_DIR` | `/data` | Database, token cache, `master.key` |
+| `SHARPCOREDB_PASSWORD` | unset | Database master password (strongest option) |
+| `DASHBOARD_PASSWORD` | unset | Cookie login for UI + API; unset = open on trusted network |
+| `ENABLE_REMOTE_COMMANDS` | `false` | Lock/unlock, climate, `charge_now` |
+| `SYNC_INTERVAL_MINUTES` | `5` | Background poll interval |
+| `TRIP_LOOKBACK_DAYS` | `30` | Trip import window |
+| `SNAPSHOT_RETENTION_DAYS` | `365` | Snapshot/energy retention |
+| `SERVICE_INTERVAL_KM` | `15000` | Service reminder interval |
+| `EV_BATTERY_CAPACITY_KWH` | `64` | Fallback usable battery capacity |
+| `ELECTRICITY_PRICE_PER_KWH` | `0.30` | Price for session/per-100-km cost |
+| `EV_AC_EFFICIENCY` | `88` | AC efficiency (%) when no meter reading exists |
+| `EV_DC_EFFICIENCY` | `95` | DC efficiency (%) when no meter reading exists |
+| `ENERGY_LOOKBACK_DAYS` | `90` | Snapshot window for session detection (capped at 120) |
+| `MAP_TILES` | `true` | OpenStreetMap tiles under trip routes |
+| `HOMEASSISTANT__MQTT__HOST` | unset | Broker host; empty disables MQTT |
+| `HOMEASSISTANT__MQTT__PORT` | `1883` | Broker port |
+| `HOMEASSISTANT__MQTT__USERNAME` | unset | Broker username |
+| `HOMEASSISTANT__MQTT__PASSWORD` | unset | Broker password |
+| `HOMEASSISTANT__MQTT__DISCOVERY_PREFIX` | `homeassistant` | Home Assistant discovery prefix |
+| `HOMEASSISTANT__MQTT__BASE_TOPIC` | `toyota` | State/dump topic prefix |
+| `TZ` | host | Local time display |
+| `ASPNETCORE_HTTP_PORTS` | `8080` | Container listen port |
+| `TOYOTA_CREDENTIALS_DIR` | unset | Development-only credential folder |
+
+## Home Assistant add-on options
+
+```yaml
+toyota_username: ""
+toyota_password: ""
+database_password: ""
+dashboard_password: ""
+enable_remote_commands: false
+sync_interval_minutes: 5
+trip_lookback_days: 30
+snapshot_retention_days: 365
+service_interval_km: 15000
+ev_battery_capacity_kwh: 64
+electricity_price_per_kwh: 0.30
+ev_ac_efficiency: 88
+ev_dc_efficiency: 95
+energy_lookback_days: 90
+mqtt_host: ""
+mqtt_port: 1883
+mqtt_username: ""
+mqtt_password: ""
+mqtt_discovery_prefix: homeassistant
+```
+
+The add-on reads `/data/options.json` directly; no s6-overlay or bashio is involved.
+
+## Settings in the dashboard
+
+| Page | Values |
+|------|--------|
+| Toyota account | e-mail/password (encrypted with an extra AES-GCM layer) |
+| Home Assistant MQTT | host, port, user, password, discovery prefix, base topic |
+| EV energy | usable capacity **per vehicle**, price, AC/DC efficiency |
+| Runtime | read-only: paths, key origin, intervals, retention, command state |
+
+Per-vehicle capacity is stored as `energy.capacity_kwh.<VIN>`; a global default lives under
+`energy.capacity_kwh.default`. Price and efficiency use `energy.price_per_kwh`,
+`energy.ac_efficiency_pct` and `energy.dc_efficiency_pct`.
+
+## Storage and retention
+
+| Data | Retention |
+|------|-----------|
+| Snapshots | `SNAPSHOT_RETENTION_DAYS` (365) |
+| Sync runs | 30 days |
+| Charging sessions, meter readings, ambient temperatures | same as snapshot retention |
+| Trips and routes | forever (small) |
+| Session meter overrides | kept |
+
+At a 5-minute interval one vehicle produces ~288 snapshots/day (~105k/year). Increase the interval or
+lower retention on small disks. The single-file SharpCoreDB layout has no physical indexes, so every
+repository query is bounded per vehicle with a `LIMIT`; see
+[docs/DASHBOARD.md](DASHBOARD.md#why-every-query-is-bounded).
+
+## Tuning
+
+| Situation | Recommendation |
+|-----------|----------------|
+| Raspberry Pi / NAS | `SYNC_INTERVAL_MINUTES=10`, retention 365 |
+| Energy analysis only | `ENERGY_LOOKBACK_DAYS=90`, `MAP_TILES=false` |
+| Toyota rate limits | 10–15 minute interval; never wake in background |
+| Two cars | one account; set capacity per VIN |
+| Dynamic tariff | publish `toyota/<vin>/input/electricity_price` |
+| Public exposure | set `DASHBOARD_PASSWORD`, terminate TLS in a reverse proxy |
+
+## Precedence examples
+
+- Saved Toyota credentials in Settings win from `TOYOTA_USERNAME`/`TOYOTA_PASSWORD`.
+- A per-vehicle capacity wins from the bZ4X profile and `EV_BATTERY_CAPACITY_KWH`.
+- An MQTT electricity price updates `energy.price_per_kwh` in the database and wins from the env value.
+- Environment variables always win from add-on options, which win from `appsettings.json`.
+
+## Docker compose example
+
+```yaml
+services:
+  toyota-dashboard:
+    image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+    container_name: toyota-dashboard
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      HOMEASSISTANT__MQTT__HOST: mosquitto
+      HOMEASSISTANT__MQTT__PORT: "1883"
+    security_opt:
+      - no-new-privileges:true
+```
+
+See [DOCKER.md](DOCKER.md) for backup, upgrades and reverse proxy notes, and
+[HOME_ASSISTANT.md](HOME_ASSISTANT.md) for the entity/topic reference.

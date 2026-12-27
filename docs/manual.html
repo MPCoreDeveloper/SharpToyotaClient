@@ -1,0 +1,2582 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharpToyotaDashboard - Installatie- en gebruikershandleiding v1.2.0</title>
+<meta name="author" content="MPCoreDeveloper">
+<meta name="description" content="Installatie- en gebruikershandleiding voor SharpToyotaDashboard, een EV-first Toyota-dashboard met bZ4X-profiel, laadverliesanalyse en Home Assistant MQTT.">
+<style>
+/* Print stylesheet for the SharpToyotaDashboard manual (A4, Chrome headless). */
+:root {
+  --red: #d40f28;
+  --red-dark: #8f0a1b;
+  --ink: #101827;
+  --muted: #5b6b82;
+  --line: #d9e0ea;
+  --soft: #f4f6fa;
+  --info: #1f6feb;
+}
+
+@page {
+  size: A4;
+  margin: 17mm 15mm 20mm;
+}
+
+@page :first {
+  margin: 0;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.45;
+}
+
+a { color: var(--red-dark); text-decoration: none; }
+
+p { margin: 0 0 2.2mm; }
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  line-height: 1.2;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 19pt;
+  margin: 0 0 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid var(--red);
+  page-break-before: always;
+  break-before: page;
+}
+
+main h1:first-of-type {
+  page-break-before: auto;
+  break-before: auto;
+}
+
+h2 { font-size: 13pt; margin: 6mm 0 2mm; color: var(--red-dark); }
+h3 { font-size: 10.8pt; margin: 4.5mm 0 1.5mm; }
+h4 { font-size: 9.8pt; margin: 3.5mm 0 1mm; color: var(--muted); }
+
+ul, ol { margin: 0 0 2.4mm 5mm; padding: 0; }
+li { margin: 0.6mm 0; }
+
+strong { color: var(--ink); }
+
+code {
+  font-family: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  font-size: 8.4pt;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.2mm 1mm;
+}
+
+pre {
+  background: #0f1725;
+  color: #e8eef8;
+  border-radius: 2.5mm;
+  padding: 3mm 3.5mm;
+  margin: 2mm 0 3mm;
+  font-size: 7.9pt;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 3.5mm;
+  font-size: 8.2pt;
+}
+
+thead { display: table-header-group; }
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 1.4mm 1.8mm;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+th {
+  background: #eef2f9;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+tbody tr:nth-child(even) td { background: #fafbfd; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+
+blockquote {
+  margin: 2.5mm 0;
+  padding: 2.5mm 3.5mm;
+  border-left: 3px solid var(--red);
+  background: #fff5f6;
+  color: #3a2430;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+blockquote p:last-child { margin-bottom: 0; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4mm 0;
+}
+
+/* ---------- cover ---------- */
+.cover {
+  min-height: 297mm;
+  padding: 26mm 22mm 20mm;
+  color: #fff;
+  background:
+    radial-gradient(120mm 80mm at 85% 0%, rgba(212, 15, 40, .55), transparent 65%),
+    radial-gradient(90mm 70mm at 0% 100%, rgba(31, 111, 235, .35), transparent 60%),
+    linear-gradient(160deg, #0b1220 0%, #111c30 55%, #0a101b 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-after: always;
+  break-after: page;
+}
+
+.cover .kicker {
+  color: #ff7a88;
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.cover h1 {
+  color: #fff;
+  border: 0;
+  font-size: 35pt;
+  line-height: 1.05;
+  margin: 7mm 0 4mm;
+  padding: 0;
+  page-break-before: auto;
+}
+
+.cover .subtitle {
+  color: #c9d4e5;
+  font-size: 15pt;
+  max-width: 150mm;
+  line-height: 1.35;
+}
+
+.cover .version {
+  margin-top: 6mm;
+  color: #ffb3bd;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 9.5pt;
+}
+
+.cover .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.2mm;
+  margin-top: 9mm;
+}
+
+.cover .chips span {
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .07);
+  border-radius: 999px;
+  padding: 1.3mm 3.2mm;
+  font-size: 8.2pt;
+  color: #e8eef8;
+}
+
+.cover .foot {
+  color: #8fa1bd;
+  font-size: 8.2pt;
+  line-height: 1.5;
+}
+
+.cover .foot strong { color: #e8eef8; }
+.cover .rule { height: 2px; width: 34mm; background: var(--red); margin-bottom: 6mm; }
+
+/* ---------- table of contents ---------- */
+.toc-page {
+  page-break-after: always;
+  break-after: page;
+}
+
+.toc-page h2 {
+  font-size: 20pt;
+  color: var(--ink);
+  border-bottom: 2px solid var(--red);
+  padding-bottom: 2mm;
+  margin-top: 0;
+}
+
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 3mm;
+  align-items: baseline;
+  border-bottom: 1px dotted #c8d1de;
+  padding: 0.25mm 0;
+  font-size: 8.8pt;
+  line-height: 1.3;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.toc li > ul {
+  grid-column: 1 / -1;
+  margin: 0.25mm 0 0.6mm 4mm;
+  border-bottom: 0;
+}
+
+.toc a { color: var(--ink); }
+
+.toc > ul > li.toc-l1 {
+  margin-top: 1.8mm;
+  padding-top: 0.7mm;
+  font-weight: 650;
+  font-size: 9.4pt;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc > ul > li.toc-l1:first-child { margin-top: 0; }
+
+.toc li.toc-l2 { padding-left: 2.5mm; }
+
+.toc-page-no {
+  color: var(--muted);
+  font-size: 7.8pt;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- content helpers ---------- */
+.manual-meta {
+  color: var(--muted);
+  font-size: 8.4pt;
+  margin-bottom: 4mm;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.3mm 2mm;
+  background: #eef2f9;
+  border: 1px solid var(--line);
+  font-size: 7.6pt;
+  color: var(--muted);
+}
+
+.page-break { page-break-before: always; }
+.no-break { page-break-inside: avoid; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+
+</style>
+</head>
+<body>
+<section class="cover">
+  <div>
+    <div class="kicker">EV-first Toyota dashboard</div>
+    <h1>SharpToyotaDashboard</h1>
+    <div class="subtitle">Installatie- en gebruikershandleiding</div>
+    <div class="version">v1.2.0 &middot; 27-12-2026 &middot; Nederlands</div>
+    <div class="chips">
+      <span>Laadverlies</span>
+      <span>kWh/100 km</span>
+      <span>Energiebudget</span>
+      <span>Laadcurve</span>
+      <span>Home Assistant MQTT</span>
+      <span>Toyota bZ4X</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="rule"></div>
+    <strong>Gemaakt voor EV-rijders die verder kijken dan SOC en range.</strong><br>
+    Zelf gehost in &eacute;&eacute;n container, met een versleutelde SharpCoreDB-database.<br>
+    Onofficieel communityproject, niet verbonden aan Toyota Motor Corporation.
+  </div>
+</section>
+
+<section class="toc-page">
+  <h2>Inhoud</h2>
+  <div class="toc"><ul><li class="toc-l1"><a href="#1-inleiding">1. Inleiding</a><span class="toc-page-no">5</span><ul><li class="toc-l2"><a href="#11-voor-wie">1.1 Voor wie</a><span class="toc-page-no">5</span></li><li class="toc-l2"><a href="#12-wat-het-wel-en-niet-is">1.2 Wat het wel en niet is</a><span class="toc-page-no">5</span></li><li class="toc-l2"><a href="#13-status-en-disclaimer">1.3 Status en disclaimer</a><span class="toc-page-no">5</span></li></ul></li><li class="toc-l1"><a href="#2-functies-in-een-oogopslag">2. Functies in één oogopslag</a><span class="toc-page-no">6</span><ul><li class="toc-l2"><a href="#21-ev-first-dashboard">2.1 EV-first dashboard</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#22-energie-en-laden">2.2 Energie en laden</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#23-bz4x-voorbeeldprofiel">2.3 bZ4X-voorbeeldprofiel</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#24-home-assistant-en-api">2.4 Home Assistant en API</a><span class="toc-page-no">6</span></li><li class="toc-l2"><a href="#25-operationeel">2.5 Operationeel</a><span class="toc-page-no">7</span></li></ul></li><li class="toc-l1"><a href="#3-architectuur-in-vogelvlucht">3. Architectuur in vogelvlucht</a><span class="toc-page-no">8</span><ul><li class="toc-l2"><a href="#31-componenten">3.1 Componenten</a><span class="toc-page-no">8</span></li><li class="toc-l2"><a href="#32-belangrijkste-onderdelen">3.2 Belangrijkste onderdelen</a><span class="toc-page-no">8</span></li><li class="toc-l2"><a href="#33-een-synchronisatiecyclus">3.3 Eén synchronisatiecyclus</a><span class="toc-page-no">9</span></li><li class="toc-l2"><a href="#34-waarom-sharpcoredb-en-waarom-de-warmup">3.4 Waarom SharpCoreDB en waarom de warmup?</a><span class="toc-page-no">9</span></li><li class="toc-l2"><a href="#35-caching-en-achtergrondwerk">3.5 Caching en achtergrondwerk</a><span class="toc-page-no">9</span></li></ul></li><li class="toc-l1"><a href="#4-installatie">4. Installatie</a><span class="toc-page-no">10</span><ul><li class="toc-l2"><a href="#41-vereisten">4.1 Vereisten</a><span class="toc-page-no">10</span></li><li class="toc-l2"><a href="#42-gepubliceerde-image">4.2 Gepubliceerde image</a><span class="toc-page-no">10</span></li><li class="toc-l2"><a href="#43-docker-compose">4.3 Docker Compose</a><span class="toc-page-no">10</span></li><li class="toc-l2"><a href="#44-home-assistant-add-on">4.4 Home Assistant add-on</a><span class="toc-page-no">11</span></li><li class="toc-l2"><a href="#45-reverse-proxy-en-tls">4.5 Reverse proxy en TLS</a><span class="toc-page-no">12</span></li><li class="toc-l2"><a href="#46-eerste-start">4.6 Eerste start</a><span class="toc-page-no">12</span></li></ul></li><li class="toc-l1"><a href="#5-eerste-configuratie">5. Eerste configuratie</a><span class="toc-page-no">13</span><ul><li class="toc-l2"><a href="#51-toyota-account">5.1 Toyota-account</a><span class="toc-page-no">13</span></li><li class="toc-l2"><a href="#52-database-en-master-key">5.2 Database en master key</a><span class="toc-page-no">13</span></li><li class="toc-l2"><a href="#53-ev-instellingen">5.3 EV-instellingen</a><span class="toc-page-no">13</span></li><li class="toc-l2"><a href="#54-mqtt-en-home-assistant">5.4 MQTT en Home Assistant</a><span class="toc-page-no">14</span></li><li class="toc-l2"><a href="#55-remote-commands-optioneel-en-risicovol">5.5 Remote commands (optioneel en risicovol)</a><span class="toc-page-no">14</span></li></ul></li><li class="toc-l1"><a href="#6-het-dashboard-gebruiken">6. Het dashboard gebruiken</a><span class="toc-page-no">15</span><ul><li class="toc-l2"><a href="#61-overzicht">6.1 Overzicht (/)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#62-energie-energy">6.2 Energie (/energy)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#63-ritten-trips">6.3 Ritten (/trips)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#64-statistieken-statistics">6.4 Statistieken (/statistics)</a><span class="toc-page-no">15</span></li><li class="toc-l2"><a href="#65-instellingen-settings">6.5 Instellingen (/settings)</a><span class="toc-page-no">16</span></li><li class="toc-l2"><a href="#66-login-en-unlock">6.6 Login en unlock</a><span class="toc-page-no">16</span></li></ul></li><li class="toc-l1"><a href="#7-het-energiemodel">7. Het energiemodel</a><span class="toc-page-no">17</span><ul><li class="toc-l2"><a href="#71-wat-toyota-wel-en-niet-levert">7.1 Wat Toyota wel en niet levert</a><span class="toc-page-no">17</span></li><li class="toc-l2"><a href="#72-laadsessies-detecteren">7.2 Laadsessies detecteren</a><span class="toc-page-no">17</span></li><li class="toc-l2"><a href="#73-laadverlies-gemeten-of-geschat">7.3 Laadverlies: gemeten of geschat</a><span class="toc-page-no">17</span></li><li class="toc-l2"><a href="#74-rekenvoorbeeld-bz4x">7.4 Rekenvoorbeeld (bZ4X)</a><span class="toc-page-no">18</span></li><li class="toc-l2"><a href="#75-energie-per-rit">7.5 Energie per rit</a><span class="toc-page-no">18</span></li><li class="toc-l2"><a href="#76-het-energiebudget">7.6 Het energiebudget</a><span class="toc-page-no">18</span></li><li class="toc-l2"><a href="#77-temperatuur-en-snelheidsbuckets">7.7 Temperatuur- en snelheidsbuckets</a><span class="toc-page-no">19</span></li><li class="toc-l2"><a href="#78-accuconditie-en-trend">7.8 Accuconditie en trend</a><span class="toc-page-no">19</span></li><li class="toc-l2"><a href="#79-bz4x-profiel-laadcurve-en-80-eta">7.9 bZ4X-profiel, laadcurve en 80%-ETA</a><span class="toc-page-no">19</span></li></ul></li><li class="toc-l1"><a href="#8-laadverlies-meten-in-de-praktijk">8. Laadverlies meten in de praktijk</a><span class="toc-page-no">20</span><ul><li class="toc-l2"><a href="#81-zonder-laadmeter">8.1 Zonder laadmeter</a><span class="toc-page-no">20</span></li><li class="toc-l2"><a href="#82-wallbox-counter-via-mqtt-aanbevolen">8.2 Wallbox-counter via MQTT (aanbevolen)</a><span class="toc-page-no">20</span></li><li class="toc-l2"><a href="#83-handmatige-meterstand-per-sessie">8.3 Handmatige meterstand per sessie</a><span class="toc-page-no">20</span></li><li class="toc-l2"><a href="#84-wat-is-normaal">8.4 Wat is normaal?</a><span class="toc-page-no">21</span></li><li class="toc-l2"><a href="#85-checklist-voor-betrouwbaar-laadverlies">8.5 Checklist voor betrouwbaar laadverlies</a><span class="toc-page-no">21</span></li></ul></li><li class="toc-l1"><a href="#9-home-assistant-en-mqtt">9. Home Assistant en MQTT</a><span class="toc-page-no">22</span><ul><li class="toc-l2"><a href="#91-verbinden">9.1 Verbinden</a><span class="toc-page-no">22</span></li><li class="toc-l2"><a href="#92-entiteiten">9.2 Entiteiten</a><span class="toc-page-no">22</span></li><li class="toc-l2"><a href="#93-topics-en-de-json-dump">9.3 Topics en de JSON-dump</a><span class="toc-page-no">23</span></li><li class="toc-l2"><a href="#94-input-topics">9.4 Input-topics</a><span class="toc-page-no">24</span></li><li class="toc-l2"><a href="#95-voorbeeldautomatiseringen">9.5 Voorbeeldautomatiseringen</a><span class="toc-page-no">24</span></li><li class="toc-l2"><a href="#96-mqtt-troubleshooting">9.6 MQTT-troubleshooting</a><span class="toc-page-no">25</span></li></ul></li><li class="toc-l1"><a href="#10-json-api">10. JSON-API</a><span class="toc-page-no">27</span><ul><li class="toc-l2"><a href="#101-authenticatie-en-fouten">10.1 Authenticatie en fouten</a><span class="toc-page-no">27</span></li><li class="toc-l2"><a href="#102-endpoints">10.2 Endpoints</a><span class="toc-page-no">27</span></li><li class="toc-l2"><a href="#103-voorbeelden">10.3 Voorbeelden</a><span class="toc-page-no">27</span></li></ul></li><li class="toc-l1"><a href="#11-configuratiereferentie">11. Configuratiereferentie</a><span class="toc-page-no">29</span><ul><li class="toc-l2"><a href="#111-environment-variables">11.1 Environment variables</a><span class="toc-page-no">29</span></li><li class="toc-l2"><a href="#112-add-on-opties">11.2 Add-on-opties</a><span class="toc-page-no">30</span></li><li class="toc-l2"><a href="#113-precedentie">11.3 Precedentie</a><span class="toc-page-no">30</span></li><li class="toc-l2"><a href="#114-retentie-en-opslag">11.4 Retentie en opslag</a><span class="toc-page-no">30</span></li><li class="toc-l2"><a href="#115-aanbevolen-tuning">11.5 Aanbevolen tuning</a><span class="toc-page-no">31</span></li></ul></li><li class="toc-l1"><a href="#12-beheer-back-up-en-upgrades">12. Beheer, back-up en upgrades</a><span class="toc-page-no">32</span><ul><li class="toc-l2"><a href="#121-logs-en-health">12.1 Logs en health</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#122-back-up-en-herstel">12.2 Back-up en herstel</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#123-upgraden">12.3 Upgraden</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#124-resourcegebruik-en-databasesrootte">12.4 Resourcegebruik en databasesrootte</a><span class="toc-page-no">32</span></li><li class="toc-l2"><a href="#125-resetten">12.5 Resetten</a><span class="toc-page-no">33</span></li></ul></li><li class="toc-l1"><a href="#13-beveiliging-en-privacy">13. Beveiliging en privacy</a><span class="toc-page-no">34</span><ul><li class="toc-l2"><a href="#131-database-en-secrets">13.1 Database en secrets</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#132-webbeveiliging">13.2 Webbeveiliging</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#133-wat-verlaat-de-container">13.3 Wat verlaat de container?</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#134-toyota-api-en-12v-batterij">13.4 Toyota-API en 12V-batterij</a><span class="toc-page-no">34</span></li><li class="toc-l2"><a href="#135-kwetsbaarheden-melden">13.5 Kwetsbaarheden melden</a><span class="toc-page-no">34</span></li></ul></li><li class="toc-l1"><a href="#14-troubleshooting">14. Troubleshooting</a><span class="toc-page-no">35</span><ul><li class="toc-l2"><a href="#141-symptomen-en-oplossingen">14.1 Symptomen en oplossingen</a><span class="toc-page-no">35</span></li><li class="toc-l2"><a href="#142-nuttige-commandos">14.2 Nuttige commando&#x27;s</a><span class="toc-page-no">35</span></li><li class="toc-l2"><a href="#143-veelgemaakte-denkfouten">14.3 Veelgemaakte denkfouten</a><span class="toc-page-no">35</span></li></ul></li><li class="toc-l1"><a href="#15-development-en-tests">15. Development en tests</a><span class="toc-page-no">37</span><ul><li class="toc-l2"><a href="#151-vereisten">15.1 Vereisten</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#152-bouwen-en-testen">15.2 Bouwen en testen</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#153-lokaal-draaien">15.3 Lokaal draaien</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#154-projectstructuur">15.4 Projectstructuur</a><span class="toc-page-no">37</span></li><li class="toc-l2"><a href="#155-de-handleiding-opnieuw-genereren">15.5 De handleiding opnieuw genereren</a><span class="toc-page-no">38</span></li><li class="toc-l2"><a href="#156-container-publiceren">15.6 Container publiceren</a><span class="toc-page-no">38</span></li><li class="toc-l2"><a href="#157-conventies">15.7 Conventies</a><span class="toc-page-no">38</span></li></ul></li><li class="toc-l1"><a href="#16-faq-en-begrippen">16. FAQ en begrippen</a><span class="toc-page-no">39</span><ul><li class="toc-l2"><a href="#161-veelgestelde-vragen">16.1 Veelgestelde vragen</a><span class="toc-page-no">39</span></li><li class="toc-l2"><a href="#162-begrippen">16.2 Begrippen</a><span class="toc-page-no">39</span></li></ul></li><li class="toc-l1"><a href="#bijlage-a-checklist-eerste-installatie">Bijlage A — Checklist eerste installatie</a><span class="toc-page-no">41</span></li><li class="toc-l1"><a href="#bijlage-b-mqtt-quick-reference">Bijlage B — MQTT quick reference</a><span class="toc-page-no">42</span></li><li class="toc-l1"><a href="#bijlage-c-api-quick-reference">Bijlage C — API quick reference</a><span class="toc-page-no">43</span></li><li class="toc-l1"><a href="#bijlage-d-links-en-disclaimer">Bijlage D — Links en disclaimer</a><span class="toc-page-no">44</span></li></ul></div>
+</section>
+
+<main>
+<div class="manual-meta">Versie 1.2.0 &middot; gegenereerd op 27-12-2026 &middot; bZ4X als voorbeeldprofiel</div>
+<h1 id="1-inleiding">1. Inleiding</h1>
+<p><strong>SharpToyotaDashboard</strong> is een zelf-gehost dashboard voor Toyota Connected Services, met de nadruk op
+<strong>elektrisch rijden</strong>. Het leest de status van je auto via de MyToyota-API, slaat de geschiedenis
+versleuteld op en maakt daar inzichten van die de officiële app niet geeft: kWh per rit, laadverlies,
+energiebudget, laadcurves en een accuconditie-trend.</p>
+<p>Deze handleiding gebruikt de <strong>Toyota bZ4X</strong> als voorbeeld. Het dashboard werkt met elke Toyota die
+via de MyToyota/Connected Services-API bruikbare EV-data levert; het bZ4X-profiel vult alleen slimme
+defaults in (bruikbare accucapaciteit, referentieverbruik en maximum laadvermogen).</p>
+<blockquote>
+<p><strong>Kort samengevat.</strong> Geen benzine- of verbruikscijfers uit de oude wereld, maar meten en rekenen met
+state of charge (SOC), accucapaciteit, laadtijden en werkelijke laadenergie. Daardoor zie je wat een
+rit kost, waar energie naartoe gaat en hoeveel je verliest tussen laadpaal en accu.</p>
+</blockquote>
+<h2 id="11-voor-wie">1.1 Voor wie</h2>
+<ul>
+<li>EV-rijders die verder willen kijken dan SOC, range en een laadstatus.</li>
+<li>bZ4X-rijders die het werkelijke verbruik, de DC-laadcurve en het laadverlies willen volgen.</li>
+<li>Home Assistant-gebruikers die de auto als apparaat met sensoren en een volledige JSON-dump willen.</li>
+<li>Zelfhosters met een Raspberry Pi, NAS of kleine server en Docker/Compose.</li>
+<li>Developers die de onderliggende .NET-client en Blazor-dashboard willen uitbreiden.</li>
+</ul>
+<h2 id="12-wat-het-wel-en-niet-is">1.2 Wat het wel en niet is</h2>
+<table>
+<thead>
+<tr>
+<th>Het is</th>
+<th>Het is niet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Een zelf-gehoste webapp in één container</td>
+<td>Een routeplanner zoals ABRP</td>
+</tr>
+<tr>
+<td>Een gemeten/berekende energieboekhouding op basis van SOC</td>
+<td>Een uitlezing van de BMS met echte kWh-tellers</td>
+</tr>
+<tr>
+<td>Een Home Assistant-apparaat via MQTT-discovery</td>
+<td>Een officieel Toyota-product</td>
+</tr>
+<tr>
+<td>Een dashboard voor één of meer voertuigen op één account</td>
+<td>Een multi-tenant SaaS-platform</td>
+</tr>
+<tr>
+<td>Een archief met versleutelde historie</td>
+<td>Een vervanging van de MyToyota-app voor slot/toeter</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-status-en-disclaimer">1.3 Status en disclaimer</h2>
+<p>Dit is een onafhankelijk communityproject. Het is <strong>niet</strong> verbonden aan, goedgekeurd door of
+ondersteund door Toyota Motor Corporation. Toyota kan endpoints, limieten of velden wijzigen; gebruik
+het dashboard binnen de voorwaarden van je Toyota-account en respecteer de rate limits. De auteurs zijn
+niet verantwoordelijk voor schade, geblokkeerde accounts of onjuiste berekeningen.</p>
+<h1 id="2-functies-in-een-oogopslag">2. Functies in één oogopslag</h1>
+<h2 id="21-ev-first-dashboard">2.1 EV-first dashboard</h2>
+<ul>
+<li><strong>Geen benzine/ICE-velden</strong> in de gebruikersinterface, JSON-API, CSV-export of MQTT-discovery.</li>
+<li>Live SOC, range, laadstatus, resttijd, klimaat, slotstatus, deuren/ramen en locatie.</li>
+<li>Meerdere voertuigen op één account, elk met eigen historie, profiel en MQTT-apparaat.</li>
+<li>Optionele remote commands (slot, klimaat, <code>charge_now</code>) die standaard <strong>uit</strong> staan.</li>
+</ul>
+<h2 id="22-energie-en-laden">2.2 Energie en laden</h2>
+<table>
+<thead>
+<tr>
+<th>Functie</th>
+<th>Wat je ziet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verbruik</td>
+<td>kWh/100 km per periode, per maand en per rit</td>
+</tr>
+<tr>
+<td>Laadsessies</td>
+<td>SOC-start/eind, duur, accu-kWh, gemeten kWh, verlies, rendement, gemiddeld/piekvermogen, AC/DC, kosten</td>
+</tr>
+<tr>
+<td>Laadverlies</td>
+<td>Gemeten via een wallbox-counter of handmatige meterstand; anders eerlijk gelabeld als schatting</td>
+</tr>
+<tr>
+<td>Energiebudget</td>
+<td>Verdeling over rijden, klimaat, standby/vampire drain en laadverlies</td>
+</tr>
+<tr>
+<td>Laadcurve</td>
+<td>Vermogen tegen SOC per sessie; op een bZ4X zichtbaar als DC-taper</td>
+</tr>
+<tr>
+<td>Laadtijd</td>
+<td>Live schatting tot 80% en 100% op basis van het huidige gemiddelde vermogen</td>
+</tr>
+<tr>
+<td>Temperatuur</td>
+<td>Verbruik in temperatuurbuckets, met een externe buitentemperatuur via MQTT</td>
+</tr>
+<tr>
+<td>Snelheid</td>
+<td>Verbruik in snelheidsbuckets op basis van de gemiddelde ritsnelheid</td>
+</tr>
+<tr>
+<td>Accuconditie</td>
+<td>Geschatte volle range per maand (mediaan) en de verandering sinds de eerste maand</td>
+</tr>
+<tr>
+<td>Kosten</td>
+<td>Per sessie en per 100 km met een instelbare €/kWh</td>
+</tr>
+</tbody>
+</table>
+<h2 id="23-bz4x-voorbeeldprofiel">2.3 bZ4X-voorbeeldprofiel</h2>
+<table>
+<thead>
+<tr>
+<th>Eigenschap</th>
+<th>Waarde</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bruikbare accu</td>
+<td><strong>64,0 kWh</strong></td>
+<td>Netto capaciteit waarmee kWh wordt berekend</td>
+</tr>
+<tr>
+<td>Bruto accu</td>
+<td>71,4 kWh</td>
+<td>Referentie, niet gebruikt voor berekeningen</td>
+</tr>
+<tr>
+<td>Referentieverbruik</td>
+<td><strong>18,0 kWh/100 km</strong></td>
+<td>Gemengd realistisch verbruik voor de vergelijking</td>
+</tr>
+<tr>
+<td>Max. AC</td>
+<td>11 kW</td>
+<td>Driefase AC</td>
+</tr>
+<tr>
+<td>Max. DC</td>
+<td>150 kW</td>
+<td>Snelladen; de auto taperet boven roughly 60–70% SOC</td>
+</tr>
+</tbody>
+</table>
+<p>Een afwijkende uitvoering of facelift (bijvoorbeeld een andere bruikbare capaciteit) stel je per auto
+in via <strong>Settings → EV energy</strong>. Die override wint altijd van het profiel.</p>
+<h2 id="24-home-assistant-en-api">2.4 Home Assistant en API</h2>
+<ul>
+<li>MQTT-discovery: automatisch een apparaat per auto met EV-sensoren.</li>
+<li><strong>Volledige JSON-dump</strong> op <code>toyota/&lt;vin&gt;/state</code> (retained) voor templates en Node-RED.</li>
+<li>Input-topics voor laadmeter, buitentemperatuur en stroomprijs.</li>
+<li>JSON-API voor auto's, snapshots, ritten, energie, sessies, laadcurves en commands.</li>
+<li>CSV-export van ritten met <code>energy_kwh</code> en <code>kwh_per_100km</code>.</li>
+</ul>
+<h2 id="25-operationeel">2.5 Operationeel</h2>
+<ul>
+<li>Eén container, non-root, <code>/data</code>-volume, healthcheck, A+ security headers.</li>
+<li>Multi-arch image (<code>linux/amd64</code>, <code>linux/arm64</code>) op GHCR.</li>
+<li>Home Assistant add-on met dezelfde image.</li>
+<li>Versleutelde SharpCoreDB-database; credentials extra versleuteld.</li>
+<li>Optionele login met één dashboardwachtwoord.</li>
+</ul>
+<h1 id="3-architectuur-in-vogelvlucht">3. Architectuur in vogelvlucht</h1>
+<h2 id="31-componenten">3.1 Componenten</h2>
+<pre><code class="language-text">                    +-----------------------------+
+                    |  Toyota Connected Services  |
+                    +--------------+--------------+
+                                   | HTTPS (JSON)
+                                   v
+                    +-----------------------------+
+                    |  SharpToyotaClient (C#)     |
+                    |  login, tokens, endpoints   |
+                    +--------------+--------------+
+                                   |
+                                   v
++------------------+    +-----------------------------+    +----------------------+
+| Blazor Server UI |&lt;--&gt;|  SyncCoordinator            |&lt;--&gt;|  SharpCoreDB (.scdb) |
+| Home / Energy    |    |  status, trips, retention   |    |  AES-256-GCM         |
+| Trips / Stats    |    +--------------+--------------+    +----------------------+
+| Settings         |                   |
++------------------+                   v
+                          +-----------------------------+
+                          |  EvAnalyticsService         |
+                          |  sessies, kWh, verlies,     |
+                          |  budget, curves, cache      |
+                          +--------------+--------------+
+                                         |
+                                         v
+                          +-----------------------------+
+                          | HomeAssistantPublisher      |
+                          | discovery, state, JSON dump |
+                          +--------------+--------------+
+                                         | MQTT
+                                         v
+                          +-----------------------------+
+                          | Mosquitto -&gt; Home Assistant |
+                          +-----------------------------+
+</code></pre>
+<h2 id="32-belangrijkste-onderdelen">3.2 Belangrijkste onderdelen</h2>
+<table>
+<thead>
+<tr>
+<th>Onderdeel</th>
+<th>Verantwoordelijkheid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SharpToyotaClient</code></td>
+<td>Toyota-login, tokens, endpoints en modellen</td>
+</tr>
+<tr>
+<td><code>SyncCoordinator</code></td>
+<td>Eén cyclus: voertuigen, snapshots, ritten, retentie, audit</td>
+</tr>
+<tr>
+<td><code>VehicleSyncService</code></td>
+<td>Achtergrondtimer (standaard elke 5 minuten)</td>
+</tr>
+<tr>
+<td><code>SnapshotRepository</code></td>
+<td>Point-in-time status, energiehistorie en dagtrend</td>
+</tr>
+<tr>
+<td><code>TripRepository</code></td>
+<td>Ritten, routes en weekstatistieken</td>
+</tr>
+<tr>
+<td><code>EvEnergy</code></td>
+<td>Pure berekeningen: sessies, kWh, verlies, budget, buckets, curve, trend</td>
+</tr>
+<tr>
+<td><code>EvAnalyticsService</code></td>
+<td>Orkestreert de analyses, schrijft afgeleide tabellen, cachet rapporten</td>
+</tr>
+<tr>
+<td><code>EnergyRepository</code></td>
+<td>Sessies, trip-energie, meterstanden, temperaturen, overrides</td>
+</tr>
+<tr>
+<td><code>HomeAssistantPublisher</code></td>
+<td>MQTT-discovery, states, JSON-dump en input-topics</td>
+</tr>
+<tr>
+<td><code>DashboardDatabase</code></td>
+<td>Eén encrypted database-instantie achter één semaphore</td>
+</tr>
+<tr>
+<td><code>SafeWebCore</code></td>
+<td>CSP nonce, HSTS, A+ headers en diagnostics</td>
+</tr>
+</tbody>
+</table>
+<h2 id="33-een-synchronisatiecyclus">3.3 Eén synchronisatiecyclus</h2>
+<ol>
+<li>Toyota-sessie controleren en zo nodig opnieuw inloggen.</li>
+<li>Voertuigen ophalen en <code>vehicles</code> upserten.</li>
+<li>Per voertuig elektrische status, telemetrie, locatie, deuren/ramen en klimaat ophalen.</li>
+<li>Eén snapshot opslaan (alleen als er bruikbare data is).</li>
+<li>Ritten importeren als de laatste trip-sync ouder is dan zes uur.</li>
+<li><code>EvAnalyticsService.RefreshAsync</code> herbouwt laadsessies en rit-energie.</li>
+<li>Oude snapshots, sessies, meterstanden en temperaturen prunen volgens retentie.</li>
+<li>Een <code>sync_runs</code>-auditregel schrijven.</li>
+<li>MQTT-publicatie en de UI reageren op <code>CycleCompleted</code>.</li>
+</ol>
+<p>Fouten in Toyota, MQTT of de analyse mogen nooit opgeslagen data wissen; ze worden gelogd en de volgende
+cyclus probeert opnieuw.</p>
+<h2 id="34-waarom-sharpcoredb-en-waarom-de-warmup">3.4 Waarom SharpCoreDB en waarom de warmup?</h2>
+<p>De database is één versleuteld <code>.scdb</code>-bestand zonder native dependencies. SharpCoreDB bouwt in de
+single-file layout geen fysieke indexen, dus elke query in het dashboard is bewust <strong>bounded</strong>:
+per voertuig, met een <code>LIMIT</code>, binnen een venster en met retentie.</p>
+<p>SharpCoreDB laadt een tabelcache lui bij de eerste read. Gebeurt die eerste read binnen Blazor's
+renderer-synchronisatiecontext, dan kan de loader op zijn eigen continuation wachten (deadlock). Daarom
+leest <code>DashboardSchema.Apply</code> bij het openen alle tabellen één keer, buiten de UI-context. Dat is geen
+performance-truc maar een correctheidsmaatregel.</p>
+<h2 id="35-caching-en-achtergrondwerk">3.5 Caching en achtergrondwerk</h2>
+<ul>
+<li>Energie-rapporten worden 45 seconden gecachet per voertuig/periode.</li>
+<li>Na een handmatige refresh of een nieuwe meterstand wordt de cache direct ongeldig gemaakt.</li>
+<li>De MQTT-publisher gebruikt dezelfde cache; HA ziet dus dezelfde cijfers als de UI.</li>
+<li>De UI doet nooit rechtstreeks een Toyota-call; alles komt uit de database.</li>
+</ul>
+<h1 id="4-installatie">4. Installatie</h1>
+<h2 id="41-vereisten">4.1 Vereisten</h2>
+<table>
+<thead>
+<tr>
+<th>Vereiste</th>
+<th>Aanbevolen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker</td>
+<td>Docker Engine of Docker Desktop</td>
+</tr>
+<tr>
+<td>Docker Compose</td>
+<td>v2 (<code>docker compose</code>)</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>amd64 of arm64 (Raspberry Pi 4/5 met 64-bit OS, NAS, mini-PC)</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>512 MB minimum, 1 GB comfortabel</td>
+</tr>
+<tr>
+<td>Schijf</td>
+<td>1 GB plus historie; snapshots groeien met de syncfrequentie</td>
+</tr>
+<tr>
+<td>Toyota-account</td>
+<td>MyToyota / Toyota Connected Services Europe</td>
+</tr>
+<tr>
+<td>MQTT</td>
+<td>Optioneel: Mosquitto of een andere broker</td>
+</tr>
+<tr>
+<td>Netwerk</td>
+<td>Uitgaand HTTPS naar Toyota; optioneel MQTT naar je broker</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-gepubliceerde-image">4.2 Gepubliceerde image</h2>
+<p>De image staat publiek op GitHub Container Registry en is multi-arch:</p>
+<pre><code class="language-bash">docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>latest</code></td>
+<td>nieuwste build van <code>master</code></td>
+</tr>
+<tr>
+<td><code>1.2.0</code></td>
+<td>versie uit de dashboard-csproj</td>
+</tr>
+<tr>
+<td><code>sha-&lt;commit&gt;</code></td>
+<td>onveranderlijke build van één commit</td>
+</tr>
+</tbody>
+</table>
+<p>De multi-arch index (amd64 + arm64) heeft digest
+<code>sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32</code>.
+De package is publiek; je hebt geen registry-login nodig om hem te draaien.</p>
+<h2 id="43-docker-compose">4.3 Docker Compose</h2>
+<p>Maak een map met daarin <code>compose.yaml</code> en <code>.env</code>:</p>
+<pre><code class="language-yaml">services:
+  toyota-dashboard:
+    image: ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+    container_name: toyota-dashboard
+    restart: unless-stopped
+    ports:
+      - &quot;8080:8080&quot;
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      HOMEASSISTANT__MQTT__HOST: mosquitto
+      HOMEASSISTANT__MQTT__PORT: &quot;1883&quot;
+      HOMEASSISTANT__MQTT__DISCOVERY_PREFIX: homeassistant
+      HOMEASSISTANT__MQTT__BASE_TOPIC: toyota
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;dotnet&quot;, &quot;SharpToyotaClient.Dashboard.dll&quot;, &quot;--healthcheck&quot;]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 25s
+    security_opt:
+      - no-new-privileges:true
+</code></pre>
+<p><code>.env</code>:</p>
+<pre><code class="language-env">TOYOTA_USERNAME=you@example.com
+TOYOTA_PASSWORD=your-password
+SHARPCOREDB_PASSWORD=change-me-to-a-long-random-string
+# Optioneel:
+# DASHBOARD_PASSWORD=your-ui-password
+# EV_BATTERY_CAPACITY_KWH=64
+# ELECTRICITY_PRICE_PER_KWH=0.30
+# EV_AC_EFFICIENCY=88
+# EV_DC_EFFICIENCY=95
+</code></pre>
+<p>Start:</p>
+<pre><code class="language-bash">docker compose up -d
+docker compose logs -f
+</code></pre>
+<p>Open daarna <a href="http://localhost:8080">http://localhost:8080</a>.</p>
+<blockquote>
+<p><strong>Let op:</strong> de container draait als non-root <code>app</code> en schrijft alleen naar <code>/data</code>. Zonder
+<code>SHARPCOREDB_PASSWORD</code> genereert de app een <code>master.key</code> in <code>/data</code>; met een eigen wachtwoord blijft de
+sleutel buiten het datavolume. Bewaar dat wachtwoord veilig: zonder sleutel is de database niet te openen.</p>
+</blockquote>
+<h2 id="44-home-assistant-add-on">4.4 Home Assistant add-on</h2>
+<ol>
+<li>Home Assistant → <strong>Settings → Add-ons → Add-on store → ⋮ → Repositories</strong>.</li>
+<li>Voeg de repository-URL toe: <code>https://github.com/MPCoreDeveloper/SharpToyotaClient</code>.</li>
+<li>Installeer <strong>Sharp Toyota Dashboard</strong>.</li>
+<li>Vul op het tabblad <strong>Configuration</strong> je Toyota-account, databasewachtwoord en optioneel MQTT in.</li>
+<li>Start de add-on en klik <strong>Open Web UI</strong>.</li>
+</ol>
+<p>De add-on gebruikt dezelfde image en leest <code>/data/options.json</code>; environment variables winnen nog
+steeds van de add-on-opties. Zie <a href="HOME_ASSISTANT.md">HOME_ASSISTANT.md</a> voor alle opties en topics.</p>
+<h2 id="45-reverse-proxy-en-tls">4.5 Reverse proxy en TLS</h2>
+<p>De container luistert op <strong>8080</strong> met HTTP. Termineer TLS in Caddy, Traefik, nginx of HA-ingress. De app
+vertrouwt <code>X-Forwarded-For</code> en <code>X-Forwarded-Proto</code>. HSTS wordt in Productie verstuurd; schakel dat alleen
+in als het hele domein HTTPS is.</p>
+<h2 id="46-eerste-start">4.6 Eerste start</h2>
+<ol>
+<li>Controleer <code>docker compose logs</code> op <code>Application started</code> en <code>Now listening on</code>.</li>
+<li>Open <code>/healthz</code>; die hoort <code>200</code> te geven (en <code>degraded</code> zonder Toyota-credentials).</li>
+<li>Ga naar <strong>Settings</strong> en sla je Toyota-account op, of gebruik de env-variabelen.</li>
+<li>Wacht de eerste sync af (enkele seconden) of druk <strong>Refresh now</strong>.</li>
+<li>Stel daarna <strong>EV energy</strong> in: capaciteit, prijs, AC/DC-rendement.</li>
+<li>Optioneel: MQTT instellen voor Home Assistant.</li>
+</ol>
+<h1 id="5-eerste-configuratie">5. Eerste configuratie</h1>
+<h2 id="51-toyota-account">5.1 Toyota-account</h2>
+<p>Je kunt je account op twee manieren configureren:</p>
+<ol>
+<li><strong>Settings → Toyota account</strong> in de UI (aanbevolen): e-mail en wachtwoord worden versleuteld in de
+   database opgeslagen, met een extra AES-256-GCM-laag bovenop de databaseversleuteling.</li>
+<li><strong>Environment variables</strong> in <code>.env</code>: <code>TOYOTA_USERNAME</code> en <code>TOYOTA_PASSWORD</code>.</li>
+</ol>
+<p>De precedentie is:</p>
+<pre><code class="language-text">Settings (database)  &gt;  environment  &gt;  add-on options  &gt;  appsettings.json
+</code></pre>
+<p>Het dashboard logt nooit wachtwoorden, tokens of de database-sleutel. Een opgeslagen wachtwoord wordt
+nooit teruggetoond; "Remove stored account" laat de env/config-waarden weer gelden.</p>
+<h2 id="52-database-en-master-key">5.2 Database en master key</h2>
+<p>De SharpCoreDB-database (<code>/data/toyotaclient.scdb</code>) is versleuteld met AES-256-GCM. De master key komt
+in deze volgorde:</p>
+<ol>
+<li><code>SHARPCOREDB_PASSWORD</code> (sterkste: sleutel buiten het datavolume).</li>
+<li>De add-on-optie <code>database_password</code>.</li>
+<li><code>/data/master.key</code> (owner-only, gegenereerd of onthouden).</li>
+<li>Anders start de app <strong>locked</strong> en vraag je het wachtwoord op <code>/unlock</code>; <code>/api/*</code> geeft dan <code>423</code>.</li>
+</ol>
+<p>Zonder <code>SHARPCOREDB_PASSWORD</code> genereert een nieuwe installatie automatisch een sleutel in
+<code>master.key</code>. Dat werkt, maar de sleutel staat dan naast de database. Voor productie: stel een lang
+random wachtwoord in en verwijder <code>master.key</code>.</p>
+<blockquote>
+<p><strong>Back-up tip:</strong> bewaar <code>SHARPCOREDB_PASSWORD</code> in je wachtwoordmanager. Zonder dat wachtwoord (of
+<code>master.key</code>) is de database definitief niet te openen.</p>
+</blockquote>
+<h2 id="53-ev-instellingen">5.3 EV-instellingen</h2>
+<p>Ga naar <strong>Settings → EV energy</strong>. Deze waarden bepalen elke kWh-, verlies- en kostenberekening.</p>
+<table>
+<thead>
+<tr>
+<th>Instelling</th>
+<th>Default</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bruikbare accucapaciteit</td>
+<td>64,0 kWh (bZ4X-profiel)</td>
+<td>Netto kWh; de basis van alle berekeningen</td>
+</tr>
+<tr>
+<td>Elektriciteitsprijs</td>
+<td>€ 0,30/kWh</td>
+<td>Voor sessie- en €/100 km-kosten</td>
+</tr>
+<tr>
+<td>AC-rendement</td>
+<td>88%</td>
+<td>Schatting als er geen laadmeter is</td>
+</tr>
+<tr>
+<td>DC-rendement</td>
+<td>95%</td>
+<td>Schatting als er geen laadmeter is</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bz4x-als-voorbeeld">bZ4X als voorbeeld</h3>
+<table>
+<thead>
+<tr>
+<th>Variant/jaar</th>
+<th>Bruikbaar</th>
+<th>Bruto</th>
+<th>Opmerking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bZ4X 2022–2024 (FWD/AWD)</td>
+<td>~64 kWh</td>
+<td>71,4 kWh</td>
+<td>Profieldefault in het dashboard</td>
+</tr>
+<tr>
+<td>Nieuwe facelift/uitvoering</td>
+<td>Controleer je auto</td>
+<td>Kan afwijken</td>
+<td>Overschrijf de capaciteit per auto</td>
+</tr>
+</tbody>
+</table>
+<p>Het profiel vult ook het referentieverbruik (18,0 kWh/100 km), de maximum AC (11 kW) en DC (150 kW)
+voor de vergelijking en de laadcurve-uitleg. Een override per voertuig wint altijd.</p>
+<blockquote>
+<p><strong>Waarom handmatig?</strong> Toyota levert via de API geen bruikbare netto capaciteit of kWh-tellers. Zonder
+de juiste capaciteit zijn kWh, verlies en kosten systematisch verkeerd. Een afwijking van 10% in
+capaciteit geeft 10% afwijking in elke kWh-berekening.</p>
+</blockquote>
+<h2 id="54-mqtt-en-home-assistant">5.4 MQTT en Home Assistant</h2>
+<p>Vul in <strong>Settings → Home Assistant MQTT</strong> je broker in:</p>
+<table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Voorbeeld</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td><code>core-mosquitto</code> (HA add-on) of <code>192.168.1.10</code></td>
+</tr>
+<tr>
+<td>Poort</td>
+<td><code>1883</code></td>
+</tr>
+<tr>
+<td>Gebruikersnaam/wachtwoord</td>
+<td>je MQTT-credentials</td>
+</tr>
+<tr>
+<td>Discovery prefix</td>
+<td><code>homeassistant</code></td>
+</tr>
+<tr>
+<td>State topic prefix</td>
+<td><code>toyota</code></td>
+</tr>
+</tbody>
+</table>
+<p>De publisher herverbindt binnen ongeveer 15 seconden; een herstart is niet nodig. Zonder broker blijft
+de rest van het dashboard gewoon werken.</p>
+<h2 id="55-remote-commands-optioneel-en-risicovol">5.5 Remote commands (optioneel en risicovol)</h2>
+<p><code>ENABLE_REMOTE_COMMANDS=true</code> voegt slot-, klimaat- en <code>charge_now</code>-acties toe aan de UI, API en MQTT.
+Standaard staat dit <strong>uit</strong>. De UI vraagt altijd een expliciete bevestiging en elke actie wordt in
+<code>sync_runs</code> geaudit. Gebruik dit alleen als je de fysieke gevolgen begrijpt.</p>
+<h1 id="6-het-dashboard-gebruiken">6. Het dashboard gebruiken</h1>
+<h2 id="61-overzicht">6.1 Overzicht (<code>/</code>)</h2>
+<p>Per voertuig één kaart met:</p>
+<ul>
+<li>SOC-ring, elektrische range, odometer en resttijd tot vol.</li>
+<li>Laadstatus, klimaatstatus, slotstatus en open deuren/ramen.</li>
+<li>Locatie met link naar OpenStreetMap.</li>
+<li>30-daagse EV-metrics: verbruik, geladen kWh, laadverlies en energiekosten.</li>
+<li><strong>Refresh</strong> (gateway-cache) en optioneel <strong>Lock/Unlock/Climate</strong> met bevestiging.</li>
+</ul>
+<p>Een badge <strong>Stale</strong> verschijnt als de laatste snapshot ouder is dan 30 minuten. Het dashboard blijft dan
+gewoon de laatst bekende waarden tonen.</p>
+<h2 id="62-energie-energy">6.2 Energie (<code>/energy</code>)</h2>
+<p>Deze pagina is het hart van het EV-dashboard.</p>
+<ol>
+<li><strong>Kies voertuig en periode</strong> (30 dagen, 90 dagen, 1 jaar) en druk eventueel <strong>Recompute now</strong>.</li>
+<li><strong>Samenvatting</strong>: afstand, kWh/100 km, geladen kWh, gemeten kWh, laadverlies, kosten en geschatte
+   volle range.</li>
+<li><strong>Profielvergelijking</strong>: je verbruik naast de bZ4X-referentie, met het verschil in procent.</li>
+<li><strong>Laadtijd</strong>: bij een open sessie een schatting tot 80% en 100%.</li>
+<li><strong>Waar de energie naartoe ging</strong>: rijden, klimaat, standby en laadverlies, elk met kWh en percentage.</li>
+<li><strong>AC vs DC</strong>: sessies, accu-kWh, gemeten kWh, verlies, piekvermogen en hoeveel sessies gemeten zijn.</li>
+<li><strong>Daggrafiek</strong>: rijden versus laden per dag (laatste 60 dagen met data).</li>
+<li><strong>Per maand</strong>: afstand, verbruik, geladen kWh, verlies, kosten en €/100 km.</li>
+<li><strong>Laadsessies</strong>: SOC-start/eind, duur, accu-kWh, gemeten kWh met bronbadge, verlies, vermogen, kosten
+   en een invulveld voor een handmatige meterstand. Met <strong>Curve</strong> open je de laadcurve.</li>
+<li><strong>By temperature / By average speed</strong>: verbruik in buckets.</li>
+<li><strong>Battery condition</strong>: geschatte volle range en een maandelijkse trend met sample-count.</li>
+</ol>
+<blockquote>
+<p><strong>Let op bij de laadcurve:</strong> de auto rapporteert SOC in stappen van 1%. Daardoor is een AC-curve
+korrelig; de DC-taper van een bZ4X is juist goed zichtbaar omdat er per interval meerdere procenten
+bijkomen.</p>
+</blockquote>
+<h2 id="63-ritten-trips">6.3 Ritten (<code>/trips</code>)</h2>
+<ul>
+<li>Filter op voertuig en datumbereik.</li>
+<li>Tabel met afstand, duur, gemiddelde/maximale snelheid, energie (kWh) en kWh/100 km.</li>
+<li><strong>Map</strong> op een rit: GPS-track over OpenStreetMap met start/eindmarkers.</li>
+<li><strong>Download CSV</strong> met <code>energy_kwh</code> en <code>kwh_per_100km</code>.</li>
+<li>Deelbare link naar een rit (<code>/trips?trip=…&amp;from=…&amp;to=…</code>).</li>
+</ul>
+<h2 id="64-statistieken-statistics">6.4 Statistieken (<code>/statistics</code>)</h2>
+<ul>
+<li>Range-trend uit dagelijkse snapshots.</li>
+<li>Weektotalen (afstand en rijtijd).</li>
+<li>Serviceherinnering op basis van de odometer-trend en <code>SERVICE_INTERVAL_KM</code>.</li>
+<li>Terugkerende routes: ritten met dezelfde begin- en eindpunten (binnen 500 m), vergeleken op afstand,
+  duur en kWh/100 km.</li>
+</ul>
+<h2 id="65-instellingen-settings">6.5 Instellingen (<code>/settings</code>)</h2>
+<ul>
+<li><strong>Toyota account</strong>: opslaan/verwijderen, effectieve bron en gemaskeerde gebruiker.</li>
+<li><strong>Home Assistant MQTT</strong>: broker, prefixen en verbindingsstatus.</li>
+<li><strong>EV energy</strong>: capaciteit per auto, prijs, AC/DC-rendement.</li>
+<li><strong>Runtime</strong>: datamap, databasepad, master-key-origin, syncinterval, retentie en commandostatus.</li>
+<li><strong>Recent sync runs</strong>: audit van de laatste vijftien cycli.</li>
+<li><strong>Integration endpoints</strong>: overzicht van de beschikbare API-routes.</li>
+</ul>
+<h2 id="66-login-en-unlock">6.6 Login en unlock</h2>
+<ul>
+<li>Met <code>DASHBOARD_PASSWORD</code> vraagt de UI om een wachtwoord (cookie, 12 uur sliding).</li>
+<li>Zonder wachtwoord draait het dashboard open op een vertrouwd netwerk; de UI zegt dat expliciet.</li>
+<li>Als de database bestaat maar er geen master key beschikbaar is, opent <code>/unlock</code>. Alleen <code>/unlock</code>,
+  <code>/login</code>, <code>/healthz</code>, <code>/auth/*</code> en statische assets werken dan; de API geeft <code>423 Locked</code>.</li>
+</ul>
+<h1 id="7-het-energiemodel">7. Het energiemodel</h1>
+<h2 id="71-wat-toyota-wel-en-niet-levert">7.1 Wat Toyota wel en niet levert</h2>
+<p>De elektrische payload bevat onder meer:</p>
+<ul>
+<li><code>batteryLevel</code> (SOC in %)</li>
+<li><code>evRange</code> en <code>evRangeWithAc</code> (range)</li>
+<li><code>chargingStatus</code> (bijvoorbeeld <code>CHARGING</code>, <code>NOT_CHARGING</code>, <code>CHARGE_COMPLETE</code>)</li>
+<li><code>remainingChargeTime</code></li>
+<li><code>chargingSchedules</code> en <code>nextChargingEvent</code></li>
+</ul>
+<p>De trips-endpoint levert lengte, duur, snelheden en een <code>fuelConsumption</code>-veld. Dat laatste is
+<strong>brandstof</strong>, geen elektrische energie; bij EV's is het meestal leeg. Er is dus <strong>geen kWh-teller</strong> en
+geen laadsessie-object.</p>
+<p>Het dashboard lost dat op met een expliciet model:</p>
+<pre><code class="language-text">batterij-energie (kWh) = ΔSOC% / 100 × bruikbare accucapaciteit (kWh)
+</code></pre>
+<p>Daarom is de capaciteit in Settings zo belangrijk. Alle kWh, verliezen, kosten en de range-trend hangen
+eraan vast.</p>
+<h2 id="72-laadsessies-detecteren">7.2 Laadsessies detecteren</h2>
+<p>Een sessie is een aaneengesloten reeks snapshots met een actieve laadstatus.</p>
+<ul>
+<li><strong>Start</strong>: eerste snapshot met <code>CHARGING</code>.</li>
+<li><strong>Einde</strong>: eerste niet-laadsnapshot (<code>NOT_CHARGING</code>, <code>CHARGE_COMPLETE</code>, <code>PLUGGED_IN</code>, …).</li>
+<li><strong>Gat</strong>: meer dan zes uur zonder snapshots sluit de sessie als <em>incomplete</em> en een volgende
+  laadsnapshot start een nieuwe sessie.</li>
+<li><strong>SOC</strong>: het eerste en laatste punt mét SOC binnen de sessie. Zo gaat een sessie niet verloren als
+  Toyota de eerste <code>CHARGING</code>-snapshot nog zonder SOC levert.</li>
+<li><strong>Duur</strong>: van eerste tot laatste snapshot, minimaal één minuut.</li>
+<li><strong>Gemiddeld vermogen</strong>: accu-kWh gedeeld door de duur.</li>
+<li><strong>Piekvermogen</strong>: hoogste vermogen tussen twee opeenvolgende snapshots (maximaal twee uur uit elkaar).</li>
+<li><strong>AC/DC</strong>: een sessie met een gemiddelde of piek van ≥ 30 kW wordt als DC geclassificeerd; anders AC.
+  Dit is een heuristiek, geen uitlezing van de laadpaal.</li>
+<li><strong>Open sessie</strong>: zolang de auto laadt is <code>EndedUtc</code> leeg en toont de UI een badge <strong>live</strong>.</li>
+</ul>
+<p>Sessies worden bij elke analyse opnieuw uit de snapshots opgebouwd. Een handmatige meterstand staat in
+een aparte overridetabel en overleeft die herberekening.</p>
+<h2 id="73-laadverlies-gemeten-of-geschat">7.3 Laadverlies: gemeten of geschat</h2>
+<p>Het <strong>accu-vermogen</strong> is de SOC-stijging × capaciteit. Het <strong>metervermogen</strong> is wat er uit de laadpaal
+kwam. Het verschil is laadverlies:</p>
+<pre><code class="language-text">verlies (kWh)     = metered − battery
+rendement (%)     = battery / metered × 100
+verlies (%)       = verlies / metered × 100
+</code></pre>
+<p>Drie bronnen, in deze volgorde:</p>
+<ol>
+<li><strong>Handmatige override</strong> per sessie (UI of API). Heeft voorrang.</li>
+<li><strong>Wallbox-counter</strong> via MQTT of API: een cumulatieve kWh-teller. Het dashboard pakt de laatste stand
+   vóór de sessiestart en de eerste stand ná het sessie-einde. Een teller-reset of een gat van meer dan
+   36 uur wordt afgekeurd.</li>
+<li><strong>Schatting</strong> met het AC/DC-rendement uit Settings. De sessie krijgt dan de badge <code>estimated</code>.</li>
+</ol>
+<blockquote>
+<p><strong>Eerlijkheid boven alles.</strong> Een geschat verlies is geen meting. Zonder wallbox-counter is
+<code>estimated</code> de beste schatting, maar hij kan enkele procentpunten afwijken. De UI, de API en de
+JSON-dump vermelden daarom altijd de bron.</p>
+</blockquote>
+<h2 id="74-rekenvoorbeeld-bz4x">7.4 Rekenvoorbeeld (bZ4X)</h2>
+<p>Uitgangspunten: 64 kWh bruikbaar, van 30% naar 70%, 2 uur 35 minuten, wallbox 28,4 kWh, € 0,30/kWh.</p>
+<pre><code class="language-text">battery  = (70 - 30) / 100 × 64        = 25,6 kWh
+metered  = 28,4 kWh (gemeten)
+verlies  = 28,4 - 25,6                 = 2,8 kWh
+rendement= 25,6 / 28,4 × 100           = 90,1%
+verlies %= 2,8 / 28,4 × 100            = 9,9%
+kosten   = 28,4 × 0,30                 = € 8,52
+gem. vermogen = 25,6 / (155/60)        = 9,9 kW (AC)
+</code></pre>
+<p>Bij 18 kWh/100 km komt 25,6 kWh overeen met ongeveer <strong>142 km</strong> range. De kosten per 100 km zijn dan
+ongeveer <strong>€ 6,00</strong>. Dit is precies het soort cijfer dat de auto-app niet laat zien.</p>
+<h2 id="75-energie-per-rit">7.5 Energie per rit</h2>
+<p>Voor elke rit zoekt het dashboard:</p>
+<ul>
+<li>de laatste snapshot <strong>vóór</strong> de start (maximaal 6 uur oud);</li>
+<li>de eerste snapshot <strong>na</strong> het einde (maximaal 8 uur later).</li>
+</ul>
+<p>Het verschil in SOC × capaciteit is de rit-energie. Die wordt alleen geaccepteerd als het implied
+verbruik tussen <strong>3 en 60 kWh/100 km</strong> ligt. Anders is de SOC-stap te grof (korte rit) of de data te
+oud, en valt het dashboard terug op afstand × 18 kWh/100 km. Die rij krijgt de methode <code>estimate</code>.</p>
+<blockquote>
+<p><strong>1%-resolutie.</strong> De auto rapporteert SOC in hele procenten. Bij een korte rit is één procent al
+0,64 kWh; de methode is dan minder nauwkeurig. Bij langere ritten en meerdere snapshots wordt het
+vanzelf beter.</p>
+</blockquote>
+<h2 id="76-het-energiebudget">7.6 Het energiebudget</h2>
+<p>Het budget verdeelt de energie over vier posten:</p>
+<table>
+<thead>
+<tr>
+<th>Post</th>
+<th>Herkomst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rijden</strong></td>
+<td>Som van de rit-energie</td>
+</tr>
+<tr>
+<td><strong>Klimaat</strong></td>
+<td>SOC-daling terwijl geparkeerd én climate actief</td>
+</tr>
+<tr>
+<td><strong>Standby</strong></td>
+<td>SOC-daling terwijl geparkeerd zonder climate (vampire drain)</td>
+</tr>
+<tr>
+<td><strong>Laadverlies</strong></td>
+<td>Gemeten of geschatte verliezen van laadsessies</td>
+</tr>
+</tbody>
+</table>
+<p>Een interval telt alleen als:</p>
+<ul>
+<li>er SOC aan beide kanten is;</li>
+<li>de tijd tussen snapshots positief en maximaal 12 uur is;</li>
+<li>er niet geladen wordt;</li>
+<li>de odometer niet meer dan 0,3 km is opgeschoven.</li>
+</ul>
+<p>Daardoor worden rijdende kilometers niet dubbel geteld en blijven klimaat en standby zichtbaar. Dit is
+een van de grootste verschillen met een routeplanner: die toont geen vampire drain of preconditioning.</p>
+<h2 id="77-temperatuur-en-snelheidsbuckets">7.7 Temperatuur- en snelheidsbuckets</h2>
+<ul>
+<li><strong>Temperatuur</strong>: per rit wordt de dichtstbijzijnde buitentemperatuur binnen 6 uur gezocht. Buckets:
+  <code>&lt; 0 °C</code>, <code>0–10 °C</code>, <code>10–20 °C</code>, <code>20–30 °C</code>, <code>≥ 30 °C</code>.</li>
+<li><strong>Snelheid</strong>: op basis van de gemiddelde snelheid: <code>&lt; 30</code>, <code>30–50</code>, <code>50–80</code>, <code>80–110</code>, <code>≥ 110 km/h</code>.</li>
+</ul>
+<p>Zonder buitentemperatuur-input blijft de temperatuurtabel leeg; dat is normaal. Publiceer een
+weersensor op <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> om hem te vullen.</p>
+<h2 id="78-accuconditie-en-trend">7.8 Accuconditie en trend</h2>
+<p>De geschatte volle range is:</p>
+<pre><code class="language-text">geschatte range bij 100% = gerapporteerde range / (SOC / 100)
+</code></pre>
+<p>Het dashboard neemt de mediaan van de laatste 45 dagen, met alleen samples tussen 20% en 95% SOC en
+uitkomsten tussen 100 en 1000 km. Dat filtert extreme schattingen bij 100% of bijna leeg.</p>
+<p>De <strong>maandelijkse trend</strong> groepeert dezelfde samples per maand en toont alleen maanden met minstens drie
+samples. Een langzame daling over maanden is een signaal; één koude week is dat niet. Dit is een
+schatting op basis van range en SOC, <strong>geen BMS State-of-Health-meting</strong>.</p>
+<h2 id="79-bz4x-profiel-laadcurve-en-80-eta">7.9 bZ4X-profiel, laadcurve en 80%-ETA</h2>
+<p>Het bZ4X-profiel levert:</p>
+<ul>
+<li>64 kWh bruikbaar / 71,4 kWh bruto;</li>
+<li>18,0 kWh/100 km referentie;</li>
+<li>11 kW AC en 150 kW DC.</li>
+</ul>
+<p>De Energy-pagina vergelijkt je periodeverbruik met de referentie en toont het verschil in procent. De
+<strong>laadcurve</strong> rekent per interval het accuvermogen uit en zet dat tegen SOC. Bij een bZ4X DC-sessie zie
+je de taper boven roughly 60–70%; bij AC is de lijn vlakker en korreliger.</p>
+<p>Bij een open sessie schat het dashboard de resterende tijd:</p>
+<pre><code class="language-text">minuten tot doel = (doel% - huidig%) / 100 × capaciteit / gemiddeld vermogen × 60
+</code></pre>
+<p>De 80%-schatting is voor DC-praktijk vaak bruikbaarder dan de 100%-schatting van Toyota. Het is een
+benadering op basis van het gemiddelde vermogen tot nu toe; de taper kan de resterende tijd verlengen.</p>
+<h1 id="8-laadverlies-meten-in-de-praktijk">8. Laadverlies meten in de praktijk</h1>
+<h2 id="81-zonder-laadmeter">8.1 Zonder laadmeter</h2>
+<p>Zonder wallbox-counter of handmatige meting gebruikt het dashboard het AC/DC-rendement uit Settings:</p>
+<ul>
+<li><strong>AC</strong> standaard 88% → ongeveer 12% verlies.</li>
+<li><strong>DC</strong> standaard 95% → ongeveer 5% verlies.</li>
+</ul>
+<p>De sessie krijgt de badge <strong>estimated</strong>. Dat is een aanname, geen meting. De waarden zijn bewust
+realistisch gekozen, maar kunnen per laadpaal, kabel, temperatuur en SOC-traject afwijken.</p>
+<h2 id="82-wallbox-counter-via-mqtt-aanbevolen">8.2 Wallbox-counter via MQTT (aanbevolen)</h2>
+<p>Voorzie het dashboard van een <strong>cumulatieve</strong> kWh-teller van je laadpaal. Dat mag een Home Assistant-
+sensor, een EVSE-integratie of een Modbus-uitlezing zijn.</p>
+<p>Topic:</p>
+<pre><code class="language-text">toyota/&lt;vin&gt;/input/charger_energy
+</code></pre>
+<p>Payload: één getal in kWh, bijvoorbeeld <code>12453.7</code>.</p>
+<p>Home Assistant-automatisering:</p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - feed wallbox counter
+    trigger:
+      - platform: time_pattern
+        minutes: &quot;/5&quot;
+    action:
+      - service: mqtt.publish
+        data:
+          topic: toyota/VIN/input/charger_energy
+          payload: &quot;{{ states('sensor.wallbox_total_energy') }}&quot;
+</code></pre>
+<p>Vereisten:</p>
+<ul>
+<li>De sensor moet <strong>cumulatief</strong> zijn (totaal kWh), niet het verbruik van de lopende sessie.</li>
+<li>De waarde moet in <strong>kWh</strong> zijn, niet in Wh.</li>
+<li>Update minimaal elke 5–15 minuten, zodat er een stand vóór en na de sessie is.</li>
+<li>Bij een teller-reset of een gat van meer dan 36 uur negeert het dashboard die delta en valt het terug
+  op de schatting.</li>
+</ul>
+<p>Het dashboard pakt de laatste stand <strong>vóór</strong> de sessiestart en de eerste stand <strong>ná</strong> het einde. Het
+verschil is de metered energie. Zo werkt het ook als je de auto later pas aansluit of eerder loskoppelt.</p>
+<h2 id="83-handmatige-meterstand-per-sessie">8.3 Handmatige meterstand per sessie</h2>
+<p>Op <code>/energy</code> heeft elke sessie een invulveld <strong>Meter (kWh)</strong>. Typ de waarde die je laadpaal of
+energiemeter voor die sessie rapporteerde en laat het veld leeg om weer de schatting te gebruiken.</p>
+<p>Via de API:</p>
+<pre><code class="language-bash">curl -X POST http://localhost:8080/api/vehicles/&lt;VIN&gt;/charging/&lt;SESSION_ID&gt;/meter \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;meterKwh&quot;: 28.4}'
+</code></pre>
+<p>De sessie krijgt dan de badge <strong>manual</strong> en het verlies wordt echt berekend. De override overleeft een
+herberekening van de sessies.</p>
+<h2 id="84-wat-is-normaal">8.4 Wat is normaal?</h2>
+<table>
+<thead>
+<tr>
+<th>Situatie</th>
+<th>Typisch verlies</th>
+<th>Opmerking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC thuis, 11 kW</td>
+<td>8–15%</td>
+<td>Laadpaal, kabel, boordlader, BMS, standby</td>
+</tr>
+<tr>
+<td>AC 1-fase, 3,7 kW</td>
+<td>10–18%</td>
+<td>Vaste overhead weegt relatief zwaar</td>
+</tr>
+<tr>
+<td>DC snelladen</td>
+<td>3–10%</td>
+<td>Koeling en laadstrategie; taper boven 60–70%</td>
+</tr>
+<tr>
+<td>Koud pack</td>
+<td>Hoger</td>
+<td>Voorverwarmen kost energie; laadverlies stijgt</td>
+</tr>
+<tr>
+<td>Zeer hoog SOC</td>
+<td>Hoger</td>
+<td>Balanceren en afkoppelen kosten tijd/energie</td>
+</tr>
+</tbody>
+</table>
+<p>Een negatief verlies kan niet; het dashboard klemt op nul. Een verdacht hoog verlies wijst vaak op een
+verkeerde meter (Wh in plaats van kWh), een niet-cumulatieve sensor of een verkeerde accucapaciteit.</p>
+<h2 id="85-checklist-voor-betrouwbaar-laadverlies">8.5 Checklist voor betrouwbaar laadverlies</h2>
+<ul>
+<li>[ ] Bruikbare capaciteit klopt voor jouw auto/uitvoering.</li>
+<li>[ ] Wallbox-sensor is cumulatief en in kWh.</li>
+<li>[ ] De sensor update vaker dan de gemiddelde sessieduur.</li>
+<li>[ ] Geen teller-reset tijdens de meetperiode.</li>
+<li>[ ] AC- en DC-sessies worden niet door elkaar gehaald.</li>
+<li>[ ] Voor een eerlijke vergelijking gebruik je dezelfde bron (meter/manual/estimate).</li>
+</ul>
+<h1 id="9-home-assistant-en-mqtt">9. Home Assistant en MQTT</h1>
+<h2 id="91-verbinden">9.1 Verbinden</h2>
+<p>Vul je broker in bij <strong>Settings → Home Assistant MQTT</strong> (aanbevolen) of via environment variables:</p>
+<pre><code class="language-env">HOMEASSISTANT__MQTT__HOST=core-mosquitto
+HOMEASSISTANT__MQTT__PORT=1883
+HOMEASSISTANT__MQTT__USERNAME=mqtt
+HOMEASSISTANT__MQTT__PASSWORD=your-broker-password
+HOMEASSISTANT__MQTT__DISCOVERY_PREFIX=homeassistant
+HOMEASSISTANT__MQTT__BASE_TOPIC=toyota
+</code></pre>
+<p>Na verbinden verschijnen de entiteiten binnen enkele seconden onder <strong>Settings → Devices &amp; services →
+MQTT</strong>. De publisher herverbindt automatisch en schrijft zich na een reconnect opnieuw in op de
+input-topics.</p>
+<h2 id="92-entiteiten">9.2 Entiteiten</h2>
+<table>
+<thead>
+<tr>
+<th>Entiteit</th>
+<th>Type</th>
+<th>Eenheid/class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Battery level</td>
+<td>sensor</td>
+<td><code>%</code>, battery</td>
+</tr>
+<tr>
+<td>Electric range</td>
+<td>sensor</td>
+<td><code>km</code>, distance</td>
+</tr>
+<tr>
+<td>Odometer</td>
+<td>sensor</td>
+<td><code>km</code>, distance, total_increasing</td>
+</tr>
+<tr>
+<td>Charging status</td>
+<td>sensor</td>
+<td>ruwe Toyota-status</td>
+</tr>
+<tr>
+<td>Minutes to full</td>
+<td>sensor</td>
+<td><code>min</code>, duration</td>
+</tr>
+<tr>
+<td>Charging power</td>
+<td>sensor</td>
+<td><code>kW</code>, power (alleen tijdens een open sessie)</td>
+</tr>
+<tr>
+<td>Climate target</td>
+<td>sensor</td>
+<td><code>°C</code>, temperature</td>
+</tr>
+<tr>
+<td>Location name</td>
+<td>sensor</td>
+<td>reverse-geocoded naam</td>
+</tr>
+<tr>
+<td>Consumption</td>
+<td>sensor</td>
+<td><code>kWh/100 km</code> (30 dagen)</td>
+</tr>
+<tr>
+<td>Charging loss</td>
+<td>sensor</td>
+<td><code>%</code> (30 dagen)</td>
+</tr>
+<tr>
+<td>Energy cost</td>
+<td>sensor</td>
+<td><code>€/100 km</code> (30 dagen)</td>
+</tr>
+<tr>
+<td>Energy charged / driven / standby / climate</td>
+<td>sensor</td>
+<td><code>kWh</code>, energy</td>
+</tr>
+<tr>
+<td>Last charge energy / loss</td>
+<td>sensor</td>
+<td><code>kWh</code> / <code>%</code></td>
+</tr>
+<tr>
+<td>Estimated full range</td>
+<td>sensor</td>
+<td><code>km</code>, distance</td>
+</tr>
+<tr>
+<td>Locked</td>
+<td>binary_sensor</td>
+<td>lock</td>
+</tr>
+<tr>
+<td>Climate running</td>
+<td>binary_sensor</td>
+<td>power</td>
+</tr>
+<tr>
+<td>Charging</td>
+<td>binary_sensor</td>
+<td>battery_charging</td>
+</tr>
+<tr>
+<td>Door open / window open</td>
+<td>binary_sensor</td>
+<td>door / window</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>device_tracker</td>
+<td>GPS (<code>lat,lon</code>)</td>
+</tr>
+<tr>
+<td>Doors (lock)</td>
+<td>lock</td>
+<td>alleen met remote commands</td>
+</tr>
+<tr>
+<td>Climate control</td>
+<td>switch</td>
+<td>alleen met remote commands</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>button</td>
+<td>alleen met remote commands</td>
+</tr>
+</tbody>
+</table>
+<p>De afgeleide energiesensoren dekken de <strong>laatste 30 dagen</strong>. De volledige JSON-dump bevat dezelfde
+samenvatting plus het berekeningstijdstip.</p>
+<h2 id="93-topics-en-de-json-dump">9.3 Topics en de JSON-dump</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Richting</th>
+<th>Retained</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>homeassistant/&lt;component&gt;/toyota_&lt;vin&gt;/&lt;object&gt;/config</code></td>
+<td>→</td>
+<td>ja</td>
+<td>discovery</td>
+</tr>
+<tr>
+<td><code>toyota/bridge/availability</code></td>
+<td>→</td>
+<td>ja</td>
+<td><code>online</code> / <code>offline</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/sensor/&lt;object&gt;</code></td>
+<td>→</td>
+<td>ja</td>
+<td>waarde</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/binary_sensor/&lt;object&gt;</code></td>
+<td>→</td>
+<td>ja</td>
+<td><code>ON</code> / <code>OFF</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/device_tracker/location</code></td>
+<td>→</td>
+<td>ja</td>
+<td><code>lat,lon</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/lock/state</code></td>
+<td>→</td>
+<td>ja</td>
+<td><code>LOCKED</code> / <code>UNLOCKED</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/lock/set</code></td>
+<td>←</td>
+<td>nee</td>
+<td><code>LOCK</code> / <code>UNLOCK</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/switch/climate/set</code></td>
+<td>←</td>
+<td>nee</td>
+<td><code>ON</code> / <code>OFF</code></td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/state</code></td>
+<td>→</td>
+<td>ja</td>
+<td>volledige JSON-dump</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/charger_energy</code></td>
+<td>←</td>
+<td>nee</td>
+<td>cumulatieve kWh</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/ambient_temperature</code></td>
+<td>←</td>
+<td>nee</td>
+<td>°C</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/electricity_price</code></td>
+<td>←</td>
+<td>nee</td>
+<td>€/kWh</td>
+</tr>
+</tbody>
+</table>
+<p>De JSON-dump is bedoeld voor templates en Node-RED. Verkorte vorm:</p>
+<pre><code class="language-json">{
+  &quot;schema&quot;: 1,
+  &quot;vin&quot;: &quot;VIN&quot;,
+  &quot;name&quot;: &quot;Mijn bZ4X&quot;,
+  &quot;capturedUtc&quot;: &quot;2026-12-27T15:00:00+00:00&quot;,
+  &quot;batteryLevel&quot;: 62,
+  &quot;evRangeKm&quot;: 271,
+  &quot;odometerKm&quot;: 18432.1,
+  &quot;chargingStatus&quot;: &quot;NOT_CHARGING&quot;,
+  &quot;locked&quot;: true,
+  &quot;energy&quot;: {
+    &quot;sessionCount&quot;: 6,
+    &quot;chargedKwh&quot;: 184.2,
+    &quot;meteredKwh&quot;: 202.8,
+    &quot;lossKwh&quot;: 18.6,
+    &quot;lossPercent&quot;: 9.2,
+    &quot;drivingKwh&quot;: 161.7,
+    &quot;kWhPer100Km&quot;: 17.9,
+    &quot;cost&quot;: 60.84,
+    &quot;costPer100Km&quot;: 6.73,
+    &quot;estimatedFullRangeKm&quot;: 436,
+    &quot;computedUtc&quot;: &quot;2026-12-27T15:00:02+00:00&quot;
+  }
+}
+</code></pre>
+<h2 id="94-input-topics">9.4 Input-topics</h2>
+<p>Drie topics voeden de analyse:</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Payload</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/charger_energy</code></td>
+<td>cumulatieve kWh</td>
+<td>Gemeten laadverlies per sessie</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/ambient_temperature</code></td>
+<td>°C</td>
+<td>Temperatuurbuckets op de Energy-pagina</td>
+</tr>
+<tr>
+<td><code>toyota/&lt;vin&gt;/input/electricity_price</code></td>
+<td>€/kWh</td>
+<td>Past de prijs voor kosten aan</td>
+</tr>
+</tbody>
+</table>
+<p>Voorbeeldautomatisering:</p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - feed wallbox and temperature
+    trigger:
+      - platform: time_pattern
+        minutes: &quot;/5&quot;
+    action:
+      - service: mqtt.publish
+        data:
+          topic: toyota/VIN/input/charger_energy
+          payload: &quot;{{ states('sensor.wallbox_total_energy') | float(0) }}&quot;
+      - service: mqtt.publish
+        data:
+          topic: toyota/VIN/input/ambient_temperature
+          payload: &quot;{{ states('sensor.outdoor_temperature') | float(0) }}&quot;
+</code></pre>
+<p>Vervang <code>VIN</code> door de VIN van je auto, precies zoals die in de state-topics staat.</p>
+<h2 id="95-voorbeeldautomatiseringen">9.5 Voorbeeldautomatiseringen</h2>
+<p><strong>Melding wanneer laden klaar is:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - charge complete
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.mijn_bz4x_charging
+        from: &quot;on&quot;
+        to: &quot;off&quot;
+        for: &quot;00:02:00&quot;
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: &quot;bZ4X&quot;
+          message: &gt;-
+            Laden klaar op {{ states('sensor.mijn_bz4x_battery_level') }}%.
+            Laatste sessie: {{ states('sensor.mijn_bz4x_last_charge_kwh') }} kWh,
+            verlies {{ states('sensor.mijn_bz4x_last_charge_loss_pct') }}%.
+</code></pre>
+<p><strong>Waarschuwing bij hoog laadverlies:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - high charging loss
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.mijn_bz4x_last_charge_loss_pct
+        above: 15
+        for: &quot;00:05:00&quot;
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          message: &quot;Laadverlies boven 15%. Controleer de wallbox-teller of de accucapaciteit.&quot;
+</code></pre>
+<p><strong>Voorverwarmen op werkdagen:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - preheat before commute
+    trigger:
+      - platform: time
+        at: &quot;07:15:00&quot;
+    condition:
+      - condition: time
+        weekday: [mon, tue, wed, thu, fri]
+      - condition: numeric_state
+        entity_id: sensor.mijn_bz4x_battery_level
+        above: 30
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.mijn_bz4x_climate_control
+</code></pre>
+<p><strong>80%-herinnering tijdens DC laden:</strong></p>
+<pre><code class="language-yaml">automation:
+  - alias: Toyota - 80 percent reached
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.mijn_bz4x_battery_level
+        above: 79
+    condition:
+      - condition: state
+        entity_id: binary_sensor.mijn_bz4x_charging
+        state: &quot;on&quot;
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          message: &quot;bZ4X is boven 80%. Stop met snelladen als dat je plan was.&quot;
+</code></pre>
+<h2 id="96-mqtt-troubleshooting">9.6 MQTT-troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptoom</th>
+<th>Controle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geen apparaat</td>
+<td><code>docker logs</code> op <code>MQTT connected</code>; <code>mosquitto_sub -t 'homeassistant/#' -v</code></td>
+</tr>
+<tr>
+<td>Entiteiten unavailable</td>
+<td>Container gestopt of broker weg; availability staat op <code>offline</code></td>
+</tr>
+<tr>
+<td>Geen lock/switch</td>
+<td><code>ENABLE_REMOTE_COMMANDS=true</code> en of de auto het ondersteunt</td>
+</tr>
+<tr>
+<td>Meterstanden komen niet aan</td>
+<td>Topic exact <code>toyota/&lt;VIN&gt;/input/charger_energy</code>; payload numeriek in kWh</td>
+</tr>
+<tr>
+<td>Verlies blijft estimated</td>
+<td>Geen stand vóór/na de sessie, of topic verkeerd; bekijk de sessiebron</td>
+</tr>
+<tr>
+<td>Dubbele apparaten</td>
+<td>Twee containers met dezelfde client-id; geef elke instantie een unieke id</td>
+</tr>
+</tbody>
+</table>
+<h1 id="10-json-api">10. JSON-API</h1>
+<h2 id="101-authenticatie-en-fouten">10.1 Authenticatie en fouten</h2>
+<ul>
+<li><code>/healthz</code> is altijd anoniem.</li>
+<li>Zonder <code>DASHBOARD_PASSWORD</code> is de API open op je vertrouwde netwerk.</li>
+<li>Met <code>DASHBOARD_PASSWORD</code> gelden dezelfde cookie-sessie en autorisatie als de UI.</li>
+<li>Een locked database geeft <code>423 Locked</code> met een korte JSON-melding.</li>
+<li>Fouten hebben de vorm <code>{"error":"code","message":"..."}</code>.</li>
+<li>Rate limiting: handmatige refresh is 60 seconden per voertuig; Toyota-limieten blijven gerespecteerd.</li>
+</ul>
+<h2 id="102-endpoints">10.2 Endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Methode</th>
+<th>Pad</th>
+<th>Doel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/healthz</code></td>
+<td>liveness, <code>status</code>, master-key-origin</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles</code></td>
+<td>opgeslagen voertuigen</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/latest</code></td>
+<td>nieuwste snapshot</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/trips?from=&amp;to=&amp;limit=</code></td>
+<td>ritten met energie</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/trips.csv?from=&amp;to=</code></td>
+<td>CSV-export</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/energy?days=30</code></td>
+<td>energie-rapport</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/charging/sessions?days=90&amp;limit=</code></td>
+<td>laadsessies</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/vehicles/{vin}/charging/{sessionId}/curve</code></td>
+<td>laadcurve</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/charging/{sessionId}/meter</code></td>
+<td>handmatige meterstand</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/energy/charger</code></td>
+<td>cumulatieve laadmeter</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/energy/ambient</code></td>
+<td>buitentemperatuur</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/refresh?wake=true</code></td>
+<td>handmatige refresh</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/vehicles/{vin}/commands</code></td>
+<td>remote command (opt-in)</td>
+</tr>
+</tbody>
+</table>
+<p>Datums zijn <code>YYYY-MM-DD</code>; <code>from</code> en <code>to</code> zijn inclusief. <code>days</code> is een periode in dagen (1–365).</p>
+<h2 id="103-voorbeelden">10.3 Voorbeelden</h2>
+<p><strong>Voertuigen en laatste status:</strong></p>
+<pre><code class="language-bash">curl -s http://localhost:8080/api/vehicles | jq
+curl -s http://localhost:8080/api/vehicles/VIN/latest | jq
+</code></pre>
+<p><strong>Ritten met energie:</strong></p>
+<pre><code class="language-bash">curl -s &quot;http://localhost:8080/api/vehicles/VIN/trips?from=2026-12-01&amp;to=2026-12-27&amp;limit=50&quot; | jq
+curl -s &quot;http://localhost:8080/api/vehicles/VIN/trips.csv?from=2026-12-01&amp;to=2026-12-27&quot; -o trips.csv
+</code></pre>
+<p><strong>Energierapport:</strong></p>
+<pre><code class="language-bash">curl -s &quot;http://localhost:8080/api/vehicles/VIN/energy?days=30&quot; | jq '.summary, .budget'
+</code></pre>
+<p>Verkorte response:</p>
+<pre><code class="language-json">{
+  &quot;summary&quot;: {
+    &quot;sessionCount&quot;: 6,
+    &quot;chargedKwh&quot;: 184.2,
+    &quot;meteredKwh&quot;: 202.8,
+    &quot;lossKwh&quot;: 18.6,
+    &quot;lossPercent&quot;: 9.2,
+    &quot;drivingKwh&quot;: 161.7,
+    &quot;distanceKm&quot;: 903.4,
+    &quot;kwhPer100Km&quot;: 17.9,
+    &quot;cost&quot;: 60.84,
+    &quot;costPer100Km&quot;: 6.73,
+    &quot;lastSessionKwh&quot;: 25.6,
+    &quot;lastSessionLossPercent&quot;: 9.9,
+    &quot;lastSessionPowerKw&quot;: 9.9,
+    &quot;estimatedFullRangeKm&quot;: 436,
+    &quot;lastSessionIsOpen&quot;: false
+  },
+  &quot;budget&quot;: {
+    &quot;drivingKwh&quot;: 161.7,
+    &quot;climateKwh&quot;: 4.8,
+    &quot;standbyKwh&quot;: 9.1,
+    &quot;chargingLossKwh&quot;: 18.6,
+    &quot;totalKwh&quot;: 194.2
+  }
+}
+</code></pre>
+<p><strong>Sessies en curve:</strong></p>
+<pre><code class="language-bash">curl -s &quot;http://localhost:8080/api/vehicles/VIN/charging/sessions?days=90&amp;limit=20&quot; | jq
+curl -s &quot;http://localhost:8080/api/vehicles/VIN/charging/SESSION_ID/curve&quot; | jq '.count, .points[0:3]'
+</code></pre>
+<p><strong>Meterstanden en temperatuur:</strong></p>
+<pre><code class="language-bash">curl -X POST http://localhost:8080/api/vehicles/VIN/charging/SESSION_ID/meter \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;meterKwh&quot;: 28.4}'
+
+curl -X POST http://localhost:8080/api/vehicles/VIN/energy/charger \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;kwh&quot;: 12453.7, &quot;source&quot;: &quot;charger&quot;}'
+
+curl -X POST http://localhost:8080/api/vehicles/VIN/energy/ambient \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;tempC&quot;: 7.5}'
+</code></pre>
+<p><strong>Refresh en commands:</strong></p>
+<pre><code class="language-bash">curl -X POST &quot;http://localhost:8080/api/vehicles/VIN/refresh?wake=false&quot;
+curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
+  -H &quot;Content-Type: application/json&quot; -d '{&quot;command&quot;:&quot;lock&quot;}'
+</code></pre>
+<p>Remote commands geven <code>403</code> als <code>ENABLE_REMOTE_COMMANDS</code> niet aan staat en <code>502</code> bij een Toyota-fout.</p>
+<h1 id="11-configuratiereferentie">11. Configuratiereferentie</h1>
+<h2 id="111-environment-variables">11.1 Environment variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variabele</th>
+<th>Default</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TOYOTA_USERNAME</code></td>
+<td>—</td>
+<td>MyToyota e-mail</td>
+</tr>
+<tr>
+<td><code>TOYOTA_PASSWORD</code></td>
+<td>—</td>
+<td>MyToyota wachtwoord</td>
+</tr>
+<tr>
+<td><code>TOYOTA_API_KEY</code></td>
+<td>publieke OneApp-key</td>
+<td>Overschrijven als Toyota roteert</td>
+</tr>
+<tr>
+<td><code>TOYOTA_TIMEOUT_SECONDS</code></td>
+<td><code>60</code></td>
+<td>HTTP-timeout</td>
+</tr>
+<tr>
+<td><code>DASHBOARD_DATA_DIR</code></td>
+<td><code>/data</code></td>
+<td>Database, token-cache en master.key</td>
+</tr>
+<tr>
+<td><code>SHARPCOREDB_PASSWORD</code></td>
+<td>unset</td>
+<td>Master key; sterkste optie</td>
+</tr>
+<tr>
+<td><code>DASHBOARD_PASSWORD</code></td>
+<td>unset</td>
+<td>UI/API-login</td>
+</tr>
+<tr>
+<td><code>ENABLE_REMOTE_COMMANDS</code></td>
+<td><code>false</code></td>
+<td>Slot/klimaat/charge_now</td>
+</tr>
+<tr>
+<td><code>SYNC_INTERVAL_MINUTES</code></td>
+<td><code>5</code></td>
+<td>Pollinterval</td>
+</tr>
+<tr>
+<td><code>TRIP_LOOKBACK_DAYS</code></td>
+<td><code>30</code></td>
+<td>Rit-importvenster</td>
+</tr>
+<tr>
+<td><code>SNAPSHOT_RETENTION_DAYS</code></td>
+<td><code>365</code></td>
+<td>Bewaartermijn snapshots</td>
+</tr>
+<tr>
+<td><code>SERVICE_INTERVAL_KM</code></td>
+<td><code>15000</code></td>
+<td>Serviceherinnering</td>
+</tr>
+<tr>
+<td><code>EV_BATTERY_CAPACITY_KWH</code></td>
+<td><code>64</code></td>
+<td>Fallback-capaciteit</td>
+</tr>
+<tr>
+<td><code>ELECTRICITY_PRICE_PER_KWH</code></td>
+<td><code>0.30</code></td>
+<td>Prijs per kWh</td>
+</tr>
+<tr>
+<td><code>EV_AC_EFFICIENCY</code></td>
+<td><code>88</code></td>
+<td>AC-rendement (%)</td>
+</tr>
+<tr>
+<td><code>EV_DC_EFFICIENCY</code></td>
+<td><code>95</code></td>
+<td>DC-rendement (%)</td>
+</tr>
+<tr>
+<td><code>ENERGY_LOOKBACK_DAYS</code></td>
+<td><code>90</code></td>
+<td>Analysevenster (max. 120)</td>
+</tr>
+<tr>
+<td><code>MAP_TILES</code></td>
+<td><code>true</code></td>
+<td>OSM-tegels onder de routekaart</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__HOST</code></td>
+<td>unset</td>
+<td>Brokerhost; leeg = uit</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__PORT</code></td>
+<td><code>1883</code></td>
+<td>Brokerpoort</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__USERNAME</code></td>
+<td>unset</td>
+<td>Brokergebruiker</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__PASSWORD</code></td>
+<td>unset</td>
+<td>Brokerwachtwoord</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__DISCOVERY_PREFIX</code></td>
+<td><code>homeassistant</code></td>
+<td>Discovery-prefix</td>
+</tr>
+<tr>
+<td><code>HOMEASSISTANT__MQTT__BASE_TOPIC</code></td>
+<td><code>toyota</code></td>
+<td>State-prefix</td>
+</tr>
+<tr>
+<td><code>TZ</code></td>
+<td>systeem</td>
+<td>Weergave van lokale tijd</td>
+</tr>
+<tr>
+<td><code>ASPNETCORE_HTTP_PORTS</code></td>
+<td><code>8080</code></td>
+<td>Luisterpoort in de container</td>
+</tr>
+</tbody>
+</table>
+<p>Alleen voor ontwikkeling: <code>TOYOTA_CREDENTIALS_DIR</code> wijst naar een map met
+<code>ToyotaClientUsername.txt</code> en <code>ToyotaClientPassword.txt</code>; in Productie wordt dit genegeerd.</p>
+<h2 id="112-add-on-opties">11.2 Add-on-opties</h2>
+<table>
+<thead>
+<tr>
+<th>Optie</th>
+<th>Type</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toyota_username</code> / <code>toyota_password</code></td>
+<td>str/password</td>
+<td>leeg</td>
+</tr>
+<tr>
+<td><code>database_password</code></td>
+<td>password</td>
+<td>leeg</td>
+</tr>
+<tr>
+<td><code>dashboard_password</code></td>
+<td>password</td>
+<td>leeg</td>
+</tr>
+<tr>
+<td><code>enable_remote_commands</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>sync_interval_minutes</code></td>
+<td>int 1–1440</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>trip_lookback_days</code></td>
+<td>int 1–120</td>
+<td><code>30</code></td>
+</tr>
+<tr>
+<td><code>snapshot_retention_days</code></td>
+<td>int 7–3650</td>
+<td><code>365</code></td>
+</tr>
+<tr>
+<td><code>service_interval_km</code></td>
+<td>int</td>
+<td><code>15000</code></td>
+</tr>
+<tr>
+<td><code>ev_battery_capacity_kwh</code></td>
+<td>float 5–250</td>
+<td><code>64</code></td>
+</tr>
+<tr>
+<td><code>electricity_price_per_kwh</code></td>
+<td>float 0–10</td>
+<td><code>0.30</code></td>
+</tr>
+<tr>
+<td><code>ev_ac_efficiency</code></td>
+<td>float 50–100</td>
+<td><code>88</code></td>
+</tr>
+<tr>
+<td><code>ev_dc_efficiency</code></td>
+<td>float 50–100</td>
+<td><code>95</code></td>
+</tr>
+<tr>
+<td><code>energy_lookback_days</code></td>
+<td>int 7–120</td>
+<td><code>90</code></td>
+</tr>
+<tr>
+<td><code>mqtt_host</code></td>
+<td>str</td>
+<td>leeg</td>
+</tr>
+<tr>
+<td><code>mqtt_port</code></td>
+<td>port</td>
+<td><code>1883</code></td>
+</tr>
+<tr>
+<td><code>mqtt_username</code> / <code>mqtt_password</code></td>
+<td>str/password</td>
+<td>leeg</td>
+</tr>
+<tr>
+<td><code>mqtt_discovery_prefix</code></td>
+<td>str</td>
+<td><code>homeassistant</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="113-precedentie">11.3 Precedentie</h2>
+<pre><code class="language-text">Settings in de database
+    &gt; environment variables
+        &gt; add-on options (/data/options.json)
+            &gt; appsettings.json
+</code></pre>
+<p>De UI toont bij <strong>Toyota account</strong> welke bron effectief is. Een opgeslagen account overschrijft de
+env-waarden; "Remove stored account" zet ze weer uit.</p>
+<h2 id="114-retentie-en-opslag">11.4 Retentie en opslag</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Retentie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshots</td>
+<td><code>SNAPSHOT_RETENTION_DAYS</code> (365)</td>
+</tr>
+<tr>
+<td>Sync-runs</td>
+<td>30 dagen</td>
+</tr>
+<tr>
+<td>Sessies, meterstanden, temperaturen</td>
+<td>mee met snapshot-retentie</td>
+</tr>
+<tr>
+<td>Ritten</td>
+<td>oneindig (klein)</td>
+</tr>
+<tr>
+<td>Overrides</td>
+<td>blijven staan</td>
+</tr>
+</tbody>
+</table>
+<p>Bij 5 minuten pollen ontstaan ongeveer 288 snapshots per dag. Verhoog het interval naar 10–15 minuten
+als je Toyota-limieten of schijfruimte wilt sparen; laadsessies en ritten blijven werken, alleen de
+resolutie wordt grover.</p>
+<h2 id="115-aanbevolen-tuning">11.5 Aanbevolen tuning</h2>
+<table>
+<thead>
+<tr>
+<th>Situatie</th>
+<th>Advies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raspberry Pi / NAS</td>
+<td><code>SYNC_INTERVAL_MINUTES=10</code>, retentie 365</td>
+</tr>
+<tr>
+<td>Alleen energie-analyse</td>
+<td><code>ENERGY_LOOKBACK_DAYS=90</code>, <code>MAP_TILES=false</code></td>
+</tr>
+<tr>
+<td>Grootverbruiker / veel ritten</td>
+<td>retentie 730, maar let op DB-grootte</td>
+</tr>
+<tr>
+<td>Toyota rate limit</td>
+<td>interval 10–15 min; geen <code>wake</code> in achtergrond</td>
+</tr>
+<tr>
+<td>Twee auto's</td>
+<td>één account, beide VIN's; aparte capaciteit per auto</td>
+</tr>
+<tr>
+<td>Prijs verandert vaak</td>
+<td>publiceer <code>electricity_price</code> via MQTT</td>
+</tr>
+</tbody>
+</table>
+<h1 id="12-beheer-back-up-en-upgrades">12. Beheer, back-up en upgrades</h1>
+<h2 id="121-logs-en-health">12.1 Logs en health</h2>
+<pre><code class="language-bash">docker compose logs -f --tail=200
+curl -s http://localhost:8080/healthz | jq
+</code></pre>
+<p><code>/healthz</code> meldt onder meer:</p>
+<ul>
+<li><code>status</code>: <code>healthy</code>, <code>degraded</code> of <code>locked</code>;</li>
+<li>de master-key-origin (<code>Environment</code>, <code>Configuration</code>, <code>KeyFile</code>, <code>GeneratedKeyFile</code>, <code>Missing</code>);</li>
+<li>of de database bereikbaar is.</li>
+</ul>
+<p>De container-healthcheck gebruikt dezelfde route via <code>dotnet … --healthcheck</code>; er is geen curl in de image.</p>
+<h2 id="122-back-up-en-herstel">12.2 Back-up en herstel</h2>
+<p>Stop de container zodat het databasebestand consistent is:</p>
+<pre><code class="language-bash">docker compose stop
+tar -czf toyota-backup-$(date +%F).tgz data/
+docker compose start
+</code></pre>
+<p>Terugzetten:</p>
+<pre><code class="language-bash">docker compose stop
+tar -xzf toyota-backup-YYYY-MM-DD.tgz
+docker compose start
+</code></pre>
+<p>De database is AES-256-GCM versleuteld. Zonder <code>SHARPCOREDB_PASSWORD</code> of <code>master.key</code> is een back-up
+niet te openen. Bewaar de sleutel apart van de back-up.</p>
+<h2 id="123-upgraden">12.3 Upgraden</h2>
+<pre><code class="language-bash">docker compose pull
+docker compose up -d
+</code></pre>
+<p>Het schema wordt bij het starten idempotent toegepast. Nieuwe tabellen verschijnen automatisch; bestaande
+snapshots en ritten blijven behouden. Maak vóór een grote sprong altijd een back-up.</p>
+<p>De gepubliceerde image heeft tags:</p>
+<ul>
+<li><code>latest</code> — nieuwste <code>master</code>;</li>
+<li><code>1.2.0</code> — versie;</li>
+<li><code>sha-&lt;commit&gt;</code> — reproduceerbaar.</li>
+</ul>
+<p>Voor productie kun je het beste een versie-tag of digest gebruiken in plaats van <code>latest</code>.</p>
+<h2 id="124-resourcegebruik-en-databasesrootte">12.4 Resourcegebruik en databasesrootte</h2>
+<ul>
+<li>Image: ongeveer 398 MB.</li>
+<li>RAM: 150–400 MB in normaal gebruik, afhankelijk van Blazor-sessies.</li>
+<li>Database: vooral snapshots. 5 minuten pollen ≈ 288 rijen per dag; 365 dagen ≈ 105k rijen.</li>
+<li>Verhoog het interval of verlaag de retentie als schijfruimte een probleem is.</li>
+<li>Draai geen twee containers op dezelfde <code>/data</code>-map; SharpCoreDB is single-writer.</li>
+</ul>
+<h2 id="125-resetten">12.5 Resetten</h2>
+<p>Verwijder bij een volledige reset de container en de datamap. Dit is onomkeerbaar:</p>
+<pre><code class="language-bash">docker compose down
+rm -rf data/        # let op: database + master.key weg
+docker compose up -d
+</code></pre>
+<h1 id="13-beveiliging-en-privacy">13. Beveiliging en privacy</h1>
+<h2 id="131-database-en-secrets">13.1 Database en secrets</h2>
+<ul>
+<li>SharpCoreDB-bestand: AES-256-GCM.</li>
+<li>Toyota- en MQTT-wachtwoorden: extra AES-256-GCM-laag met PBKDF2-SHA256 (210.000 iteraties,
+  per-install salt), bovenop de databaseversleuteling.</li>
+<li>Wachtwoorden worden nooit gelogd, nooit teruggetoond en niet door de API teruggegeven.</li>
+<li>De master key komt uit env, add-on-optie, <code>master.key</code> of het unlock-scherm.</li>
+<li>Zonder key start de app <strong>locked</strong>; de API antwoordt <code>423</code>.</li>
+</ul>
+<h2 id="132-webbeveiliging">13.2 Webbeveiliging</h2>
+<ul>
+<li>SafeWebCore Blazor/WebSocket-preset: CSP met nonce, HSTS, frame-ancestors, A+ headers.</li>
+<li>Geen third-party assets behalve optionele OpenStreetMap-tegels.</li>
+<li><code>MAP_TILES=false</code> verwijdert de CSP-uitzondering en de externe tile-requests.</li>
+<li>Geen inline styles; de gauge en charts zijn SVG/progress-elementen.</li>
+<li>Optionele cookie-login met constante-tijd vergelijking en 12 uur sliding expiry.</li>
+<li>Remote commands zijn opt-in en vragen een bevestiging.</li>
+</ul>
+<h2 id="133-wat-verlaat-de-container">13.3 Wat verlaat de container?</h2>
+<table>
+<thead>
+<tr>
+<th>Doel</th>
+<th>Wanneer</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toyota</td>
+<td>elke sync</td>
+<td>account, VIN, status</td>
+</tr>
+<tr>
+<td>MQTT-broker</td>
+<td>bij publicatie</td>
+<td>status, energie, locatie in de JSON-dump</td>
+</tr>
+<tr>
+<td>OpenStreetMap</td>
+<td>als je een route opent en <code>MAP_TILES=true</code></td>
+<td>tile-verzoeken met het ruwe kaartgebied</td>
+</tr>
+<tr>
+<td>Weer/laadpaal</td>
+<td>alleen als jij het publiceert</td>
+<td>temperatuur/kWh via MQTT</td>
+</tr>
+</tbody>
+</table>
+<p>Er is geen analytics-, telemetry- of cloudservice van de makers. De JSON-dump bevat locatie en energie;
+zet MQTT dus alleen op een broker die je vertrouwt.</p>
+<h2 id="134-toyota-api-en-12v-batterij">13.4 Toyota-API en 12V-batterij</h2>
+<ul>
+<li>Het dashboard leest standaard de gateway-cache; het wekt de auto niet voor elke poll.</li>
+<li>Alleen een handmatige refresh met <code>wake=true</code> vraagt een echte wake aan.</li>
+<li>Te agressief pollen kan Toyota-rate-limits of 12V-drain veroorzaken. Gebruik 5–15 minuten.</li>
+<li>Remote commands kunnen de auto fysiek bedienen; gebruik ze bewust.</li>
+</ul>
+<h2 id="135-kwetsbaarheden-melden">13.5 Kwetsbaarheden melden</h2>
+<p>Meld beveiligingsproblemen privé via
+<a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new">https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new</a>, niet in een publieke
+issue. Zie <a href="../SECURITY.md">SECURITY.md</a>.</p>
+<h1 id="14-troubleshooting">14. Troubleshooting</h1>
+<h2 id="141-symptomen-en-oplossingen">14.1 Symptomen en oplossingen</h2>
+<table>
+<thead>
+<tr>
+<th>Symptoom</th>
+<th>Waarschijnlijke oorzaak</th>
+<th>Oplossing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login bij Toyota mislukt</td>
+<td>verkeerd wachtwoord, MFA, regio</td>
+<td>controleer MyToyota-web; gebruik EU-account; bekijk logs</td>
+</tr>
+<tr>
+<td>Geen voertuigen</td>
+<td>account zonder auto of API-fout</td>
+<td><code>/api/vehicles</code>, logs op 401/403</td>
+</tr>
+<tr>
+<td>Alles blijft leeg</td>
+<td>eerste sync nog niet klaar</td>
+<td>wacht of druk <strong>Refresh now</strong></td>
+</tr>
+<tr>
+<td><code>Stale</code>-badge</td>
+<td>auto slaapt of gateway-cache oud</td>
+<td>handmatige refresh; geen 12V-wake forceren</td>
+</tr>
+<tr>
+<td>Database locked</td>
+<td>geen master key</td>
+<td><code>SHARPCOREDB_PASSWORD</code> of <code>/unlock</code></td>
+</tr>
+<tr>
+<td>Verkeerd master-wachtwoord</td>
+<td>andere key dan bij aanmaak</td>
+<td>gebruik de oorspronkelijke sleutel; database is niet te openen zonder</td>
+</tr>
+<tr>
+<td>API <code>423</code></td>
+<td>database locked</td>
+<td>unlock in de UI</td>
+</tr>
+<tr>
+<td>API <code>401</code></td>
+<td>login vereist</td>
+<td>log in of verwijder <code>DASHBOARD_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Refresh <code>429</code></td>
+<td>throttle</td>
+<td>wacht 60 seconden</td>
+</tr>
+<tr>
+<td>Geen MQTT-apparaat</td>
+<td>broker/credentials/discovery</td>
+<td>logs op <code>MQTT connected</code>; <code>mosquitto_sub</code></td>
+</tr>
+<tr>
+<td>Geen laadsessies</td>
+<td>geen actieve <code>CHARGING</code>-snapshot</td>
+<td>controleer syncinterval en Toyota-status</td>
+</tr>
+<tr>
+<td>Verlies blijft <code>estimated</code></td>
+<td>geen meterstand vóór/na sessie</td>
+<td>wallbox-counter of handmatige waarde</td>
+</tr>
+<tr>
+<td>Geen temperatuurbuckets</td>
+<td>geen ambient-input</td>
+<td>publiceer <code>input/ambient_temperature</code></td>
+</tr>
+<tr>
+<td>Geen laadcurve</td>
+<td>te weinig snapshots/SOC-stappen</td>
+<td>kijk na een langere sessie; DC werkt beter</td>
+</tr>
+<tr>
+<td>Container unhealthy</td>
+<td>app start niet of DB/poort</td>
+<td><code>docker logs</code>, <code>/healthz</code>, datadirrechten</td>
+</tr>
+<tr>
+<td>Poort onbereikbaar</td>
+<td>host-poort bezet/firewall</td>
+<td>kies andere hostpoort, controleer firewall</td>
+</tr>
+<tr>
+<td>Hoog CPU/geheugen</td>
+<td>te korte sync, grote DB, veel tabs</td>
+<td>interval omhoog, retentie omlaag, container herstarten</td>
+</tr>
+<tr>
+<td>Remote command <code>403</code></td>
+<td>commands uit</td>
+<td><code>ENABLE_REMOTE_COMMANDS=true</code></td>
+</tr>
+<tr>
+<td>HA add-on geen UI</td>
+<td>ingress/poort</td>
+<td>Open Web UI; controleer add-on-log</td>
+</tr>
+</tbody>
+</table>
+<h2 id="142-nuttige-commandos">14.2 Nuttige commando's</h2>
+<pre><code class="language-bash">docker compose ps
+docker compose logs -f --tail=200
+docker exec -it toyota-dashboard dotnet SharpToyotaClient.Dashboard.dll --healthcheck
+curl -s http://localhost:8080/healthz | jq
+curl -s http://localhost:8080/api/vehicles | jq
+mosquitto_sub -h &lt;broker&gt; -t 'homeassistant/#' -v
+mosquitto_sub -h &lt;broker&gt; -t 'toyota/&lt;vin&gt;/state' -v
+</code></pre>
+<h2 id="143-veelgemaakte-denkfouten">14.3 Veelgemaakte denkfouten</h2>
+<ul>
+<li><strong>"Het verlies is 0%"</strong> — dan is er geen meter en is de schatting (bijna) gelijk aan de accu-energie;
+  kijk naar de bronbadge.</li>
+<li><strong>"Mijn verbruik is 12 kWh/100 km"</strong> — controleer de capaciteit; een te lage capaciteit geeft te lage
+  kWh en dus te laag verbruik.</li>
+<li><strong>"De curve is leeg"</strong> — SOC verandert in hele procenten; bij een korte AC-sessie zijn er te weinig
+  positieve intervallen.</li>
+<li><strong>"De auto is offline"</strong> — Toyota's gateway-cache kan verouderd zijn; het dashboard toont dat als
+  stale, niet als fout.</li>
+</ul>
+<h1 id="15-development-en-tests">15. Development en tests</h1>
+<h2 id="151-vereisten">15.1 Vereisten</h2>
+<ul>
+<li>.NET SDK <strong>11.0.101</strong> (zie <code>global.json</code>)</li>
+<li>C# 15</li>
+<li>Node is niet nodig voor de dashboard-UI</li>
+<li>Python 3 met <code>markdown</code>, <code>pypdf</code> en <code>fpdf2</code> voor de PDF-handleiding</li>
+<li>Chrome of Edge voor de PDF-generatie</li>
+</ul>
+<h2 id="152-bouwen-en-testen">15.2 Bouwen en testen</h2>
+<pre><code class="language-bash">dotnet build SharpToyotaClient.slnx
+dotnet test tests/SharpToyotaClient.Dashboard.Tests
+dotnet test tests/SharpToyotaClient.Tests --filter &quot;FullyQualifiedName~OfflineUnitTests&quot;
+</code></pre>
+<p>De dashboard-suite bevat 108 offline tests (EV-engine, repositories, MQTT-payloads, pagina-rendering,
+security). De client-suite heeft 10 offline unittests; integratietests vragen Toyota-credentials.</p>
+<h2 id="153-lokaal-draaien">15.3 Lokaal draaien</h2>
+<pre><code class="language-powershell">.\scripts\run-dashboard-dev.ps1
+</code></pre>
+<p>Of handmatig:</p>
+<pre><code class="language-powershell">$env:SHARPCOREDB_PASSWORD = &quot;local-dev-password&quot;
+$env:DASHBOARD_DATA_DIR   = &quot;$env:TEMP\toyota-dash-data&quot;
+dotnet run --project src/SharpToyotaClient.Dashboard
+</code></pre>
+<p>Zonder Toyota-credentials start de app toch; <code>/healthz</code> is <code>degraded</code> en de sync faalt met een duidelijke
+melding.</p>
+<h2 id="154-projectstructuur">15.4 Projectstructuur</h2>
+<pre><code class="language-text">src/
+  SharpToyotaClient/                 # Toyota-clientbibliotheek
+  SharpToyotaClient.Dashboard/       # Blazor + SharpCoreDB + MQTT
+    Components/Pages/                # Home, Energy, Trips, Statistics, Settings
+    Data/                            # records, schema, repositories, EV-profiel
+    Services/                        # sync, EV-engine, analytics, HA
+    Endpoints/                       # JSON-API en health
+  SharpToyotaClient.Demo.Console.App/
+tests/
+  SharpToyotaClient.Tests/
+  SharpToyotaClient.Dashboard.Tests/
+docs/
+  MANUAL.md                          # bron van deze handleiding
+  manual.css                         # print-stylesheet
+  *.md                               # detaildocumentatie
+scripts/
+  build-manual.py                    # Markdown -&gt; HTML -&gt; PDF
+  build-manual.ps1
+</code></pre>
+<h2 id="155-de-handleiding-opnieuw-genereren">15.5 De handleiding opnieuw genereren</h2>
+<pre><code class="language-powershell">python scripts/build-manual.py
+# of:
+.\scripts\build-manual.ps1
+</code></pre>
+<p>Het script leest de versie uit de dashboard-csproj, maakt <code>docs/manual.html</code>, print met Chrome/Edge naar
+PDF, stampt paginanummers en schrijft <code>docs/SharpToyotaDashboard-Manual-&lt;versie&gt;.pdf</code>.</p>
+<p>Opties:</p>
+<pre><code class="language-bash">python scripts/build-manual.py --output docs/manual-preview.pdf --no-stamp
+python scripts/build-manual.py --browser &quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;
+</code></pre>
+<h2 id="156-container-publiceren">15.6 Container publiceren</h2>
+<p>De workflow <code>.github/workflows/container.yml</code> bouwt en pusht bij een push naar <code>master</code>:</p>
+<ul>
+<li>platforms <code>linux/amd64</code> en <code>linux/arm64</code>;</li>
+<li>tags <code>latest</code>, versie en <code>sha-&lt;commit&gt;</code>;</li>
+<li>GHCR-package wordt publiek gemaakt;</li>
+<li>buildx-cache via GitHub Actions.</li>
+</ul>
+<p>Lokaal:</p>
+<pre><code class="language-bash">docker build -t ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:dev .
+docker run --rm -p 8080:8080 -e SHARPCOREDB_PASSWORD=test ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:dev
+</code></pre>
+<h2 id="157-conventies">15.7 Conventies</h2>
+<ul>
+<li>Async all the way, <code>CancellationToken</code> op alle I/O.</li>
+<li>Nullable reference types aan.</li>
+<li>XML-docs op publieke typen/methoden.</li>
+<li>Pure berekeningen in <code>EvEnergy</code>; geen database/network in die klasse.</li>
+<li>Nieuwe afgeleide data hoort in een repository en moet idempotent te reconstrueren zijn.</li>
+<li>Nieuwe MQTT-payloads en pagina's krijgen offline tests.</li>
+</ul>
+<h1 id="16-faq-en-begrippen">16. FAQ en begrippen</h1>
+<h2 id="161-veelgestelde-vragen">16.1 Veelgestelde vragen</h2>
+<p><strong>Werkt dit met een andere Toyota EV dan een bZ4X?</strong>
+Ja, zolang de MyToyota-API bruikbare EV-status levert. Het dashboard gebruikt een generiek model; het
+bZ4X-profiel vult alleen defaults. Stel de juiste bruikbare capaciteit per auto in.</p>
+<p><strong>Werkt het met een hybride of benzineauto?</strong>
+Technisch kan de client data ophalen, maar het dashboard is EV-first: brandstofvelden worden niet getoond
+of geëxporteerd. Zonder SOC/laaddata blijven de energieterzichten leeg.</p>
+<p><strong>Plant het routes zoals ABRP?</strong>
+Nee. Het meet en analyseert je werkelijke gebruik, laadverlies, laadcurve en accuconditie. Het is een
+dashboard, geen routeplanner.</p>
+<p><strong>Hoe nauwkeurig is het?</strong>
+De grootste onzekerheid is de accucapaciteit en de 1%-SOC-resolutie. Met een correcte capaciteit en een
+wallbox-counter is het laadverlies goed meetbaar; zonder meter is het een schatting.</p>
+<p><strong>Verstuurt het data naar de cloud?</strong>
+Alleen naar Toyota (voor de API), je eigen MQTT-broker en optioneel OpenStreetMap voor kaarttiles. Er is
+geen analytics- of telemetrydienst van de makers.</p>
+<p><strong>Verhoogt het de 12V-drain?</strong>
+Het dashboard leest standaard de gateway-cache en wekt de auto niet voor elke poll. Alleen een handmatige
+refresh met <code>wake=true</code> vraagt een echte wake. Te frequent pollen is sowieso onverstandig.</p>
+<p><strong>Waarom is mijn laadverlies 0 of estimated?</strong>
+Zonder wallbox-counter of handmatige meterstand is er geen gemeten energie. De badge toont de bron. Zie
+hoofdstuk 8.</p>
+<p><strong>Kan ik meerdere auto's volgen?</strong>
+Ja, op één Toyota-account. Elk voertuig krijgt eigen snapshots, sessies, profiel en MQTT-apparaat.</p>
+<p><strong>Werkt het als Home Assistant-app?</strong>
+Ja, als add-on én als losse Docker-container met MQTT-discovery.</p>
+<p><strong>Kan ik zonder MQTT?</strong>
+Ja. De webapp en API werken volledig; alleen de HA-integratie en input-topics vervallen.</p>
+<p><strong>Hoe exporteer ik data?</strong>
+Ritten als CSV via de knop of <code>/api/vehicles/{vin}/trips.csv</code>. De volledige JSON-state staat op MQTT.</p>
+<p><strong>Hoe verwijder ik alles?</strong>
+Stop de container en verwijder de datamap. Dat wist database, sleutel en historie. Maak eerst een back-up.</p>
+<p><strong>Moet ik de container elke keer updaten?</strong>
+Nee. <code>docker compose pull &amp;&amp; docker compose up -d</code> volstaat; de workflow publiceert nieuwe images.</p>
+<p><strong>Waarom staat het benzineverbruik niet in de CSV?</strong>
+Omdat het dashboard EV-first is. De CSV bevat <code>energy_kwh</code> en <code>kwh_per_100km</code>.</p>
+<h2 id="162-begrippen">16.2 Begrippen</h2>
+<table>
+<thead>
+<tr>
+<th>Begrip</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SOC</strong></td>
+<td>State of Charge: accupercentage</td>
+</tr>
+<tr>
+<td><strong>Bruikbaar / bruto</strong></td>
+<td>Netto kWh dat je kunt gebruiken vs. totale pakketcapaciteit</td>
+</tr>
+<tr>
+<td><strong>kWh/100 km</strong></td>
+<td>Energieverbruik, de EV-tegenhanger van l/100 km</td>
+</tr>
+<tr>
+<td><strong>AC / DC</strong></td>
+<td>Wisselstroom (thuis/wallbox) vs. gelijkstroom (snelladen)</td>
+</tr>
+<tr>
+<td><strong>Laadverlies</strong></td>
+<td>Energie die de laadpaal levert maar niet in de accu aankomt</td>
+</tr>
+<tr>
+<td><strong>Meterstand</strong></td>
+<td>Cumulatieve kWh-teller van de laadpaal</td>
+</tr>
+<tr>
+<td><strong>Vampire drain / standby</strong></td>
+<td>Energieverlies terwijl de auto geparkeerd staat</td>
+</tr>
+<tr>
+<td><strong>Preconditioning</strong></td>
+<td>Klimaat/accu voorbereiden vóór vertrek of snelladen</td>
+</tr>
+<tr>
+<td><strong>Taper</strong></td>
+<td>Afname van laadvermogen bij hogere SOC</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>Lichtgewicht berichtenprotocol voor HA en IoT</td>
+</tr>
+<tr>
+<td><strong>Retained</strong></td>
+<td>Broker bewaart het laatste bericht voor nieuwe abonnees</td>
+</tr>
+<tr>
+<td><strong>Discovery</strong></td>
+<td>HA maakt entiteiten automatisch aan uit een config-topic</td>
+</tr>
+<tr>
+<td><strong>JSON-dump</strong></td>
+<td>Volledige state van één auto op één topic</td>
+</tr>
+<tr>
+<td><strong>Snapshot</strong></td>
+<td>Eén statusmeting op een tijdstip</td>
+</tr>
+<tr>
+<td><strong>Sessie</strong></td>
+<td>Aaneengesloten laadperiode</td>
+</tr>
+<tr>
+<td><strong>Bucket</strong></td>
+<td>Gegroepeerde temperatuur- of snelheidsklasse</td>
+</tr>
+<tr>
+<td><strong>Master key</strong></td>
+<td>Wachtwoord dat de database ontsleutelt</td>
+</tr>
+<tr>
+<td><strong>Retentie</strong></td>
+<td>Hoe lang historie bewaard blijft</td>
+</tr>
+<tr>
+<td><strong>WLTP / referentie</strong></td>
+<td>Gestandaardiseerd verbruik als vergelijkingspunt</td>
+</tr>
+<tr>
+<td><strong>BMS / SoH</strong></td>
+<td>Battery Management System / State of Health; het dashboard schat alleen indirect</td>
+</tr>
+</tbody>
+</table>
+<h1 id="bijlage-a-checklist-eerste-installatie">Bijlage A — Checklist eerste installatie</h1>
+<ul>
+<li>[ ] Docker/Compose aanwezig; juiste architectuur (amd64/arm64).</li>
+<li>[ ] <code>.env</code> met Toyota-account en sterk <code>SHARPCOREDB_PASSWORD</code>.</li>
+<li>[ ] <code>docker compose up -d</code> en <code>/healthz</code> = 200.</li>
+<li>[ ] Eerste sync levert een voertuig en een snapshot.</li>
+<li>[ ] <strong>Settings → EV energy</strong>: capaciteit, prijs, AC/DC-rendement.</li>
+<li>[ ] Optioneel: MQTT ingesteld en HA-apparaat verschenen.</li>
+<li>[ ] Optioneel: wallbox-counter op <code>input/charger_energy</code>.</li>
+<li>[ ] Optioneel: buitentemperatuur op <code>input/ambient_temperature</code>.</li>
+<li>[ ] Back-up van <code>data/</code> en de master key gemaakt.</li>
+<li>[ ] Remote commands alleen aan als je ze echt nodig hebt.</li>
+</ul>
+<h1 id="bijlage-b-mqtt-quick-reference">Bijlage B — MQTT quick reference</h1>
+<pre><code class="language-text">State:     toyota/&lt;vin&gt;/sensor/&lt;object&gt;
+Binary:    toyota/&lt;vin&gt;/binary_sensor/&lt;object&gt;
+Location:  toyota/&lt;vin&gt;/device_tracker/location
+Lock:      toyota/&lt;vin&gt;/lock/state  /  set
+Climate:   toyota/&lt;vin&gt;/switch/climate/state  /  set
+Refresh:   toyota/&lt;vin&gt;/button/refresh/set
+Dump:      toyota/&lt;vin&gt;/state
+Inputs:    toyota/&lt;vin&gt;/input/charger_energy
+           toyota/&lt;vin&gt;/input/ambient_temperature
+           toyota/&lt;vin&gt;/input/electricity_price
+Bridge:    toyota/bridge/availability
+</code></pre>
+<h1 id="bijlage-c-api-quick-reference">Bijlage C — API quick reference</h1>
+<pre><code class="language-text">GET  /healthz
+GET  /api/vehicles
+GET  /api/vehicles/{vin}/latest
+GET  /api/vehicles/{vin}/trips?from=&amp;to=&amp;limit=
+GET  /api/vehicles/{vin}/trips.csv?from=&amp;to=
+GET  /api/vehicles/{vin}/energy?days=30
+GET  /api/vehicles/{vin}/charging/sessions?days=90&amp;limit=
+GET  /api/vehicles/{vin}/charging/{sessionId}/curve
+POST /api/vehicles/{vin}/charging/{sessionId}/meter     {&quot;meterKwh&quot;: 28.4}
+POST /api/vehicles/{vin}/energy/charger                 {&quot;kwh&quot;: 12453.7, &quot;source&quot;: &quot;charger&quot;}
+POST /api/vehicles/{vin}/energy/ambient                 {&quot;tempC&quot;: 7.5}
+POST /api/vehicles/{vin}/refresh?wake=true
+POST /api/vehicles/{vin}/commands                       {&quot;command&quot;: &quot;lock&quot;}
+</code></pre>
+<h1 id="bijlage-d-links-en-disclaimer">Bijlage D — Links en disclaimer</h1>
+<ul>
+<li>Repository: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient">https://github.com/MPCoreDeveloper/SharpToyotaClient</a></li>
+<li>Container: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/pkgs/container/sharp-toyota-dashboard">https://github.com/MPCoreDeveloper/SharpToyotaClient/pkgs/container/sharp-toyota-dashboard</a></li>
+<li>Issues: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/issues">https://github.com/MPCoreDeveloper/SharpToyotaClient/issues</a></li>
+<li>Security: <a href="https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new">https://github.com/MPCoreDeveloper/SharpToyotaClient/security/advisories/new</a></li>
+<li>Home Assistant: <a href="https://www.home-assistant.io/">https://www.home-assistant.io/</a></li>
+<li>OpenStreetMap: <a href="https://www.openstreetmap.org/copyright">https://www.openstreetmap.org/copyright</a></li>
+</ul>
+<p>Dit is een onafhankelijk communityproject en is niet verbonden aan, goedgekeurd door of ondersteund door
+Toyota Motor Corporation. Alle productnamen en handelsmerken zijn eigendom van hun respectievelijke
+eigenaren. Gebruik op eigen risico en binnen de voorwaarden van Toyota Connected Services.</p>
+</main>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # Architecture Overview
 
+> **Scope:** this document describes the **client library**. The dashboard's components, data flow,
+> SharpCoreDB schema and MQTT design are documented in
+> [DASHBOARD-ARCHITECTURE.md](DASHBOARD-ARCHITECTURE.md).
+
 ## Project Structure
 
 The SharpToyotaClient is a .NET 11 / C# 15 client library for interacting with Toyota's MyToyota API.

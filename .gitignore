@@ -87,6 +87,10 @@ appsettings.Development.json
 
 # Toyota token cache (contains plaintext credentials/tokens)
 toyota_credentials_cache_contains_secrets.json
+# Python bytecode from the documentation build script
+**/__pycache__/
+*.pyc
+
 # Dashboard runtime data (encrypted SharpCoreDB file, never commit)
 # Anchor to the repository root: an unanchored `data/` also ignored the source folder
 # `src/SharpToyotaClient.Dashboard/Data/` on case-insensitive filesystems.

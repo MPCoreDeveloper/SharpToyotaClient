@@ -1,0 +1,3 @@
+# Keep generated/manual binaries out of textual diffs.
+*.pdf binary
+*.png binary

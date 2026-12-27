@@ -1,5 +1,8 @@
 ﻿# Home Assistant integration
 
+> Full install/use guide: [MANUAL.md](MANUAL.md) · [PDF](SharpToyotaDashboard-Manual-1.2.0.pdf).
+> Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
+
 The dashboard publishes **MQTT discovery** payloads, so Home Assistant creates a device per vehicle
 with zero manual YAML. It works with the Mosquitto add-on or any external broker.
 
@@ -28,10 +31,19 @@ Restart the container. The log shows `MQTT connected` and `Published N Home Assi
 | Charging power | sensor | `kW`, power |
 | Electric range | sensor | `km`, distance |
 | Consumption | sensor | `kWh/100 km` |
+| Charging loss | sensor | `%` |
+| Energy cost | sensor | `€/100 km` |
+| Energy charged | sensor | `kWh`, energy |
+| Energy driven | sensor | `kWh`, energy |
+| Standby drain | sensor | `kWh`, energy |
+| Climate energy | sensor | `kWh`, energy |
+| Last charge energy | sensor | `kWh`, energy |
+| Last charge loss | sensor | `%` |
+| Estimated full range | sensor | `km`, distance |
 | Odometer | sensor | `km`, distance, total_increasing |
 | Charging status | sensor | raw Toyota status text |
 | Minutes to full | sensor | `min`, duration |
-| Climate target | sensor | `Â°C`, temperature |
+| Climate target | sensor | `°C`, temperature |
 | Location name | sensor | reverse-geocoded name from Toyota |
 | Locked | binary_sensor | lock |
 | Climate running | binary_sensor | power |

@@ -39,6 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Published container** — multi-arch (`linux/amd64`, `linux/arm64`) image on GHCR
   (`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard`) with `latest`, version and `sha-<commit>` tags,
   built and pushed by `.github/workflows/container.yml`.
+
+### Documentation
+
+- Complete repository documentation: docs index, configuration reference, dashboard API, dashboard
+  architecture, troubleshooting and development guide.
+- Dutch end-user manual (`docs/MANUAL.md`) and a generated **44-page PDF** with cover, table of
+  contents with page numbers, bZ4X examples, worked energy calculations, HA automations and appendices.
+- `scripts/build-manual.py` / `scripts/build-manual.ps1` reproduce the PDF from Markdown using
+  Python-Markdown, headless Chrome/Edge and pypdf/fpdf2 page-number stamping.
 - Offline tests for session detection, measured vs estimated loss, trip energy, the energy budget,
   temperature/speed buckets, the summary, the energy repository and the Energy page render.
 

@@ -1,5 +1,8 @@
 # API Reference
 
+> **Looking for the dashboard HTTP API?** See [DASHBOARD-API.md](DASHBOARD-API.md). This document covers
+> the `IMyToyotaClient` client library.
+
 ## IMyToyotaClient Interface
 
 ### Configuration Methods

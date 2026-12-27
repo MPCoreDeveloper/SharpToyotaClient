@@ -1,0 +1,293 @@
+/* Print stylesheet for the SharpToyotaDashboard manual (A4, Chrome headless). */
+:root {
+  --red: #d40f28;
+  --red-dark: #8f0a1b;
+  --ink: #101827;
+  --muted: #5b6b82;
+  --line: #d9e0ea;
+  --soft: #f4f6fa;
+  --info: #1f6feb;
+}
+
+@page {
+  size: A4;
+  margin: 17mm 15mm 20mm;
+}
+
+@page :first {
+  margin: 0;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.45;
+}
+
+a { color: var(--red-dark); text-decoration: none; }
+
+p { margin: 0 0 2.2mm; }
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  line-height: 1.2;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 19pt;
+  margin: 0 0 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid var(--red);
+  page-break-before: always;
+  break-before: page;
+}
+
+main h1:first-of-type {
+  page-break-before: auto;
+  break-before: auto;
+}
+
+h2 { font-size: 13pt; margin: 6mm 0 2mm; color: var(--red-dark); }
+h3 { font-size: 10.8pt; margin: 4.5mm 0 1.5mm; }
+h4 { font-size: 9.8pt; margin: 3.5mm 0 1mm; color: var(--muted); }
+
+ul, ol { margin: 0 0 2.4mm 5mm; padding: 0; }
+li { margin: 0.6mm 0; }
+
+strong { color: var(--ink); }
+
+code {
+  font-family: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  font-size: 8.4pt;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.2mm 1mm;
+}
+
+pre {
+  background: #0f1725;
+  color: #e8eef8;
+  border-radius: 2.5mm;
+  padding: 3mm 3.5mm;
+  margin: 2mm 0 3mm;
+  font-size: 7.9pt;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 3.5mm;
+  font-size: 8.2pt;
+}
+
+thead { display: table-header-group; }
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 1.4mm 1.8mm;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+th {
+  background: #eef2f9;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+tbody tr:nth-child(even) td { background: #fafbfd; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+
+blockquote {
+  margin: 2.5mm 0;
+  padding: 2.5mm 3.5mm;
+  border-left: 3px solid var(--red);
+  background: #fff5f6;
+  color: #3a2430;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+blockquote p:last-child { margin-bottom: 0; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4mm 0;
+}
+
+/* ---------- cover ---------- */
+.cover {
+  min-height: 297mm;
+  padding: 26mm 22mm 20mm;
+  color: #fff;
+  background:
+    radial-gradient(120mm 80mm at 85% 0%, rgba(212, 15, 40, .55), transparent 65%),
+    radial-gradient(90mm 70mm at 0% 100%, rgba(31, 111, 235, .35), transparent 60%),
+    linear-gradient(160deg, #0b1220 0%, #111c30 55%, #0a101b 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-after: always;
+  break-after: page;
+}
+
+.cover .kicker {
+  color: #ff7a88;
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.cover h1 {
+  color: #fff;
+  border: 0;
+  font-size: 35pt;
+  line-height: 1.05;
+  margin: 7mm 0 4mm;
+  padding: 0;
+  page-break-before: auto;
+}
+
+.cover .subtitle {
+  color: #c9d4e5;
+  font-size: 15pt;
+  max-width: 150mm;
+  line-height: 1.35;
+}
+
+.cover .version {
+  margin-top: 6mm;
+  color: #ffb3bd;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 9.5pt;
+}
+
+.cover .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.2mm;
+  margin-top: 9mm;
+}
+
+.cover .chips span {
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .07);
+  border-radius: 999px;
+  padding: 1.3mm 3.2mm;
+  font-size: 8.2pt;
+  color: #e8eef8;
+}
+
+.cover .foot {
+  color: #8fa1bd;
+  font-size: 8.2pt;
+  line-height: 1.5;
+}
+
+.cover .foot strong { color: #e8eef8; }
+.cover .rule { height: 2px; width: 34mm; background: var(--red); margin-bottom: 6mm; }
+
+/* ---------- table of contents ---------- */
+.toc-page {
+  page-break-after: always;
+  break-after: page;
+}
+
+.toc-page h2 {
+  font-size: 20pt;
+  color: var(--ink);
+  border-bottom: 2px solid var(--red);
+  padding-bottom: 2mm;
+  margin-top: 0;
+}
+
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 3mm;
+  align-items: baseline;
+  border-bottom: 1px dotted #c8d1de;
+  padding: 0.25mm 0;
+  font-size: 8.8pt;
+  line-height: 1.3;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.toc li > ul {
+  grid-column: 1 / -1;
+  margin: 0.25mm 0 0.6mm 4mm;
+  border-bottom: 0;
+}
+
+.toc a { color: var(--ink); }
+
+.toc > ul > li.toc-l1 {
+  margin-top: 1.8mm;
+  padding-top: 0.7mm;
+  font-weight: 650;
+  font-size: 9.4pt;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc > ul > li.toc-l1:first-child { margin-top: 0; }
+
+.toc li.toc-l2 { padding-left: 2.5mm; }
+
+.toc-page-no {
+  color: var(--muted);
+  font-size: 7.8pt;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- content helpers ---------- */
+.manual-meta {
+  color: var(--muted);
+  font-size: 8.4pt;
+  margin-bottom: 4mm;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.3mm 2mm;
+  background: #eef2f9;
+  border: 1px solid var(--line);
+  font-size: 7.6pt;
+  color: var(--muted);
+}
+
+.page-break { page-break-before: always; }
+.no-break { page-break-inside: avoid; }
+.center { text-align: center; }
+.muted { color: var(--muted); }

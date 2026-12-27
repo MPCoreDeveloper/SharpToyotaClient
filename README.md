@@ -15,6 +15,9 @@ The repository also ships **SharpToyotaDashboard**: a self-hosted Blazor dashboa
 add-on) that stores everything in an encrypted [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB)
 file and hardens itself with [SafeWebCore](https://github.com/MPCoreDeveloper/SafeWebCore).
 
+**Nederlandse handleiding:** [PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
+[Markdown](docs/MANUAL.md) · [documentatie-index](docs/README.md)
+
 </div>
 
 ## ðŸš— Dashboard (EV-first, new in 2.0)
@@ -54,16 +57,33 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 - Single non-root container on .NET 11, `/data` volume, built-in health check, A+ security headers.
 - Also installable as a Home Assistant add-on from this repository.
 
-Docs: [Dashboard](docs/DASHBOARD.md) · [Docker](docs/DOCKER.md) · [Home Assistant](docs/HOME_ASSISTANT.md) ·
+### bZ4X example profile
+
+| Property | Default | Used for |
+|----------|---------|----------|
+| Usable battery | **64.0 kWh** | every kWh/loss/cost calculation |
+| Gross battery | 71.4 kWh | reference only |
+| Reference consumption | **18.0 kWh/100 km** | period comparison |
+| Max AC / DC | 11 kW / 150 kW | session context, DC taper |
+
+Override the usable capacity per vehicle when your model year or variant differs.
+
+Docs: [Dashboard](docs/DASHBOARD.md) · [Dashboard API](docs/DASHBOARD-API.md) ·
+[Architecture](docs/DASHBOARD-ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) ·
+[Docker](docs/DOCKER.md) · [Home Assistant](docs/HOME_ASSISTANT.md) ·
+[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) ·
 [Spec & plan](specs/001-toyota-dashboard/spec.md)
 
 ## ðŸ“‹ Table of Contents
 
+- [Dashboard](#-dashboard-ev-first-new-in-20)
+- [Manual (PDF)](docs/SharpToyotaDashboard-Manual-1.2.0.pdf)
 - [Features](#features)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Dependency Injection](#dependency-injection)
 - [Documentation](#documentation)
+- [Container image](#container-image)
 - [Contributing](#contributing)
 - [License](#license)
 - [Disclaimer](#disclaimer)
@@ -210,9 +230,21 @@ For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)*
 
 ## ðŸ“š Documentation
 
-- **[Getting Started](docs/GETTING_STARTED.md)** - Installation, configuration, DI setup, and common tasks
-- **[API Reference](docs/API.md)** - Complete API documentation with examples
-- **[Architecture](docs/ARCHITECTURE.md)** - Design overview and component details
+| Document | Contents |
+|----------|----------|
+| [Documentation index](docs/README.md) | Start page for every doc |
+| [Manual (Dutch)](docs/MANUAL.md) · [PDF](docs/SharpToyotaDashboard-Manual-1.2.0.pdf) | Installatie- en gebruikershandleiding |
+| [Dashboard](docs/DASHBOARD.md) | Pages, EV model, calculations, JSON API |
+| [Dashboard architecture](docs/DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, MQTT design |
+| [Dashboard API](docs/DASHBOARD-API.md) | HTTP endpoints and examples |
+| [Configuration](docs/CONFIGURATION.md) | Environment, add-on and Settings reference |
+| [Docker](docs/DOCKER.md) | Image, compose, backup, upgrades |
+| [Home Assistant](docs/HOME_ASSISTANT.md) | Discovery, entities, JSON dump, inputs |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Symptom → cause → fix |
+| [Development](docs/DEVELOPMENT.md) | Build, tests, manual PDF, container publish |
+| [Getting Started](docs/GETTING_STARTED.md) | Client library quick start |
+| [API Reference](docs/API.md) | `IMyToyotaClient` reference |
+| [Architecture (library)](docs/ARCHITECTURE.md) | Client library design |
 
 ## ðŸ“ Project Structure
 
@@ -233,6 +265,26 @@ SharpToyotaClient/
 |-- assets/                             # Project logo
 `-- docs/                               # Documentation
 ```
+
+## Container image
+
+Published on GitHub Container Registry, public and multi-arch:
+
+```bash
+docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
+```
+
+| Tag | Meaning |
+|-----|---------|
+| `latest` | newest build from `master` |
+| `1.2.0` | version from the dashboard csproj |
+| `sha-<commit>` | immutable build of one commit |
+
+- Platforms: `linux/amd64`, `linux/arm64` (Raspberry Pi 4/5, NAS, mini-PC)
+- Index digest: `sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32`
+- Built and pushed by `.github/workflows/container.yml` (Buildx + QEMU, GHCR, public package)
+- Runs as non-root `app`, listens on `8080`, persists only `/data`, built-in health check
+
 
 ## ðŸ› ï¸ Requirements
 
