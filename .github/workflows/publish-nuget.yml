@@ -93,19 +93,12 @@ jobs:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           set -euo pipefail
-          # Both the package and its symbols package carry the same version.
+          # `dotnet nuget push` also pushes the sibling .snupkg automatically, so one command is
+          # enough. --skip-duplicate keeps a re-run idempotent if the version landed meanwhile.
           dotnet nuget push "artifacts/*.nupkg" \
             --api-key "${NUGET_API_KEY}" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
-          shopt -s nullglob
-          SYMBOLS=(artifacts/*.snupkg)
-          if [ ${#SYMBOLS[@]} -gt 0 ]; then
-            dotnet nuget push "${SYMBOLS[@]}" \
-              --api-key "${NUGET_API_KEY}" \
-              --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate
-          fi
 
       - name: Upload the package as a workflow artifact
         if: steps.exists.outputs.exists == 'false'
