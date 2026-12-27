@@ -348,6 +348,44 @@ public static class EvEnergy
     }
 
     /// <summary>
+    /// Builds the charging curve of a session: state of charge plus the battery power observed between
+    /// consecutive snapshots. Useful for spotting the DC taper of a bZ4X or a drop to 3.7 kW on AC.
+    /// </summary>
+    public static IReadOnlyList<ChargingCurvePoint> BuildPowerCurve(
+        IEnumerable<SnapshotRecord> snapshots,
+        double capacityKwh)
+    {
+        ArgumentNullException.ThrowIfNull(snapshots);
+
+        var points = Ordered(snapshots).Where(point => point.BatteryLevel is not null).ToList();
+        var capacity = Math.Max(0, capacityKwh);
+        var curve = new List<ChargingCurvePoint>(points.Count);
+
+        for (var index = 0; index < points.Count; index++)
+        {
+            double? power = null;
+
+            if (index > 0)
+            {
+                var previous = points[index - 1];
+                var hours = (points[index].CapturedUtc - previous.CapturedUtc).TotalHours;
+                if (hours is > 0 and <= 2)
+                {
+                    var energy = EnergyForSocDelta(previous.BatteryLevel, points[index].BatteryLevel, capacity);
+                    if (energy > 0)
+                    {
+                        power = Math.Round(energy / hours, 2);
+                    }
+                }
+            }
+
+            curve.Add(new ChargingCurvePoint(points[index].CapturedUtc, points[index].BatteryLevel, power));
+        }
+
+        return curve;
+    }
+
+    /// <summary>
     /// Splits the energy use of a period into driving, climate, standby and charging losses. The
     /// parked buckets come from SOC drops between snapshots while the odometer did not move; that is
     /// what makes standby drain and pre-conditioning visible instead of hiding them in "consumption".

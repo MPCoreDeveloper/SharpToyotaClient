@@ -336,6 +336,7 @@ input:focus-visible, select:focus-visible, .button:focus-visible, a:focus-visibl
 .chart text { fill: var(--text-muted); font-size: 10px; }
 .chart .bar-driving { fill: var(--accent); opacity: .9; }
 .chart .bar-charging { fill: var(--info); opacity: .75; }
+.chart .line.curve { stroke: var(--info); }
 
 .legend-inline { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .78rem; color: var(--text-muted); margin-top: .35rem; }
 .legend-inline i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: .35rem; }

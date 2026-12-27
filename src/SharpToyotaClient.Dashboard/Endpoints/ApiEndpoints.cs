@@ -188,6 +188,15 @@ public static class ApiEndpoints
             }
         });
 
+        api.MapGet("/vehicles/{vin}/charging/{sessionId}/curve", async (
+            string sessionId,
+            EvAnalyticsService analytics,
+            CancellationToken cancellationToken) =>
+        {
+            var points = await analytics.GetSessionCurveAsync(sessionId, cancellationToken).ConfigureAwait(false);
+            return Results.Ok(new { sessionId, count = points.Count, points });
+        });
+
         api.MapPost("/vehicles/{vin}/energy/charger", async (
             string vin,
             ChargerEnergyRequest request,

@@ -32,6 +32,10 @@ docker compose up -d --build  # → http://localhost:8080
 - **Charging loss, measured or honest** — publish a wallbox kWh counter to
   `toyota/<vin>/input/charger_energy` or type a reading per session in the UI. Without a counter the
   loss is estimated with configurable AC/DC efficiency and explicitly labelled *estimated*.
+- **bZ4X-aware** — the known bZ4X profile (64 kWh usable / 71.4 kWh gross, 18 kWh/100 km reference,
+  11 kW AC / 150 kW DC) fills the defaults; override capacity per car in Settings. Every session has a
+  **charging curve** (power vs. SOC) so the DC taper is visible, and the Energy page splits AC and DC
+  loss and peak power.
 - **Trips** — route map over OpenStreetMap tiles, CSV export with `energy_kwh` and `kwh_per_100km`,
   recurring-route comparison and a service reminder from the odometer trend.
 - Credentials are entered in **Settings** and stored in the encrypted SharpCoreDB (master password from

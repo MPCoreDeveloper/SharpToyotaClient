@@ -47,7 +47,10 @@ public sealed class TestDatabase : IAsyncDisposable
         Secrets = new SecretRepository(Database);
         SecretStore = new SecretStore(Database, Secrets);
         Energy = new EnergyRepository(Database);
-        EvSettings = new EvSettingsProvider(Settings, _provider.GetRequiredService<IOptions<DashboardOptions>>());
+        EvSettings = new EvSettingsProvider(
+            Settings,
+            Vehicles,
+            _provider.GetRequiredService<IOptions<DashboardOptions>>());
         Analytics = new EvAnalyticsService(
             Snapshots,
             Trips,

@@ -5,6 +5,7 @@
 @inject SyncCoordinator Coordinator
 @inject VehicleCommandService Commands
 @inject CredentialStore Credentials
+@inject EvAnalyticsService Analytics
 
 <PageTitle>Overview · Sharp Toyota</PageTitle>
 
@@ -177,6 +178,17 @@ else
                     </div>
                 </div>
 
+                @if (_summaries.TryGetValue(vehicle.Vin, out var energy) &&
+                     (energy.SessionCount > 0 || energy.DistanceKm > 0))
+                {
+                    <div class="grid grid-4">
+                        <div class="metric"><span>Consumption (30d)</span><span>@Kwh100(energy.KwhPer100Km)</span></div>
+                        <div class="metric"><span>Charged (30d)</span><span>@Kwh(energy.ChargedKwh)</span></div>
+                        <div class="metric"><span>Charging loss (30d)</span><span>@Loss(energy)</span></div>
+                        <div class="metric"><span>Energy cost (30d)</span><span>@Euro(energy.Cost)</span></div>
+                    </div>
+                }
+
                 <div class="hint">
                     Last update: @(snapshot is null ? "never" : Units.FormatAge(snapshot.CapturedUtc, DateTimeOffset.UtcNow))
                     @if (snapshot is not null)
@@ -193,6 +205,7 @@ else
 @code {
     private readonly List<VehicleRecord> _vehicles = [];
     private readonly Dictionary<string, SnapshotRecord> _latest = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, EnergySummary> _summaries = new(StringComparer.OrdinalIgnoreCase);
     private bool _loading = true;
     private bool _busy;
     private bool _credentialsConfigured;
@@ -232,7 +245,29 @@ else
             _latest[pair.Key] = pair.Value;
         }
 
+        _summaries.Clear();
+        var summaries = await Task.WhenAll(_vehicles.Select(vehicle => LoadSummaryAsync(vehicle.Vin)));
+        foreach (var (vin, summary) in summaries)
+        {
+            if (summary is not null)
+            {
+                _summaries[vin] = summary;
+            }
+        }
+
         _loading = false;
+    }
+
+    private async Task<(string Vin, EnergySummary? Summary)> LoadSummaryAsync(string vin)
+    {
+        try
+        {
+            return (vin, await Analytics.GetSummaryAsync(vin, 30));
+        }
+        catch (Exception)
+        {
+            return (vin, null);
+        }
     }
 
     private SnapshotRecord? Latest(string vin) =>
@@ -249,6 +284,18 @@ else
 
     private static string Km(double? value) =>
         value is null ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km";
+
+    private static string Kwh(double? value) =>
+        value is null ? "—" : $"{value.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";
+
+    private static string Kwh100(double? value) =>
+        value is null || value <= 0 ? "—" : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} kWh/100 km";
+
+    private static string Euro(double? value) =>
+        value is null ? "—" : $"€ {value.Value.ToString("0.00", CultureInfo.InvariantCulture)}";
+
+    private static string Loss(EnergySummary summary) =>
+        $"{summary.LossKwh.ToString("0.##", CultureInfo.InvariantCulture)} kWh ({summary.LossPercent.ToString("0.#", CultureInfo.InvariantCulture)}%)";
 
     private static string Openings(SnapshotRecord? snapshot)
     {

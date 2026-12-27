@@ -199,6 +199,30 @@ public sealed class RepositoryTests
 
         var trips = await db.Analytics.GetTripsWithEnergyAsync("VIN1", Start.AddDays(-2), Start.AddDays(1), 500);
         Assert.Single(trips);
+
+        var curve = await db.Analytics.GetSessionCurveAsync(report.Sessions[0].Id);
+        Assert.Contains(curve, point => point.PowerKw is > 0);
+    }
+
+    [Fact]
+    public async Task Model_profile_supplies_defaults_until_the_owner_overrides_them()
+    {
+        await using var db = new TestDatabase();
+
+        await db.Vehicles.UpsertAsync(new VehicleRecord("VIN1", "My car", "bZ4X", 2024, true, true, true, Start, Start));
+
+        var defaults = await db.EvSettings.GetAsync("VIN1");
+        Assert.Equal(64, defaults.BatteryCapacityKwh, 1);
+        Assert.Equal(18, defaults.ReferenceKwhPer100Km!.Value, 1);
+        Assert.Equal(11, defaults.MaxAcPowerKw!.Value, 1);
+        Assert.Equal(150, defaults.MaxDcPowerKw!.Value, 1);
+        Assert.Equal("Toyota bZ4X", defaults.ProfileName);
+
+        await db.Settings.SetAsync(EvSettingsProvider.CapacityKey("VIN1"), "73.1");
+
+        var overridden = await db.EvSettings.GetAsync("VIN1");
+        Assert.Equal(73.1, overridden.BatteryCapacityKwh, 1);
+        Assert.Equal("Toyota bZ4X", overridden.ProfileName);
     }
 
     [Fact]

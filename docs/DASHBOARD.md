@@ -22,8 +22,9 @@ implemented in modern C# instead of Python.
   an explicit confirmation step.
 - **Energy** (`/energy`) — EV energy accounting: kWh/100 km, charging sessions with measured or
   estimated loss, cost per session and per 100 km, the energy budget (driving / climate / standby /
-  charging loss), daily bars, efficiency by ambient temperature and average speed, and an estimated
-  full-range battery-health trend.
+  charging loss), AC vs DC loss and peak power, daily bars, a monthly table, efficiency by ambient
+  temperature and average speed, an estimated full-range battery-health trend, a per-session
+  charging curve (power against SOC) and a live ETA to 80%/100%.
 - **Trips** (`/trips`) — date filter, totals, table with route links, CSV download and a route map:
   pick "Map" on a row to draw the stored GPS track over OpenStreetMap tiles, with start/end markers,
   the track length and the required OSM attribution.
@@ -117,6 +118,13 @@ capacity (Settings, or `EV_BATTERY_CAPACITY_KWH`):
   average speed.
 - **Estimated full range** = median of `range ÷ SOC%` for samples between 20% and 95% SOC; a slow
   decline over months is an early battery-degradation signal.
+- **Model profile (bZ4X)** — when Toyota's model description matches a known profile, its usable
+  capacity (64 kWh), reference consumption (18 kWh/100 km), gross capacity (71.4 kWh) and maximum AC/DC
+  power (11/150 kW) become the defaults. A per-vehicle capacity in Settings always wins; the profile
+  only makes the first report useful without configuration.
+- **Charging curve** — for each session the dashboard derives the battery power between consecutive
+  snapshots and plots it against SOC (`GET /api/vehicles/{vin}/charging/{sessionId}/curve`). On a bZ4X
+  this shows the DC taper above ~60–70%; AC curves are coarser because the car reports SOC in 1% steps.
 
 Limits: 1% SOC resolution makes very short trips noisy, hence the two trip-energy methods; session
 detection uses at most 120 days of snapshots (older sessions remain stored), and everything is derived
@@ -133,6 +141,7 @@ in the background sync, never in a Toyota call from the browser.
 | `GET /api/vehicles/{vin}/trips.csv` | CSV export (includes `energy_kwh`, `kwh_per_100km`) |
 | `GET /api/vehicles/{vin}/energy?days=30` | EV report: summary, budget, sessions, buckets, daily |
 | `GET /api/vehicles/{vin}/charging/sessions?days=90` | charging sessions |
+| `GET /api/vehicles/{vin}/charging/{sessionId}/curve` | charging curve (SOC + power per snapshot) |
 | `POST /api/vehicles/{vin}/charging/{sessionId}/meter` | `{ "meterKwh": 42.1 }` manual meter reading |
 | `POST /api/vehicles/{vin}/energy/charger` | `{ "kwh": 12345.6, "source": "charger" }` cumulative counter |
 | `POST /api/vehicles/{vin}/energy/ambient` | `{ "tempC": 7.5 }` ambient temperature reading |

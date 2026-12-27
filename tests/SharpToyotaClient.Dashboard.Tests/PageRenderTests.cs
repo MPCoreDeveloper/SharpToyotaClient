@@ -43,6 +43,7 @@ public sealed class PageRenderTests
         Assert.Contains("Charging sessions", html, StringComparison.Ordinal);
         Assert.Contains("Standby / vampire drain", html, StringComparison.Ordinal);
         Assert.Contains("Per month", html, StringComparison.Ordinal);
+        Assert.Contains("AC vs DC", html, StringComparison.Ordinal);
         Assert.Contains("kWh/100 km", html, StringComparison.Ordinal);
     }
 

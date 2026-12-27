@@ -152,6 +152,34 @@ public sealed class EvInsightsTests
         Assert.Equal(400, summary.EstimatedFullRangeKm);
     }
 
+    [Fact]
+    public void The_bZ4X_profile_matches_toyota_model_descriptions()
+    {
+        Assert.Equal("bz4x", VehicleProfile.ForModel("bZ4X")!.Key);
+        Assert.Equal("bz4x", VehicleProfile.ForModel("Toyota bZ4X AWD")!.Key);
+        Assert.Equal("bz4x", VehicleProfile.ForModel("D-SUV EV")!.Key);
+        Assert.Equal(64, VehicleProfile.ForModel("bZ4X")!.UsableBatteryKwh, 1);
+        Assert.Null(VehicleProfile.ForModel("Yaris Cross"));
+    }
+
+    [Fact]
+    public void Power_curve_computes_the_power_between_snapshots()
+    {
+        var snapshots = new[]
+        {
+            Snap(Now.AddMinutes(-20), 30),
+            Snap(Now.AddMinutes(-10), 40),
+            Snap(Now, 42),
+        };
+
+        var curve = EvEnergy.BuildPowerCurve(snapshots, 60);
+
+        Assert.Equal(3, curve.Count);
+        Assert.Null(curve[0].PowerKw);
+        Assert.Equal(36, curve[1].PowerKw!.Value, 1);
+        Assert.Equal(7.2, curve[2].PowerKw!.Value, 1);
+    }
+
     private static SnapshotRecord Snap(
         DateTimeOffset at,
         int soc,

@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **EV settings** — usable battery capacity per vehicle, electricity price and AC/DC efficiency in
   Settings, environment (`EV_BATTERY_CAPACITY_KWH`, `ELECTRICITY_PRICE_PER_KWH`, `EV_AC_EFFICIENCY`,
   `EV_DC_EFFICIENCY`, `ENERGY_LOOKBACK_DAYS`) and add-on options.
+- **bZ4X profile** — known model defaults (64 kWh usable / 71.4 kWh gross, 18 kWh/100 km, 11/150 kW),
+  overridable per vehicle; reference-consumption comparison on the Energy page.
+- **Charging curve per session** — power against SOC derived from snapshots
+  (`GET …/charging/{sessionId}/curve`), exposing the bZ4X DC taper; AC/DC loss and peak-power split,
+  plus a live estimate of the remaining time to 80% and 100% at the current average power.
+- **EV metrics on the overview** — 30-day consumption, energy charged, charging loss and cost per
+  vehicle on the home page, plus a monthly kWh/cost/loss table on the Energy page.
 - Offline tests for session detection, measured vs estimated loss, trip energy, the energy budget,
   temperature/speed buckets, the summary, the energy repository and the Energy page render.
 

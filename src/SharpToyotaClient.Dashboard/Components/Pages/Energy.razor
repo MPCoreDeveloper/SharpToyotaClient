@@ -82,6 +82,30 @@
             <div class="metric"><span>Estimated full range</span><span>@Km(summary.EstimatedFullRangeKm)</span></div>
         </div>
 
+        @if (_report.Parameters.ProfileName is { } profile)
+        {
+            <p class="hint">
+                Profile <span class="badge info">@profile</span>
+                @if (_report.Parameters.ReferenceKwhPer100Km is { } reference)
+                {
+                    var delta = summary.KwhPer100Km - reference;
+                    <text>
+                        · reference @Kwh100(reference), this period @Kwh100(summary.KwhPer100Km)
+                        (@((delta >= 0 ? "+" : string.Empty) + delta.ToString("0.#", CultureInfo.InvariantCulture))%).
+                    </text>
+                }
+            </p>
+        }
+
+        @if (ChargingEta() is { } eta)
+        {
+            <p class="hint">
+                Live session at ~@eta.PowerKw.ToString("0.#", CultureInfo.InvariantCulture) kW from @eta.Soc%:
+                ≈ <strong>@Units.FormatDuration(eta.MinutesTo80)</strong> to 80% and
+                ≈ <strong>@Units.FormatDuration(eta.MinutesTo100)</strong> to 100% at the current average power.
+            </p>
+        }
+
         @if (summary.SessionCount == 0)
         {
             <div class="alert warn">
@@ -115,6 +139,44 @@
             Driving comes from the SOC drop around trips. Climate and standby come from SOC drops while parked,
             split by whether remote climate was running. Charging loss is metered − battery energy.
         </p>
+
+        @if (_report.Sessions.Count > 0)
+        {
+            <h2 class="mt-2">AC vs DC</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th class="num">Sessions</th>
+                            <th class="num">Battery</th>
+                            <th class="num">Metered</th>
+                            <th class="num">Loss</th>
+                            <th class="num">Peak power</th>
+                            <th class="num">Measured</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in PowerTypeRows())
+                        {
+                            <tr @key="row.Type">
+                                <td><span class="badge @(row.Type == "dc" ? "info" : "ok")">@row.Type.ToUpperInvariant()</span></td>
+                                <td class="num">@row.Sessions</td>
+                                <td class="num">@Kwh(row.BatteryKwh)</td>
+                                <td class="num">@Kwh(row.MeteredKwh)</td>
+                                <td class="num">@LossText(row.LossKwh, row.LossPercent)</td>
+                                <td class="num">@(row.PeakKw is { } peak ? $"{peak.ToString("0.#", CultureInfo.InvariantCulture)} kW" : "—")</td>
+                                <td class="num">@row.Measured / @row.Sessions</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">
+                “Measured” counts sessions where a wallbox/manual meter replaced the efficiency estimate. The
+                AC/DC split is inferred from the observed power (≥ 30 kW = DC).
+            </p>
+        }
 
         <h2 class="mt-2">Daily energy</h2>
         @if (_chart.Count == 0)
@@ -207,6 +269,7 @@
                             <th class="num">Power</th>
                             <th class="num">Cost</th>
                             <th>Meter (kWh)</th>
+                            <th>Curve</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -235,6 +298,12 @@
                                            aria-label="Charger meter reading for this session"
                                            @onchange="args => MeterChangedAsync(session.Id, args)" />
                                 </td>
+                                <td>
+                                    <button class="button ghost" @onclick="() => ShowCurveAsync(session)"
+                                            disabled="@_curveLoading">
+                                        Curve
+                                    </button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -243,7 +312,46 @@
             <p class="hint">
                 Type the kWh your charger reported for a session to replace the estimate; clear the field to fall
                 back to the efficiency estimate. A wallbox counter published on MQTT fills this automatically.
+                Use <strong>Curve</strong> to see the charging power against state of charge.
             </p>
+
+            @if (_curveSessionId is not null)
+            {
+                <div class="route-map">
+                    <div class="row">
+                        <strong>Charging curve</strong>
+                        <span class="muted">@_curveTitle</span>
+                        <span class="spacer"></span>
+                        <button class="button ghost" @onclick="HideCurve">Hide</button>
+                    </div>
+                    @if (_curveLoading)
+                    {
+                        <p class="muted">Loading the curve…</p>
+                    }
+                    else if (_curve.Count < 2 || CurveMaxPower <= 0)
+                    {
+                        <p class="muted">
+                            Not enough snapshots with a positive SOC change to draw a curve. The sync interval
+                            determines the resolution.
+                        </p>
+                    }
+                    else
+                    {
+                        <svg class="chart" viewBox="0 0 720 210" role="img" aria-label="Charging power against state of charge">
+                            <line class="axis" x1="40" y1="180" x2="705" y2="180" />
+                            <line class="axis" x1="40" y1="15" x2="40" y2="180" />
+                            <path class="line curve" d="@CurvePath" />
+                            <text x="4" y="20">@CurveMaxPower.ToString("0.#", CultureInfo.InvariantCulture) kW</text>
+                            <text x="40" y="200">0%</text>
+                            <text x="680" y="200">100%</text>
+                        </svg>
+                        <div class="hint">
+                            Battery power between consecutive snapshots, plotted against state of charge. On a
+                            bZ4X the DC curve tapers above roughly 60–70%; a flat low line usually means AC.
+                        </div>
+                    }
+                </div>
+            }
         }
 
         <div class="grid grid-2 mt-2">
@@ -336,6 +444,10 @@
     private readonly List<VehicleRecord> _vehicles = [];
     private IReadOnlyList<DailyEnergyPoint> _chart = [];
     private IReadOnlyList<MonthRow> _monthly = [];
+    private IReadOnlyList<ChargingCurvePoint> _curve = [];
+    private string? _curveSessionId;
+    private string _curveTitle = string.Empty;
+    private bool _curveLoading;
     private EvReport? _report;
     private string? _vin;
     private int _periodDays = 30;
@@ -493,6 +605,126 @@
         percent is null
             ? "—"
             : $"{lossKwh.ToString("0.##", CultureInfo.InvariantCulture)} kWh ({percent.Value.ToString("0.#", CultureInfo.InvariantCulture)}%)";
+
+    private IEnumerable<PowerTypeRow> PowerTypeRows()
+    {
+        if (_report is null)
+        {
+            yield break;
+        }
+
+        foreach (var group in _report.Sessions.GroupBy(session => session.PowerType).OrderBy(group => group.Key))
+        {
+            var battery = group.Sum(session => session.BatteryKwh);
+            var metered = group.Sum(session => session.MeteredKwh ?? 0);
+            var loss = group.Sum(session => session.LossKwh ?? 0);
+
+            yield return new PowerTypeRow(
+                Type: group.Key,
+                Sessions: group.Count(),
+                BatteryKwh: Math.Round(battery, 2),
+                MeteredKwh: Math.Round(metered, 2),
+                LossKwh: Math.Round(loss, 2),
+                LossPercent: metered > 0 ? Math.Round(loss / metered * 100, 1) : null,
+                PeakKw: group.Max(session => session.PeakPowerKw),
+                Measured: group.Count(session => !session.MeterSource.Equals("estimated", StringComparison.OrdinalIgnoreCase)));
+        }
+    }
+
+    private (double PowerKw, int Soc, int MinutesTo80, int MinutesTo100)? ChargingEta()
+    {
+        if (_report is null)
+        {
+            return null;
+        }
+
+        var session = _report.Sessions.FirstOrDefault(candidate => !candidate.IsComplete);
+        if (session?.EndSoc is not { } soc || session.AvgPowerKw is not > 0)
+        {
+            return null;
+        }
+
+        var capacity = _report.Parameters.BatteryCapacityKwh;
+        var power = session.AvgPowerKw.Value;
+
+        int Minutes(int target) => target <= soc
+            ? 0
+            : (int)Math.Ceiling((target - soc) / 100d * capacity / power * 60);
+
+        return (power, soc, Minutes(80), Minutes(100));
+    }
+
+    private async Task ShowCurveAsync(ChargingSessionRecord session)
+    {
+        _curveSessionId = session.Id;
+        _curveTitle = $"{session.StartedUtc.ToLocalTime().ToString("d MMM HH:mm", CultureInfo.CurrentCulture)} · {Kwh(session.BatteryKwh)}";
+        _curveLoading = true;
+        _curve = [];
+
+        try
+        {
+            _curve = await Analytics.GetSessionCurveAsync(session.Id);
+        }
+        catch (Exception ex)
+        {
+            _messageKind = "danger";
+            _message = ex.Message;
+        }
+        finally
+        {
+            _curveLoading = false;
+        }
+    }
+
+    private void HideCurve()
+    {
+        _curveSessionId = null;
+        _curveTitle = string.Empty;
+        _curve = [];
+    }
+
+    private double CurveMaxPower =>
+        Math.Max(1, _curve.Where(point => point.PowerKw is > 0).Select(point => point.PowerKw!.Value).DefaultIfEmpty(0).Max());
+
+    private string CurvePath
+    {
+        get
+        {
+            var points = _curve
+                .Where(point => point.PowerKw is > 0 && point.Soc is not null)
+                .ToList();
+
+            if (points.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            var max = CurveMaxPower;
+            var builder = new System.Text.StringBuilder();
+
+            for (var index = 0; index < points.Count; index++)
+            {
+                var x = 40 + (points[index].Soc!.Value / 100d * 665);
+                var y = 180 - (points[index].PowerKw!.Value / max * 160);
+                builder.Append(index == 0 ? 'M' : 'L')
+                    .Append(x.ToString("0.#", CultureInfo.InvariantCulture))
+                    .Append(',')
+                    .Append(y.ToString("0.#", CultureInfo.InvariantCulture));
+            }
+
+            return builder.ToString();
+        }
+    }
+
+    private sealed record PowerTypeRow(
+        string Type,
+        int Sessions,
+        double BatteryKwh,
+        double MeteredKwh,
+        double LossKwh,
+        double? LossPercent,
+        double? PeakKw,
+        int Measured);
 
     private static IReadOnlyList<MonthRow> BuildMonthly(EvReport report)
     {

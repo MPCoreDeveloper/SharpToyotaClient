@@ -210,6 +210,27 @@ public sealed class EvAnalyticsService(
             .ToList();
     }
 
+    /// <summary>Charging curve for one session (SOC + power per snapshot), or empty when unknown.</summary>
+    public async Task<IReadOnlyList<ChargingCurvePoint>> GetSessionCurveAsync(
+        string sessionId,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await energy.GetSessionAsync(sessionId, cancellationToken).ConfigureAwait(false);
+        if (session is null)
+        {
+            return [];
+        }
+
+        var from = session.StartedUtc.AddMinutes(-10);
+        var to = (session.EndedUtc ?? DateTimeOffset.UtcNow).AddMinutes(10);
+        var history = await snapshots
+            .GetRangeAsync(session.Vin, from, to, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        var parameters = await settings.GetAsync(session.Vin, cancellationToken).ConfigureAwait(false);
+
+        return EvEnergy.BuildPowerCurve(history, parameters.BatteryCapacityKwh);
+    }
+
     /// <summary>Stores a manual kWh reading for a session; zero clears the override again.</summary>
     public async Task SetSessionMeterAsync(
         string sessionId,

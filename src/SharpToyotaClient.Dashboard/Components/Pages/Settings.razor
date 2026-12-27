@@ -130,7 +130,7 @@
                 <div class="field" @key="vehicle.Vin">
                     <label for="@($"ev-cap-{vehicle.Vin}")">@vehicle.DisplayName — usable kWh</label>
                     <input id="@($"ev-cap-{vehicle.Vin}")" inputmode="decimal"
-                           placeholder="@_evDefaults.BatteryCapacityKwh.ToString("0.#", CultureInfo.InvariantCulture)"
+                           placeholder="@BatteryPlaceholder(vehicle)"
                            value="@CapacityValue(vehicle.Vin)"
                            @onchange="args => OnCapacityChanged(vehicle.Vin, args)" />
                 </div>
@@ -393,6 +393,10 @@
 
     private string CapacityValue(string vin) =>
         _evCapacity.TryGetValue(vin, out var value) ? value : string.Empty;
+
+    private string BatteryPlaceholder(VehicleRecord vehicle) =>
+        (VehicleProfile.ForModel(vehicle.Model)?.UsableBatteryKwh ?? _evDefaults.BatteryCapacityKwh)
+            .ToString("0.#", CultureInfo.InvariantCulture);
 
     private void OnCapacityChanged(string vin, ChangeEventArgs args) =>
         _evCapacity[vin] = args.Value?.ToString() ?? string.Empty;
