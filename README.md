@@ -322,8 +322,9 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 
 ## 🛠️ Requirements
 
-- **.NET 11+** or later
-- **C# 15** (or later)
+- **.NET 10 or later** for the client library (multi-targeted: `net10.0` + `net11.0`)
+- **.NET 11** for the dashboard app (it always picks the `net11.0` asset)
+- **C# 15** (or later) when you build from source
 - **Toyota Connected Services Account**
 
 ## 🧪 Testing

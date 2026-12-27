@@ -561,7 +561,16 @@ private async Task GetAccessTokenAsync(string authenticationCode, CancellationTo
         _tokenCache is { access_token: not null } && _tokenCache.expiration > DateTime.UtcNow;
 
     // Request building methods
-    private HttpRequestMessage CreateRequest(HttpMethod method, string endpoint, string? vin = null)
+
+    /// <summary>
+    /// Builds the outgoing request with every header Toyota's gateway requires.
+    /// </summary>
+    /// <remarks>
+    /// Internal (rather than private) so the offline test suite can assert the header set;
+    /// a missing header is only answered with a generic <c>403 Forbidden</c>, which is hard to
+    /// diagnose in production (see issue #1).
+    /// </remarks>
+    internal HttpRequestMessage CreateRequest(HttpMethod method, string endpoint, string? vin = null)
     {
         // Ensure we're using the full URL like RestSharp does
         var fullUrl = endpoint.StartsWith("http", StringComparison.OrdinalIgnoreCase)

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Toyota gateway headers are now enforced by tests (issue #1)** — `MyToyotaClient.CreateRequest`
+  is `internal` and covered by `GatewayHeaderTests`, which assert that `x-osname`, `x-appversion`,
+  `x-region`, `x-user-region`, `x-channel`, `x-brand`, `x-correlationid`, `datetime`, `x-api-key`,
+  `API_KEY` and `user-agent` are always present. A missing header is only answered with a generic
+  `403 Forbidden`, which made the 2026-12-16 Toyota change hard to diagnose.
+
+### Changed
+
+- **The client library now multi-targets `net10.0` and `net11.0`** so .NET 10 consumers (for
+  example WPF apps on the LTS runtime) can use the fixed headers without upgrading to .NET 11.
+  The dashboard app still resolves the `net11.0` asset.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added

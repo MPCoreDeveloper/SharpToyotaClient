@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <!-- Multi-targeted so .NET 10 applications (e.g. WPF apps on the LTS runtime) can consume the
+         library as well. The dashboard itself always picks net11.0. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>15.0</LangVersion>
@@ -37,6 +39,13 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lets the offline test suite assert the gateway headers that CreateRequest builds.
+         Toyota's gateway rejects requests missing required headers (see issue #1), so the
+         exact header set is verified by a unit test instead of only by a live call. -->
+    <InternalsVisibleTo Include="SharpToyotaClient.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="tests\**" />
