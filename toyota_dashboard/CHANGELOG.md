@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- Responsive cockpit UI with sticky desktop sidebar and mobile drawer.
+- System, dark, light and high-contrast themes.
+- English, Dutch, German, French and Spanish UI with browser-language detection and a cookie override.
+- Complete secondary-text localization, including sync diagnostics, endpoints and reconnect states.
+
 ## 1.3.1
 
 - Keep the per-trip map links inside the Home Assistant ingress prefix.

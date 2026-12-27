@@ -5,13 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.3.1] - 2026-12-27
-
-### Fixed
-
-- Keep the per-trip “Map” links inside the Home Assistant ingress prefix.
-
 ## [Unreleased]
+
+## [1.4.0] - 2026-12-27
 
 ### Added
 
@@ -93,6 +89,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   formatting and sync-message mapping, and updated the page-render tests for the localized UI.
 - Added an English UI client gallery to the README with live-vehicle dark, light and high-contrast
   screenshots (`docs/screenshots/`); VIN and location links are redacted in the published images.
+
+## [1.3.1] - 2026-12-27
+
+### Fixed
+
+- Keep the per-trip “Map” links inside the Home Assistant ingress prefix.
 
 ## [2.2.0] - 2026-12-27
 

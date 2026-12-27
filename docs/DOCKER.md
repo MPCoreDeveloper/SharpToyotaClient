@@ -1,7 +1,7 @@
 # Docker deployment
 
 > New to the project? Read the [Dutch manual](MANUAL.md) / [English manual](MANUAL-EN.md) or the
-> [Dutch PDF](SharpToyotaDashboard-Manual-1.3.1.pdf) / [English PDF](SharpToyotaDashboard-Manual-EN-1.3.1.pdf)
+> [Dutch PDF](SharpToyotaDashboard-Manual-1.4.0.pdf) / [English PDF](SharpToyotaDashboard-Manual-EN-1.4.0.pdf)
 > first. Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Quick start
@@ -29,7 +29,7 @@ The Home Assistant variant is published separately as
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build from `master` |
-| `1.3.1` | version from `SharpToyotaClient.Dashboard.csproj` |
+| `1.4.0` | version from `SharpToyotaClient.Dashboard.csproj` |
 | `sha-<commit>` | immutable build of one commit |
 
 Workflow: `.github/workflows/container.yml` (Buildx + QEMU, GHCR login with `GITHUB_TOKEN`, package

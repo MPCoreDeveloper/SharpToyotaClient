@@ -234,7 +234,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build of `master` |
-| `1.3.1` | version from the dashboard csproj |
+| `1.4.0` | version from the dashboard csproj |
 | `sha-<commit>` | immutable build of one commit |
 
 The multi-arch index (amd64 + arm64) has digest
@@ -312,7 +312,7 @@ Then open <http://localhost:8080>.
 1. Home Assistant → **Settings → Apps → Install app → ⋮ → Repositories** (older releases: **Settings →
    Add-ons → Add-on store → ⋮ → Repositories**).
 2. Add the repository URL: `https://github.com/MPCoreDeveloper/SharpToyotaClient`.
-3. Install **Sharp Toyota Dashboard** (version 1.3.1 or newer).
+3. Install **Sharp Toyota Dashboard** (version 1.4.0 or newer).
 4. On the **Configuration** tab, enter your Toyota account, database password and optional MQTT
    (`mqtt_host: core-mosquitto` for the Mosquitto app).
 5. Start the app and click **Open Web UI**. Enable **Show in sidebar** for a permanent entry.
@@ -494,6 +494,33 @@ This page is the heart of the EV dashboard.
 - Without a password, the dashboard is open on a trusted network; the UI says so explicitly.
 - When the database exists but no master key is available, `/unlock` opens. Only `/unlock`, `/login`,
   `/healthz`, `/auth/*` and static assets work then; the API returns `423 Locked`.
+
+## 6.7 Appearance, themes and languages
+
+The dashboard uses a responsive cockpit layout: a sticky sidebar on desktop, an off-canvas drawer on
+mobile, and cards, metrics, tables and buttons that remain usable at every screen size.
+
+### Themes
+
+The top-right selector offers **System**, **Dark**, **Light** and **High contrast**. The choice is
+stored per browser and applied server-side, so the page does not flash the wrong theme. **System**
+follows the operating-system preference. High contrast uses black, white and yellow with stronger
+borders and focus rings for WCAG readability.
+
+### Languages
+
+The language selector sits next to the theme selector. Without an explicit choice the dashboard uses
+the browser language when supported; otherwise it falls back to English. A chosen language is stored
+in a cookie and wins on later visits. The available languages are **English, Dutch, German, French and
+Spanish**. Dates, numbers and the HTML language are included.
+
+### Screenshots
+
+| Dark | Light | High contrast |
+|:---:|:---:|:---:|
+| ![Dark dashboard](screenshots/dashboard-dark.png) | ![Light dashboard](screenshots/dashboard-light.png) | ![High contrast](screenshots/dashboard-contrast.png) |
+
+The screenshots use a real vehicle in the English UI; VIN and location links are redacted.
 
 # 7. The energy model
 
@@ -1140,7 +1167,7 @@ Development only: `TOYOTA_CREDENTIALS_DIR` points to a directory with
 | `mqtt_username` / `mqtt_password` | str/password | empty |
 | `mqtt_discovery_prefix` | str | `homeassistant` |
 
-The app version is `1.3.1`; it serves the UI through Home Assistant ingress. Use
+The app version is `1.4.0`; it serves the UI through Home Assistant ingress. Use
 `mqtt_host: core-mosquitto` for the Mosquitto app. The optional `8080/tcp` port is off by default;
 set `dashboard_password` before enabling direct access.
 
@@ -1234,7 +1261,7 @@ and trips are preserved. Always make a backup before a large jump.
 The published image has tags:
 
 - `latest` — newest `master`;
-- `1.3.1` — version;
+- `1.4.0` — version;
 - `sha-<commit>` — reproducible.
 
 For production, prefer a version tag or digest over `latest`.
