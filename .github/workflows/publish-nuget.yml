@@ -37,15 +37,26 @@ jobs:
 
       - name: Resolve package version
         id: version
+        env:
+          # Never interpolate ${{ inputs.* }} into the script body: the value comes from whoever
+          # triggers the workflow, so it must travel through the environment instead
+          # (SonarCloud githubactions:S7630 script injection).
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          if [ -n "${{ inputs.version }}" ]; then
-            VERSION="${{ inputs.version }}"
+          if [ -n "${INPUT_VERSION}" ]; then
+            VERSION="${INPUT_VERSION}"
           else
             VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/SharpToyotaClient/SharpToyotaClient.csproj | head -n1)
           fi
           if [ -z "${VERSION}" ]; then
             echo "::error::Could not determine the package version."
+            exit 1
+          fi
+          # Defence in depth: the version is used in file names, MSBuild properties and nuget.org
+          # URLs, so only plain SemVer 2.0 values are accepted.
+          if ! printf '%s' "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'${VERSION}' is not a valid SemVer 2.0 version."
             exit 1
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
@@ -70,11 +81,13 @@ jobs:
 
       - name: Pack
         if: steps.exists.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: >
           dotnet pack src/SharpToyotaClient/SharpToyotaClient.csproj
           --configuration Release
-          -p:Version=${{ steps.version.outputs.version }}
-          -p:PackageOutputPath=${{ github.workspace }}/artifacts
+          -p:Version=${VERSION}
+          -p:PackageOutputPath=${GITHUB_WORKSPACE}/artifacts
           --nologo
 
       - name: NuGet login (OIDC → short-lived API key)
