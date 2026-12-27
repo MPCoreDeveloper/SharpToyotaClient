@@ -160,10 +160,31 @@ builder.Services.AddSingleton<SyncCoordinator>();
 builder.Services.AddSingleton<VehicleCommandService>();
 builder.Services.AddSingleton<RefreshThrottle>();
 builder.Services.AddSingleton<MqttConnection>();
-builder.Services.AddSingleton<IAmbientWeatherClient>(services => new OpenMeteoWeatherClient(
-    new HttpClient { Timeout = TimeSpan.FromSeconds(10) },
+
+// Ambient temperature: four providers, Open-Meteo selected by default in Settings. The probe resolves
+// the configured one through the registry, so switching providers needs no restart.
+var weatherTimeout = TimeSpan.FromSeconds(10);
+builder.Services.AddSingleton<WeatherSettingsProvider>();
+builder.Services.AddSingleton<OpenMeteoWeatherClient>(services => new OpenMeteoWeatherClient(
+    new HttpClient { Timeout = weatherTimeout },
     services.GetService<ILogger<OpenMeteoWeatherClient>>(),
     services.GetRequiredService<IOptions<DashboardOptions>>().Value.WeatherBaseUrl));
+builder.Services.AddSingleton<BrightSkyWeatherClient>(services => new BrightSkyWeatherClient(
+    new HttpClient { Timeout = weatherTimeout },
+    services.GetService<ILogger<BrightSkyWeatherClient>>()));
+builder.Services.AddSingleton<MetNoWeatherClient>(services => new MetNoWeatherClient(
+    new HttpClient { Timeout = weatherTimeout },
+    services.GetService<ILogger<MetNoWeatherClient>>()));
+builder.Services.AddSingleton<OpenWeatherMapWeatherClient>(services => new OpenWeatherMapWeatherClient(
+    new HttpClient { Timeout = weatherTimeout },
+    services.GetRequiredService<WeatherSettingsProvider>(),
+    services.GetService<ILogger<OpenWeatherMapWeatherClient>>()));
+builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<OpenMeteoWeatherClient>());
+builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<BrightSkyWeatherClient>());
+builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<MetNoWeatherClient>());
+builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<OpenWeatherMapWeatherClient>());
+builder.Services.AddSingleton<AmbientWeatherRegistry>();
+
 builder.Services.AddHostedService<VehicleSyncService>();
 builder.Services.AddHostedService<HomeAssistantPublisher>();
 builder.Services.AddHostedService<WeatherProbe>();

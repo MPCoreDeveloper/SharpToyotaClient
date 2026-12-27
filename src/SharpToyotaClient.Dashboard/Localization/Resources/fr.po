@@ -1206,3 +1206,63 @@ msgstr "Échec de la reprise de la session. Réessayez ou rechargez la page."
 
 msgid "reconnect.resume"
 msgstr "Reprendre"
+
+msgid "settings.ambientTemperature"
+msgstr "Température extérieure"
+
+msgid "settings.ambientHint"
+msgstr "Toyota ne fournit pas la température extérieure. Choisissez un fournisseur pour alimenter automatiquement l'analyse température/efficacité ; une mesure via MQTT ou l'API reste prioritaire tant qu'elle est récente."
+
+msgid "settings.ambientProvider"
+msgstr "Fournisseur"
+
+msgid "settings.providerOff"
+msgstr "Désactivé — mesures MQTT/API uniquement"
+
+msgid "settings.providerOpenMeteo"
+msgstr "Open-Meteo — mondial, sans clé API (par défaut)"
+
+msgid "settings.providerBrightSky"
+msgstr "Bright Sky (DWD) — Allemagne uniquement, sans clé API"
+
+msgid "settings.providerMetNo"
+msgstr "MET Norvège — mondial, sans clé API"
+
+msgid "settings.providerOpenWeatherMap"
+msgstr "OpenWeatherMap — clé API gratuite requise"
+
+msgid "settings.ambientApiKey"
+msgstr "Clé API"
+
+msgid "settings.ambientApiKeyStored"
+msgstr "Une clé est déjà enregistrée. Laissez vide pour la conserver."
+
+msgid "settings.ambientApiKeyHint"
+msgstr "Stockée chiffrée dans la base de données. Demandez une clé gratuite sur {0}."
+
+msgid "settings.ambientLatitude"
+msgstr "Latitude fixe (facultatif)"
+
+msgid "settings.ambientLongitude"
+msgstr "Longitude fixe (facultatif)"
+
+msgid "settings.ambientPositionHint"
+msgstr "Laissez les deux vides pour utiliser la dernière position du véhicule, arrondie à environ 1 km."
+
+msgid "settings.ambientCache"
+msgstr "Fenêtre de cache (minutes)"
+
+msgid "settings.saveAmbient"
+msgstr "Enregistrer les réglages de température"
+
+msgid "settings.ambientSaved"
+msgstr "Réglages de température enregistrés."
+
+msgid "settings.ambientApiKeyMissing"
+msgstr "Ce fournisseur nécessite une clé API avant de pouvoir récupérer des températures."
+
+msgid "settings.removeAmbientKey"
+msgstr "Supprimer la clé API"
+
+msgid "settings.ambientKeyRemoved"
+msgstr "Clé API supprimée."

@@ -1,25 +1,72 @@
 namespace SharpToyotaClient.Dashboard.Services.Weather;
 
 /// <summary>
-/// Canonical names of the supported ambient-temperature providers and the parsing rules for the
-/// configured value.
+/// Metadata for one ambient-temperature provider: the configuration key, how it is shown in the
+/// Settings screen and whether it needs an API key.
+/// </summary>
+/// <param name="Key">Value stored in <c>weather.provider</c> and accepted by <c>WEATHER_PROVIDER</c>.</param>
+/// <param name="DisplayName">English label; the UI translates the description by key.</param>
+/// <param name="RequiresApiKey">True when the provider rejects requests without a stored key.</param>
+/// <param name="DocsUrl">Where to obtain a key or read the terms.</param>
+public sealed record WeatherProviderInfo(
+    string Key,
+    string DisplayName,
+    bool RequiresApiKey,
+    string DocsUrl);
+
+/// <summary>
+/// Canonical names of the supported ambient-temperature providers, their aliases and the rules for
+/// parsing the configured value.
 /// </summary>
 /// <remarks>
-/// The providers are deliberately keyless where possible: Open-Meteo needs no registration or API
-/// key, so a fresh install can fill the temperature buckets without any extra account.
+/// Three of the four providers need no registration at all (Open-Meteo, Bright Sky and MET Norway),
+/// so a fresh install can fill the temperature buckets without any account. OpenWeatherMap is offered
+/// for people who already have a key.
 /// </remarks>
 public static class WeatherProviders
 {
     /// <summary>No external provider; temperatures only arrive through MQTT or the JSON API.</summary>
     public const string Off = "off";
 
-    /// <summary>Open-Meteo (<c>https://open-meteo.com</c>): free, no API key, no registration.</summary>
+    /// <summary>Open-Meteo (<c>https://open-meteo.com</c>): global, free, no API key. The default.</summary>
     public const string OpenMeteo = "open-meteo";
+
+    /// <summary>Bright Sky (<c>https://brightsky.dev</c>): DWD data for Europe, free, no API key.</summary>
+    public const string BrightSky = "brightsky";
+
+    /// <summary>MET Norway (<c>https://api.met.no</c>): global, free, no API key, needs a User-Agent.</summary>
+    public const string MetNo = "met-no";
+
+    /// <summary>OpenWeatherMap: global, free tier, requires an API key.</summary>
+    public const string OpenWeatherMap = "openweathermap";
+
+    /// <summary>Every provider, in the order the Settings screen lists them.</summary>
+    public static IReadOnlyList<WeatherProviderInfo> All { get; } =
+    [
+        new(OpenMeteo, "Open-Meteo", false, "https://open-meteo.com/en/docs"),
+        new(BrightSky, "Bright Sky (DWD, Germany)", false, "https://brightsky.dev/docs/"),
+        new(MetNo, "MET Norway", false, "https://api.met.no/doc/TermsOfService"),
+        new(OpenWeatherMap, "OpenWeatherMap", true, "https://home.openweathermap.org/api_keys"),
+    ];
 
     private static readonly string[] OffAliases = ["off", "none", "disabled", "false", "no", "0"];
 
-    private static readonly string[] OpenMeteoAliases =
-        ["open-meteo", "openmeteo", "open-meteo.com", "openmeteo.com"];
+    private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
+    {
+        ["open-meteo"] = OpenMeteo,
+        ["openmeteo"] = OpenMeteo,
+        ["open-meteo.com"] = OpenMeteo,
+        ["openmeteo.com"] = OpenMeteo,
+        ["brightsky"] = BrightSky,
+        ["bright-sky"] = BrightSky,
+        ["brightsky.dev"] = BrightSky,
+        ["met-no"] = MetNo,
+        ["metno"] = MetNo,
+        ["met.no"] = MetNo,
+        ["openweathermap"] = OpenWeatherMap,
+        ["openweather"] = OpenWeatherMap,
+        ["owm"] = OpenWeatherMap,
+    };
 
     /// <summary>
     /// Maps a configured provider name to its canonical key, or <see langword="null"/> when the probe
@@ -39,7 +86,7 @@ public static class WeatherProviders
             return null;
         }
 
-        return OpenMeteoAliases.Contains(normalized) ? OpenMeteo : null;
+        return Aliases.TryGetValue(normalized, out var canonical) ? canonical : null;
     }
 
     /// <summary>
@@ -54,9 +101,19 @@ public static class WeatherProviders
         }
 
         var normalized = provider.Trim().ToLowerInvariant().Replace('_', '-');
-        return OffAliases.Contains(normalized) || OpenMeteoAliases.Contains(normalized);
+        return OffAliases.Contains(normalized) || Aliases.ContainsKey(normalized);
     }
+
+    /// <summary>Metadata for a canonical key, or <see langword="null"/> for <c>off</c>/unknown values.</summary>
+    public static WeatherProviderInfo? Find(string? provider) =>
+        Normalize(provider) is { } canonical
+            ? All.FirstOrDefault(info => info.Key == canonical)
+            : null;
+
+    /// <summary>True when the provider cannot work without a stored API key.</summary>
+    public static bool RequiresApiKey(string? provider) => Find(provider)?.RequiresApiKey == true;
 }
+
 
 /// <summary>One temperature observation from an external weather service.</summary>
 /// <param name="TempC">Air temperature in degrees Celsius.</param>

@@ -1206,3 +1206,63 @@ msgstr "De sessie hervatten is mislukt. Probeer het opnieuw of herlaad de pagina
 
 msgid "reconnect.resume"
 msgstr "Hervatten"
+
+msgid "settings.ambientTemperature"
+msgstr "Buitentemperatuur"
+
+msgid "settings.ambientHint"
+msgstr "Toyota levert geen buitentemperatuur. Kies een provider om de temperatuur-/efficiëntieanalyse automatisch te vullen; een meting via MQTT of de API blijft leidend zolang die recent is."
+
+msgid "settings.ambientProvider"
+msgstr "Provider"
+
+msgid "settings.providerOff"
+msgstr "Uit — alleen MQTT-/API-metingen"
+
+msgid "settings.providerOpenMeteo"
+msgstr "Open-Meteo — wereldwijd, geen API-sleutel (standaard)"
+
+msgid "settings.providerBrightSky"
+msgstr "Bright Sky (DWD) — alleen Duitsland, geen API-sleutel"
+
+msgid "settings.providerMetNo"
+msgstr "MET Noorwegen — wereldwijd, geen API-sleutel"
+
+msgid "settings.providerOpenWeatherMap"
+msgstr "OpenWeatherMap — gratis API-sleutel nodig"
+
+msgid "settings.ambientApiKey"
+msgstr "API-sleutel"
+
+msgid "settings.ambientApiKeyStored"
+msgstr "Er is al een sleutel opgeslagen. Laat leeg om die te behouden."
+
+msgid "settings.ambientApiKeyHint"
+msgstr "Versleuteld opgeslagen in de database. Vraag een gratis sleutel aan op {0}."
+
+msgid "settings.ambientLatitude"
+msgstr "Vaste breedtegraad (optioneel)"
+
+msgid "settings.ambientLongitude"
+msgstr "Vaste lengtegraad (optioneel)"
+
+msgid "settings.ambientPositionHint"
+msgstr "Laat beide leeg om de laatste positie van de auto te gebruiken, afgerond op ongeveer 1 km."
+
+msgid "settings.ambientCache"
+msgstr "Cachevenster (minuten)"
+
+msgid "settings.saveAmbient"
+msgstr "Temperatuurinstellingen opslaan"
+
+msgid "settings.ambientSaved"
+msgstr "Temperatuurinstellingen opgeslagen."
+
+msgid "settings.ambientApiKeyMissing"
+msgstr "Deze provider heeft een API-sleutel nodig voordat er temperaturen worden opgehaald."
+
+msgid "settings.removeAmbientKey"
+msgstr "API-sleutel verwijderen"
+
+msgid "settings.ambientKeyRemoved"
+msgstr "API-sleutel verwijderd."

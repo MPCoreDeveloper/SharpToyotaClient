@@ -44,8 +44,8 @@ configuration:
   weather_provider:
     name: Ambient temperature source
     description: >-
-      off keeps the dashboard passive. open-meteo fetches the air temperature at the vehicle's
-      position for the temperature buckets; it is free and needs no API key.
+      off keeps the dashboard passive. open-meteo, brightsky and met-no are free and need no API key;
+      openweathermap needs a free key, which is stored encrypted and entered in Settings.
   weather_latitude:
     name: Fixed latitude (optional)
     description: >-

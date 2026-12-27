@@ -1243,10 +1243,13 @@ the biggest differences from a route planner: those do not show vampire drain or
 <li><strong>Speed</strong>: based on average speed: <code>&lt; 30</code>, <code>30–50</code>, <code>50–80</code>, <code>80–110</code>, <code>≥ 110 km/h</code>.</li>
 </ul>
 <p>Without an ambient-temperature input, the temperature table stays empty; that is normal. Publish a
-weather sensor on <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> to fill it, or set
-<code>WEATHER_PROVIDER=open-meteo</code> (free, no API key). The app then reads the air temperature itself at the
-car's last position, rounded to two decimals (~1 km); with <code>WEATHER_LATITUDE</code> and
-<code>WEATHER_LONGITUDE</code> you pin a fixed position (your home) and the car's location never leaves the
+weather sensor on <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> to fill it, or pick a provider in
+<strong>Settings → Outside temperature</strong>. Available are <strong>Open-Meteo</strong> (default) and <strong>MET Norway</strong> — free,
+worldwide and keyless — <strong>Bright Sky (DWD)</strong>, which covers Germany only, and <strong>OpenWeatherMap</strong>, which
+needs a free key that is stored encrypted in the database. The choice in the UI wins from
+<code>WEATHER_PROVIDER</code> and applies within five minutes without a restart.</p>
+<p>The app then reads the air temperature itself at the car's last position, rounded to two decimals
+(~1 km); with a fixed latitude and longitude you pin your home and the car's location never leaves the
 server. It asks at most once per <code>WEATHER_CACHE_MINUTES</code> (default 30) per car, and while a reading
 already exists inside that window — from your own sensor, for example — the weather service is not
 used. A failure is logged and retried on the next round.</p>

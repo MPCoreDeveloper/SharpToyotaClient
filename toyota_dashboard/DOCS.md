@@ -53,6 +53,9 @@ answering.
 | `ev_ac_efficiency` | `88` | AC grid-to-battery efficiency without a meter |
 | `ev_dc_efficiency` | `95` | DC charger-to-battery efficiency |
 | `energy_lookback_days` | `90` | Charging-session detection window (7–120) |
+| `weather_provider` | `off` | Outside temperature: `off`, `open-meteo`, `brightsky`, `met-no`, `openweathermap` |
+| `weather_latitude` / `weather_longitude` | unset | Fixed position instead of the car's; the OpenWeatherMap key is entered in the UI |
+| `weather_cache_minutes` | `30` | Minimum minutes between two lookups per vehicle (5–1440) |
 | `mqtt_host` | empty | `core-mosquitto` for the Mosquitto app, or another broker host |
 | `mqtt_port` | `1883` | Broker port; `8883` for TLS |
 | `mqtt_username` | empty | Broker username |

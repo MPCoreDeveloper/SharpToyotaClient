@@ -47,6 +47,10 @@ public sealed class TestDatabase : IAsyncDisposable
         Secrets = new SecretRepository(Database);
         SecretStore = new SecretStore(Database, Secrets);
         Energy = new EnergyRepository(Database);
+        WeatherSettings = new WeatherSettingsProvider(
+            Settings,
+            SecretStore,
+            _provider.GetRequiredService<IOptions<DashboardOptions>>());
         EvSettings = new EvSettingsProvider(
             Settings,
             Vehicles,
@@ -89,6 +93,9 @@ public sealed class TestDatabase : IAsyncDisposable
 
     /// <summary>EV parameter resolver bound to <see cref="Database"/>.</summary>
     public EvSettingsProvider EvSettings { get; }
+
+    /// <summary>Ambient-temperature settings resolver bound to <see cref="Database"/>.</summary>
+    public WeatherSettingsProvider WeatherSettings { get; }
 
     /// <summary>Energy analytics orchestrator bound to <see cref="Database"/>.</summary>
     public EvAnalyticsService Analytics { get; }

@@ -1210,3 +1210,63 @@ msgstr "Failed to resume the session. Please retry or reload the page."
 
 msgid "reconnect.resume"
 msgstr "Resume"
+
+msgid "settings.ambientTemperature"
+msgstr "Outside temperature"
+
+msgid "settings.ambientHint"
+msgstr "Toyota does not report the outside temperature. Pick a provider to fill the temperature/efficiency analysis automatically; a reading from MQTT or the API always wins while it is fresh."
+
+msgid "settings.ambientProvider"
+msgstr "Provider"
+
+msgid "settings.providerOff"
+msgstr "Off — use MQTT/API readings only"
+
+msgid "settings.providerOpenMeteo"
+msgstr "Open-Meteo — worldwide, no API key (default)"
+
+msgid "settings.providerBrightSky"
+msgstr "Bright Sky (DWD) — Germany only, no API key"
+
+msgid "settings.providerMetNo"
+msgstr "MET Norway — worldwide, no API key"
+
+msgid "settings.providerOpenWeatherMap"
+msgstr "OpenWeatherMap — free API key required"
+
+msgid "settings.ambientApiKey"
+msgstr "API key"
+
+msgid "settings.ambientApiKeyStored"
+msgstr "A key is already stored. Leave empty to keep it."
+
+msgid "settings.ambientApiKeyHint"
+msgstr "Stored encrypted in the database. Request a free key at {0}."
+
+msgid "settings.ambientLatitude"
+msgstr "Fixed latitude (optional)"
+
+msgid "settings.ambientLongitude"
+msgstr "Fixed longitude (optional)"
+
+msgid "settings.ambientPositionHint"
+msgstr "Leave both empty to use the car's last position, rounded to about 1 km."
+
+msgid "settings.ambientCache"
+msgstr "Cache window (minutes)"
+
+msgid "settings.saveAmbient"
+msgstr "Save temperature settings"
+
+msgid "settings.ambientSaved"
+msgstr "Temperature settings saved."
+
+msgid "settings.ambientApiKeyMissing"
+msgstr "This provider needs an API key before it can fetch temperatures."
+
+msgid "settings.removeAmbientKey"
+msgstr "Remove API key"
+
+msgid "settings.ambientKeyRemoved"
+msgstr "API key removed."

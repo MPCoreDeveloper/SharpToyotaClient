@@ -1,70 +1,70 @@
-using Microsoft.Extensions.Options;
 using SharpToyotaClient.Dashboard.Data;
 
 namespace SharpToyotaClient.Dashboard.Services.Weather;
 
 /// <summary>
-/// Fills the ambient-temperature buckets automatically by asking a weather service for the air
+/// Fills the ambient-temperature buckets automatically by asking a weather provider for the air
 /// temperature at the vehicle's last known position.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Disabled by default (<c>WEATHER_PROVIDER=off</c>): Toyota does not report an outside temperature,
-/// so out of the box the dashboard only accepts readings from MQTT or the JSON API. Setting
-/// <c>WEATHER_PROVIDER=open-meteo</c> adds a keyless provider that needs no account.
+/// The configuration is re-read on every tick, so picking a different provider in Settings takes
+/// effect without a restart. Disabled by default (<c>off</c>): Toyota does not report an outside
+/// temperature, so out of the box the dashboard only accepts readings from MQTT or the JSON API.
 /// </para>
 /// <para>
-/// A reading is only fetched when the vehicle has no ambient reading inside the cache window. That
-/// single rule does two things: it keeps the request rate far below the free tier, and it makes your
-/// own sensor win — as soon as MQTT or the API delivers a temperature, the probe stays quiet.
+/// A reading is only fetched when the vehicle has no ambient reading inside the configured cache
+/// window. That single rule does two things: it keeps the request rate far below every free tier, and
+/// it makes your own sensor win — as soon as MQTT or the API delivers a temperature, the probe stays
+/// quiet.
 /// </para>
 /// <para>
-/// Coordinates come from the last snapshot, rounded to two decimals, or from a fixed
-/// <c>WEATHER_LATITUDE</c>/<c>WEATHER_LONGITUDE</c> pair when the vehicle's live position should not
-/// leave the host at all.
+/// Coordinates come from the last snapshot, rounded to two decimals by the client, or from a fixed
+/// position when the vehicle's live location should not leave the host at all.
 /// </para>
 /// </remarks>
 public sealed class WeatherProbe(
-    IOptions<DashboardOptions> options,
-    IAmbientWeatherClient weather,
+    WeatherSettingsProvider weatherSettings,
+    AmbientWeatherRegistry registry,
     VehicleRepository vehicles,
     SnapshotRepository snapshots,
     EnergyRepository energy,
     EvAnalyticsService analytics,
     ILogger<WeatherProbe> logger) : BackgroundService
 {
-    /// <summary>Lowest accepted cache window; protects the free API from a misconfiguration.</summary>
+    /// <summary>Lowest accepted cache window; protects the free APIs from a misconfiguration.</summary>
     internal const int MinCacheMinutes = 5;
 
     /// <summary>Highest accepted cache window (one day).</summary>
     internal const int MaxCacheMinutes = 1440;
 
-    /// <summary>Coordinates closer to zero than this are treated as "not reported" (Null Island).</summary>
-    private const double NullIslandTolerance = 0.0001;
-
     /// <summary>Source key stored on the reading, so weather data is distinguishable from a sensor.</summary>
     internal const string Source = "weather";
 
+    /// <summary>Coordinates closer to zero than this are treated as "not reported" (Null Island).</summary>
+    private const double NullIslandTolerance = 0.0001;
+
     private static readonly TimeSpan StartupDelay = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// Wake-up interval of the background loop. The configured cache window decides per vehicle
+    /// whether a request is actually made, so a short tick keeps settings changes responsive without
+    /// increasing the request rate.
+    /// </summary>
+    internal static TimeSpan Tick { get; } = TimeSpan.FromMinutes(5);
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var cacheMinutes = LogStartupAndGetInterval();
-        if (cacheMinutes is null)
-        {
-            return;
-        }
-
         try
         {
             // Give the host time to open the database and finish the first sync cycle.
             await Task.Delay(StartupDelay, stoppingToken).ConfigureAwait(false);
 
-            using var timer = new PeriodicTimer(TimeSpan.FromMinutes(cacheMinutes.Value));
+            using var timer = new PeriodicTimer(Tick);
             do
             {
-                await PollAsync(cacheMinutes.Value, stoppingToken).ConfigureAwait(false);
+                await PollAsync(stoppingToken).ConfigureAwait(false);
             }
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
         }
@@ -74,51 +74,45 @@ public sealed class WeatherProbe(
         }
     }
 
-    /// <summary>
-    /// Validates the configured provider and returns the poll interval in minutes, or
-    /// <see langword="null"/> when the probe must stay idle.
-    /// </summary>
-    private int? LogStartupAndGetInterval()
+    /// <summary>Runs one pass over every electric vehicle using the current settings.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    internal async Task PollAsync(CancellationToken cancellationToken)
     {
-        var configured = options.Value.WeatherProvider;
+        var settings = await weatherSettings.GetAsync(cancellationToken).ConfigureAwait(false);
+        var provider = WeatherProviders.Normalize(settings.Provider);
 
-        if (!WeatherProviders.IsKnown(configured))
+        if (provider is null)
+        {
+            if (!WeatherProviders.IsKnown(settings.Provider))
+            {
+                logger.LogWarning(
+                    "Unknown weather provider '{Provider}'; automatic ambient temperature is disabled. " +
+                    "Pick one of: off, {Providers}.",
+                    settings.Provider,
+                    string.Join(", ", WeatherProviders.All.Select(info => info.Key)));
+            }
+
+            return;
+        }
+
+        var client = registry.Resolve(provider);
+        if (client is null)
+        {
+            logger.LogWarning("The weather provider '{Provider}' is not available in this build.", provider);
+            return;
+        }
+
+        if (WeatherProviders.RequiresApiKey(provider) && !settings.HasApiKey)
         {
             logger.LogWarning(
-                "Unknown weather provider '{Provider}'; automatic ambient temperature is disabled. " +
-                "Use 'off' or '{OpenMeteo}'.",
-                configured,
-                WeatherProviders.OpenMeteo);
-            return null;
+                "{Provider} needs an API key; automatic ambient temperature is paused until one is saved in Settings.",
+                provider);
+            return;
         }
 
-        if (WeatherProviders.Normalize(configured) is not { } provider)
-        {
-            logger.LogDebug("Automatic ambient temperature is disabled (WEATHER_PROVIDER=off).");
-            return null;
-        }
-
-        var cacheMinutes = Math.Clamp(
-            options.Value.WeatherCacheMinutes,
-            MinCacheMinutes,
-            MaxCacheMinutes);
-
-        logger.LogInformation(
-            "Automatic ambient temperature via {Provider}, at most one reading per vehicle per {Minutes} minute(s).",
-            provider,
-            cacheMinutes);
-
-        return cacheMinutes;
-    }
-
-    /// <summary>Fetches one reading per electric vehicle that has no recent ambient temperature.</summary>
-    /// <param name="cacheMinutes">Cache window; also the age at which a reading is considered fresh.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    internal async Task PollAsync(int cacheMinutes, CancellationToken cancellationToken)
-    {
+        var window = TimeSpan.FromMinutes(settings.CacheMinutes);
         var now = DateTimeOffset.UtcNow;
-        var from = now.AddMinutes(-cacheMinutes);
-        var window = TimeSpan.FromMinutes(cacheMinutes);
+        var from = now - window;
 
         var knownVehicles = await vehicles.GetAllAsync(cancellationToken).ConfigureAwait(false);
         var latest = await snapshots.GetLatestForAllAsync(cancellationToken).ConfigureAwait(false);
@@ -126,12 +120,15 @@ public sealed class WeatherProbe(
         foreach (var vehicle in knownVehicles)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await PollVehicleAsync(vehicle, latest, from, now, window, cancellationToken).ConfigureAwait(false);
+            await PollVehicleAsync(client, settings, vehicle, latest, from, now, window, cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 
     /// <summary>Handles a single vehicle: position, freshness check, fetch and store.</summary>
     private async Task PollVehicleAsync(
+        IAmbientWeatherClient client,
+        WeatherSettings settings,
         VehicleRecord vehicle,
         IReadOnlyDictionary<string, SnapshotRecord> latest,
         DateTimeOffset from,
@@ -146,12 +143,12 @@ public sealed class WeatherProbe(
         }
 
         SnapshotRecord? snapshot = latest.TryGetValue(vin, out var found) ? found : null;
-        var coordinates = ResolveCoordinates(snapshot);
+        var coordinates = ResolveCoordinates(settings.Latitude, settings.Longitude, snapshot);
         if (coordinates is null)
         {
             logger.LogDebug(
                 "No usable position for {Vin}; skipping the weather lookup. " +
-                "Set WEATHER_LATITUDE and WEATHER_LONGITUDE to use a fixed location.",
+                "Set a fixed latitude/longitude in Settings to use a home location.",
                 vin);
             return;
         }
@@ -169,18 +166,19 @@ public sealed class WeatherProbe(
             return;
         }
 
-        await StoreObservationAsync(vin, coordinates.Value, cancellationToken).ConfigureAwait(false);
+        await StoreObservationAsync(client, vin, coordinates.Value, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Fetches and stores one observation, swallowing (and logging) provider failures.</summary>
     private async Task StoreObservationAsync(
+        IAmbientWeatherClient client,
         string vin,
         (double Latitude, double Longitude) coordinates,
         CancellationToken cancellationToken)
     {
         try
         {
-            var observation = await weather
+            var observation = await client
                 .GetCurrentAsync(coordinates.Latitude, coordinates.Longitude, cancellationToken)
                 .ConfigureAwait(false);
 
@@ -210,9 +208,9 @@ public sealed class WeatherProbe(
     /// position. Returns <see langword="null"/> when neither is usable.
     /// </summary>
     internal (double Latitude, double Longitude)? ResolveCoordinates(SnapshotRecord? snapshot) =>
-        ResolveCoordinates(options.Value.WeatherLatitude, options.Value.WeatherLongitude, snapshot);
+        ResolveCoordinates(null, null, snapshot);
 
-    /// <summary>Pure helper behind <see cref="ResolveCoordinates(SnapshotRecord?)"/>.</summary>
+    /// <summary>Pure helper: a configured fixed position wins over the car's own position.</summary>
     /// <param name="fixedLatitude">Configured latitude, if any.</param>
     /// <param name="fixedLongitude">Configured longitude, if any.</param>
     /// <param name="snapshot">Last snapshot, used when no fixed position is configured.</param>
@@ -238,6 +236,8 @@ public sealed class WeatherProbe(
     /// True when the pair is inside the valid range and is not the "0,0" placeholder some APIs report
     /// when they have no fix.
     /// </summary>
+    /// <param name="latitude">Latitude in degrees.</param>
+    /// <param name="longitude">Longitude in degrees.</param>
     internal static bool IsPlausible(double? latitude, double? longitude)
     {
         if (latitude is not (>= -90 and <= 90) || longitude is not (>= -180 and <= 180))

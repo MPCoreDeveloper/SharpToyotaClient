@@ -72,6 +72,25 @@ public sealed class PageRenderTests
     }
 
     [Fact]
+    public async Task Settings_page_renders_the_ambient_temperature_providers()
+    {
+        await using var db = new TestDatabase();
+        await SeedAsync(db);
+
+        var html = await RenderAsync<Settings>(db);
+
+        Assert.Contains("Outside temperature", html, StringComparison.Ordinal);
+        Assert.Contains("weather-provider", html, StringComparison.Ordinal);
+        // Every provider is listed, with Open-Meteo documented as the default.
+        Assert.Contains("value=\"open-meteo\"", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"brightsky\"", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"met-no\"", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"openweathermap\"", html, StringComparison.Ordinal);
+        Assert.Contains("Open-Meteo", html, StringComparison.Ordinal);
+        Assert.Contains("(default)", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Trips_page_renders_the_route_controls()
     {
         await using var db = new TestDatabase();
@@ -177,6 +196,7 @@ public sealed class PageRenderTests
         services.AddSingleton(db.SecretStore);
         services.AddSingleton(db.Energy);
         services.AddSingleton(db.EvSettings);
+        services.AddSingleton(db.WeatherSettings);
         services.AddSingleton(db.Analytics);
         services.AddSingleton<IHostEnvironment>(new TestHostEnvironment());
         services.Configure<DashboardOptions>(options =>

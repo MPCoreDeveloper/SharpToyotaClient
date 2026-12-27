@@ -1,4 +1,5 @@
 @page "/settings"
+@using SharpToyotaClient.Dashboard.Services.Weather
 @inject IOptions<DashboardOptions> DashboardSettings
 @inject DashboardDatabase Database
 @inject SyncRunRepository SyncRuns
@@ -6,6 +7,7 @@
 @inject CredentialStore Credentials
 @inject MqttSettingsProvider MqttSettings
 @inject EvSettingsProvider EvSettings
+@inject WeatherSettingsProvider WeatherSettings
 @inject EvAnalyticsService Analytics
 @inject VehicleRepository Vehicles
 
@@ -153,6 +155,68 @@
     <p class="hint">@L["settings.evLossHint"]</p>
 </section>
 
+<section class="card mt-1 stack">
+    <h2>@L["settings.ambientTemperature"]</h2>
+    <p class="hint">@L["settings.ambientHint"]</p>
+
+    <div class="grid grid-2">
+        <div class="field">
+            <label for="weather-provider">@L["settings.ambientProvider"]</label>
+            <select id="weather-provider" @bind="_weatherProvider">
+                <option value="off">@L["settings.providerOff"]</option>
+                @foreach (var provider in WeatherProviders.All)
+                {
+                    <option value="@provider.Key">@ProviderLabel(provider.Key)</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="weather-cache">@L["settings.ambientCache"]</label>
+            <input id="weather-cache" type="number" min="5" max="1440" step="5" @bind="_weatherCache" />
+        </div>
+    </div>
+
+    @if (WeatherNeedsApiKey)
+    {
+        <div class="field">
+            <label for="weather-key">@L["settings.ambientApiKey"]</label>
+            <input id="weather-key" type="password" autocomplete="off" @bind="_weatherApiKey" />
+            @if (!string.IsNullOrEmpty(_weatherApiKey))
+            {
+                <p class="hint">@L.Format("settings.ambientApiKeyHint", ApiKeyDocsUrl)</p>
+            }
+            else if (_weatherHasKey)
+            {
+                <p class="hint">@L["settings.ambientApiKeyStored"]</p>
+            }
+            else
+            {
+                <p class="hint">@L["settings.ambientApiKeyMissing"] @L.Format("settings.ambientApiKeyHint", ApiKeyDocsUrl)</p>
+            }
+        </div>
+    }
+
+    <div class="grid grid-2">
+        <div class="field">
+            <label for="weather-lat">@L["settings.ambientLatitude"]</label>
+            <input id="weather-lat" inputmode="decimal" @bind="_weatherLatitude" />
+        </div>
+        <div class="field">
+            <label for="weather-lon">@L["settings.ambientLongitude"]</label>
+            <input id="weather-lon" inputmode="decimal" @bind="_weatherLongitude" />
+        </div>
+    </div>
+    <p class="hint">@L["settings.ambientPositionHint"]</p>
+
+    <div class="button-row">
+        <button class="button" @onclick="SaveWeatherAsync" disabled="@_busy">@L["settings.saveAmbient"]</button>
+        @if (_weatherHasKey)
+        {
+            <button class="button ghost" @onclick="RemoveWeatherKeyAsync" disabled="@_busy">@L["settings.removeAmbientKey"]</button>
+        }
+    </div>
+</section>
+
 <section class="card mt-1">
     <h2>@L["settings.runtime"]</h2>
     <dl class="kv">
@@ -255,6 +319,27 @@
     private string _evAc = string.Empty;
     private string _evDc = string.Empty;
 
+    private string _weatherProvider = WeatherProviders.Off;
+    private string _weatherLatitude = string.Empty;
+    private string _weatherLongitude = string.Empty;
+    private string _weatherCache = "30";
+    private string _weatherApiKey = string.Empty;
+    private bool _weatherHasKey;
+
+    private bool WeatherNeedsApiKey => WeatherProviders.RequiresApiKey(_weatherProvider);
+
+    private static string ApiKeyDocsUrl =>
+        WeatherProviders.All.FirstOrDefault(info => info.RequiresApiKey)?.DocsUrl ?? string.Empty;
+
+    private string ProviderLabel(string key) => key switch
+    {
+        WeatherProviders.OpenMeteo => L["settings.providerOpenMeteo"],
+        WeatherProviders.BrightSky => L["settings.providerBrightSky"],
+        WeatherProviders.MetNo => L["settings.providerMetNo"],
+        WeatherProviders.OpenWeatherMap => L["settings.providerOpenWeatherMap"],
+        _ => key,
+    };
+
     /// <inheritdoc />
     protected override async Task OnInitializedAsync() => await ReloadAsync();
 
@@ -291,6 +376,14 @@
         _evPrice = _evDefaults.PricePerKwh.ToString("0.###", CultureInfo.InvariantCulture);
         _evAc = _evDefaults.AcEfficiencyPercent.ToString("0.#", CultureInfo.InvariantCulture);
         _evDc = _evDefaults.DcEfficiencyPercent.ToString("0.#", CultureInfo.InvariantCulture);
+
+        var weather = await WeatherSettings.GetAsync();
+        _weatherProvider = WeatherProviders.Normalize(weather.Provider) ?? WeatherProviders.Off;
+        _weatherLatitude = weather.Latitude?.ToString("0.####", CultureInfo.InvariantCulture) ?? string.Empty;
+        _weatherLongitude = weather.Longitude?.ToString("0.####", CultureInfo.InvariantCulture) ?? string.Empty;
+        _weatherCache = weather.CacheMinutes.ToString(CultureInfo.InvariantCulture);
+        _weatherApiKey = string.Empty;
+        _weatherHasKey = weather.HasApiKey;
 
         _evCapacity.Clear();
         _evProfiles.Clear();
@@ -459,6 +552,71 @@
             ? profile.UsableBatteryKwh.ToString("0.##", CultureInfo.InvariantCulture)
             : string.Empty;
     }
+
+    private async Task SaveWeatherAsync()
+    {
+        _busy = true;
+        try
+        {
+            var provider = WeatherProviders.Normalize(_weatherProvider) ?? WeatherProviders.Off;
+            await WeatherSettings.SaveAsync(new WeatherSettingsInput(
+                provider,
+                ParseCoordinate(_weatherLatitude),
+                ParseCoordinate(_weatherLongitude),
+                ParseWholeMinute(_weatherCache)));
+
+            // An empty field means "keep the stored key"; the Remove button is the explicit way out.
+            if (!string.IsNullOrWhiteSpace(_weatherApiKey))
+            {
+                await WeatherSettings.SetApiKeyAsync(_weatherApiKey);
+            }
+
+            _message = L["settings.ambientSaved"];
+            _messageKind = "ok";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _message = ex.Message;
+            _messageKind = "danger";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RemoveWeatherKeyAsync()
+    {
+        _busy = true;
+        try
+        {
+            await WeatherSettings.SetApiKeyAsync(null);
+            _weatherApiKey = string.Empty;
+            _weatherHasKey = false;
+            _message = L["settings.ambientKeyRemoved"];
+            _messageKind = "ok";
+        }
+        catch (Exception ex)
+        {
+            _message = ex.Message;
+            _messageKind = "danger";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static double? ParseCoordinate(string value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : null;
+
+    private static int ParseWholeMinute(string value) =>
+        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : 30;
 
     private async Task SaveEvAsync()
     {

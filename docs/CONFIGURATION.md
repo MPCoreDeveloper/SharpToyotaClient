@@ -33,11 +33,11 @@ environment/app values.
 | `EV_AC_EFFICIENCY` | `88` | AC efficiency (%) when no meter reading exists |
 | `EV_DC_EFFICIENCY` | `95` | DC efficiency (%) when no meter reading exists |
 | `ENERGY_LOOKBACK_DAYS` | `90` | Snapshot window for session detection (capped at 120) |
-| `WEATHER_PROVIDER` | `off` | Outside-temperature source: `off` or `open-meteo` (free, no API key) |
+| `WEATHER_PROVIDER` | `off` | Outside-temperature provider: `off`, `open-meteo`, `brightsky`, `met-no` or `openweathermap` |
 | `WEATHER_CACHE_MINUTES` | `30` | Minimum minutes between two lookups per vehicle (5–1440) |
 | `WEATHER_LATITUDE` | unset | Fixed latitude instead of the car's live position |
 | `WEATHER_LONGITUDE` | unset | Fixed longitude instead of the car's live position |
-| `WEATHER_BASE_URL` | Open-Meteo | Self-hosted Open-Meteo or a proxy |
+| `WEATHER_BASE_URL` | Open-Meteo | Endpoint override for Open-Meteo (self-hosted or a proxy) |
 | `MAP_TILES` | `true` | OpenStreetMap tiles under trip routes |
 | `HOMEASSISTANT__MQTT__HOST` | unset | Broker host; empty disables MQTT |
 | `HOMEASSISTANT__MQTT__PORT` | `1883` | Broker port |
@@ -124,22 +124,39 @@ wins from the preset.
 ## Ambient temperature
 
 Toyota's API does not expose an outside temperature, so the temperature buckets on `/energy` stay
-empty unless something supplies a reading. Two sources exist:
+empty unless something supplies a reading. Two kinds of source exist:
 
 | Source | How it arrives | Notes |
 |--------|----------------|-------|
 | Your own sensor | MQTT `toyota/<vin>/input/ambient_temperature` or `POST /api/vehicles/{vin}/energy/ambient` | Always wins while it is recent |
-| Weather service | `WEATHER_PROVIDER=open-meteo` | Free, no API key, no registration |
+| Weather provider | **Settings → Ambient temperature** (or `WEATHER_PROVIDER`) | Four providers, see below |
 
-The weather probe only runs for **electric** vehicles, asks at most once per
-`WEATHER_CACHE_MINUTES` per vehicle, and skips the request entirely when an ambient reading already
-exists inside that window. That single rule both protects the free API and makes your own sensor
-authoritative: publish a temperature and the probe stays quiet.
+| Provider | Key | Coverage | API key |
+|----------|-----|----------|---------|
+| Open-Meteo | `open-meteo` (default) | Worldwide | none |
+| Bright Sky (DWD) | `brightsky` | Germany (interpolated from DWD stations) | none |
+| MET Norway | `met-no` | Worldwide | none (sends the User-Agent their terms require) |
+| OpenWeatherMap | `openweathermap` | Worldwide | free key, stored encrypted |
+
+Pick the provider in the UI; the selection is stored in `app_settings` and therefore **wins from the
+environment variables**. `WEATHER_PROVIDER` remains the default for a fresh install, and a change in
+the UI takes effect within five minutes without a restart (the probe re-reads the settings on every
+tick). Bright Sky only has German DWD sources, so a car parked outside Germany gets a clear
+"no source near this position" warning instead of a silent failure — pick Open-Meteo or MET Norway
+for worldwide coverage. The OpenWeatherMap key lives in the encrypted secret store under
+`weather.openweathermap.apikey`, never in plain settings, and the probe pauses with a warning while
+no key is stored.
+
+The probe only runs for **electric** vehicles, asks at most once per `WEATHER_CACHE_MINUTES` per
+vehicle, and skips the request entirely when an ambient reading already exists inside that window.
+That single rule both protects the free tiers and makes your own sensor authoritative: publish a
+temperature and the probe stays quiet.
 
 Position: the probe uses the vehicle's last known coordinates, rounded to **two decimals** (~1 km)
-before they leave the host, because the model is coarser than that anyway. Set
-`WEATHER_LATITUDE`/`WEATHER_LONGITUDE` to use a fixed position (your home) and never send the car's
-location at all. Coordinates of `0,0` — what some APIs report when there is no fix — are ignored.
+before they leave the host, because the models are coarser than that anyway. Set a fixed
+latitude/longitude in Settings (or `WEATHER_LATITUDE`/`WEATHER_LONGITUDE`) to use your home and never
+send the car's location at all. Coordinates of `0,0` — what some APIs report when there is no fix —
+are ignored.
 
 ```bash
 WEATHER_PROVIDER=open-meteo
@@ -149,7 +166,7 @@ WEATHER_LONGITUDE=5.12
 ```
 
 Failures are logged as a warning and retried on the next tick; a weather outage never blocks a sync
-or the UI. An unknown provider name is reported once at startup instead of being silently ignored.
+or the UI. An unknown provider name is reported once instead of being silently ignored.
 
 ## Storage and retention
 

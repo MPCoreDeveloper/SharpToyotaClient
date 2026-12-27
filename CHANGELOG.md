@@ -9,13 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Automatic outside temperature (Open-Meteo)** — `WEATHER_PROVIDER=open-meteo` fills the
-  temperature buckets without an outdoor sensor. Open-Meteo is free and needs no API key or account;
-  the probe reads the air temperature at the car's last known position rounded to two decimals, or at
-  a fixed `WEATHER_LATITUDE`/`WEATHER_LONGITUDE`. It only runs for EVs, asks at most once per
-  `WEATHER_CACHE_MINUTES` (default 30) per vehicle, and skips the lookup whenever an ambient reading
-  already exists in that window — so an MQTT or API temperature stays authoritative. Failures are
-  logged and retried; a weather outage never blocks a sync.
+- **Automatic outside temperature (Open-Meteo, Bright Sky, MET Norway, OpenWeatherMap)** — the
+  Settings screen now offers a provider picker instead of a single hard-wired service. Open-Meteo is
+  the default; it, Bright Sky (DWD) and MET Norway need no API key, while OpenWeatherMap works with a
+  free key that is stored in the encrypted secret store and can be removed again from the same panel.
+  The probe reads the air temperature at the car's last position rounded to two decimals, or at a
+  fixed latitude/longitude, only for EVs, at most once per configured cache window per vehicle, and
+  only when no ambient reading exists inside that window — so an MQTT or API reading stays
+  authoritative. The configuration is re-read on every tick, so switching providers needs no restart;
+  provider failures are logged and retried and never block a sync.
 - **NuGet publishing with Trusted Publishing (OIDC)** — `.github/workflows/publish-nuget.yml` packs
   `SharpToyotaClient` and publishes it with a short-lived key obtained by `NuGet/login@v1`, so no
   `NUGET_API_KEY` secret exists. The job is idempotent (skips versions that are already on

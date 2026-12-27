@@ -1245,14 +1245,16 @@ een van de grootste verschillen met een routeplanner: die toont geen vampire dra
 <li><strong>Snelheid</strong>: op basis van de gemiddelde snelheid: <code>&lt; 30</code>, <code>30–50</code>, <code>50–80</code>, <code>80–110</code>, <code>≥ 110 km/h</code>.</li>
 </ul>
 <p>Zonder buitentemperatuur-input blijft de temperatuurtabel leeg; dat is normaal. Publiceer een
-weersensor op <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> om hem te vullen, of zet
-<code>WEATHER_PROVIDER=open-meteo</code> (gratis, geen API-sleutel). De dashboard-App haalt de luchttemperatuur
-dan zelf op bij de laatste positie van de auto, afgerond op twee decimalen (~1 km); met
-<code>WEATHER_LATITUDE</code> en <code>WEATHER_LONGITUDE</code> gebruik je een vaste positie (je huis) en verlaat de
-autolocatie de server helemaal niet. Er wordt maximaal één keer per <code>WEATHER_CACHE_MINUTES</code>
-(standaard 30) per auto opgevraagd, en zolang er al een meting binnen dat venster is — bijvoorbeeld
-van je eigen sensor — doet de weerdienst niets. Een storing wordt gelogd en bij de volgende ronde
-opnieuw geprobeerd.</p>
+weersensor op <code>toyota/&lt;vin&gt;/input/ambient_temperature</code> om hem te vullen, of kies een provider in
+<strong>Settings → Buitentemperatuur</strong>. Beschikbaar zijn <strong>Open-Meteo</strong> (standaard) en <strong>MET Noorwegen</strong> —
+gratis, wereldwijd en zonder API-sleutel — <strong>Bright Sky (DWD)</strong>, dat alleen Duitsland dekt, en
+<strong>OpenWeatherMap</strong>, dat een gratis sleutel vraagt die versleuteld in de database wordt bewaard. De
+keuze in het scherm wint van <code>WEATHER_PROVIDER</code> en werkt binnen vijf minuten zonder herstart.</p>
+<p>De dashboard-App haalt de luchttemperatuur op bij de laatste positie van de auto, afgerond op twee
+decimalen (~1 km); met een vaste breedte- en lengtegraad gebruik je je huis en verlaat de autolocatie
+de server helemaal niet. Er wordt maximaal één keer per <code>WEATHER_CACHE_MINUTES</code> (standaard 30) per
+auto opgevraagd, en zolang er al een meting binnen dat venster is — bijvoorbeeld van je eigen sensor —
+doet de weerdienst niets. Een storing wordt gelogd en bij de volgende ronde opnieuw geprobeerd.</p>
 <h2 id="78-accuconditie-en-trend">7.8 Accuconditie en trend</h2>
 <p>De geschatte volle range is:</p>
 <pre><code class="language-text">geschatte range bij 100% = gerapporteerde range / (SOC / 100)
