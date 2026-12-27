@@ -5,6 +5,22 @@ namespace SharpToyotaClient.Dashboard.Tests;
 /// <summary>Parsing and SVG projection of stored trip routes.</summary>
 public sealed class RouteGeometryTests
 {
+    [Theory]
+    [InlineData(10.0, 20.0, 10.04, 20.04, true)]
+    [InlineData(10.0, 20.0, 10.06, 20.0, false)]
+    [InlineData(10.0, 20.0, 10.0, 20.06, false)]
+    public void MapPoint_IsNear_uses_the_projection_tolerance(
+        double x,
+        double y,
+        double otherX,
+        double otherY,
+        bool expected)
+    {
+        var point = new MapPoint(x, y);
+
+        Assert.Equal(expected, point.IsNear(otherX, otherY));
+    }
+
     [Fact]
     public void Parse_returns_empty_for_missing_or_malformed_json()
     {
