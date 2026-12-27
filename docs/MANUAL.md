@@ -238,7 +238,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | `sha-<commit>` | onveranderlijke build van één commit |
 
 De multi-arch index (amd64 + arm64) heeft digest
-`sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32`.
+`sha256:c7d855b99cd82ad1fccaac2968d2f5bc6b6e76805fb0bdaa3910a097dab9e458`.
 De package is publiek; je hebt geen registry-login nodig om hem te draaien.
 
 ## 4.3 Docker Compose

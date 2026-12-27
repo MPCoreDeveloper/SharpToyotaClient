@@ -238,7 +238,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | `sha-<commit>` | immutable build of one commit |
 
 The multi-arch index (amd64 + arm64) has digest
-`sha256:4b514ef8e520777ffb3db746408519481c75cc1d3893de6f4844f527312c9c32`.
+`sha256:c7d855b99cd82ad1fccaac2968d2f5bc6b6e76805fb0bdaa3910a097dab9e458`.
 The package is public; no registry login is needed to run it.
 
 ## 4.3 Docker Compose
