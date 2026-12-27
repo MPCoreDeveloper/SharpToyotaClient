@@ -8,6 +8,8 @@
 - Add a `/healthz` watchdog and request the Supervisor MQTT service.
 - Stop the app during Home Assistant backups (`backup: cold`) for a consistent SharpCoreDB file.
 - Add English and Dutch option translations, app icon/logo and extended documentation.
+- Use a dedicated `sharp-toyota-dashboard-addon` image for the Supervisor `/data` permissions; the
+  main image stays non-root and Compose uses the named volume `toyota-data`.
 
 ## 1.2.0
 

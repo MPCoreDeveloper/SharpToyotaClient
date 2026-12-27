@@ -301,8 +301,9 @@ docker compose logs -f
 
 Then open <http://localhost:8080>.
 
-> **Note:** a tiny entrypoint fixes `/data` ownership and then runs the app as the non-root `app` user.
-> It writes only to `/data`. Without
+> **Note:** the Home Assistant image has a tiny entrypoint that fixes `/data` ownership and then runs
+> the app as the non-root `app` user; Docker Compose uses the named volume `toyota-data`. The app
+> writes only to `/data`. Without
 > `SHARPCOREDB_PASSWORD` the app generates a `master.key` in `/data`; with your own password the key
 > stays outside the data volume. Keep that password safe: without it the database cannot be opened.
 

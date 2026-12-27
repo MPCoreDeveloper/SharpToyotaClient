@@ -56,6 +56,9 @@ is disabled by default. See [`toyota_dashboard/DOCS.md`](../toyota_dashboard/DOC
   `GET /healthz` call. No curl/wget in the image.
 - `/data` is the only stateful path: `toyotaclient.scdb` (encrypted history) and
   `toyota-tokens.json` (bearer-token cache, treated as a secret).
+- `docker-compose.yml` uses the named volume `toyota-data`, so Docker initializes it with the image's
+  `app` ownership. If you migrate an existing `./data` bind mount, run
+  `sudo chown -R 1654:1654 ./data` once; the Home Assistant image handles this repair itself.
 
 ## Master password (database encryption)
 

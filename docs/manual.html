@@ -861,8 +861,9 @@ docker compose logs -f
 </code></pre>
 <p>Open daarna <a href="http://localhost:8080">http://localhost:8080</a>.</p>
 <blockquote>
-<p><strong>Let op:</strong> een kleine entrypoint herstelt de eigenaar van <code>/data</code> en start daarna de app als non-root
-<code>app</code>. De app schrijft alleen naar <code>/data</code>. Zonder
+<p><strong>Let op:</strong> de Home Assistant-image heeft een kleine entrypoint die de eigenaar van <code>/data</code> herstelt en
+de app daarna als non-root <code>app</code> start; Docker Compose gebruikt het named volume <code>toyota-data</code>. De app
+schrijft alleen naar <code>/data</code>. Zonder
 <code>SHARPCOREDB_PASSWORD</code> genereert de app een <code>master.key</code> in <code>/data</code>; met een eigen wachtwoord blijft de
 sleutel buiten het datavolume. Bewaar dat wachtwoord veilig: zonder sleutel is de database niet te openen.</p>
 </blockquote>
