@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SharpToyotaDashboard - Installation and User Guide v1.6.0</title>
+<title>SharpToyotaDashboard - Installation and User Guide v1.7.0</title>
 <meta name="author" content="MPCoreDeveloper">
 <meta name="description" content="Installation and user guide for SharpToyotaDashboard, an EV-first Toyota dashboard with bZ4X profiles, charging-loss analysis and Home Assistant MQTT.">
 <style>
@@ -309,7 +309,7 @@ hr {
     <div class="kicker">EV-first Toyota dashboard</div>
     <h1>SharpToyotaDashboard</h1>
     <div class="subtitle">Installation and User Guide</div>
-    <div class="version">v1.6.0 &middot; 28-12-2026 &middot; English</div>
+    <div class="version">v1.7.0 &middot; 28-12-2026 &middot; English</div>
     <div class="chips">
       <span>Charging loss</span>
       <span>kWh/100 km</span>
@@ -335,7 +335,7 @@ hr {
 </section>
 
 <main>
-<div class="manual-meta">Version 1.6.0 &middot; generated on 28-12-2026 &middot; bZ4X as example profile</div>
+<div class="manual-meta">Version 1.7.0 &middot; generated on 28-12-2026 &middot; bZ4X as example profile</div>
 <h1 id="1-introduction">1. Introduction</h1>
 <p><strong>SharpToyotaDashboard</strong> is a self-hosted dashboard for Toyota Connected Services with an
 <strong>electric-first</strong> focus. It reads your car's status through the MyToyota API, stores the history
@@ -802,7 +802,7 @@ not a performance trick but a correctness measure.</p>
 <td>newest build of <code>master</code></td>
 </tr>
 <tr>
-<td><code>1.6.0</code></td>
+<td><code>1.7.0</code></td>
 <td>version from the dashboard csproj</td>
 </tr>
 <tr>
@@ -874,7 +874,7 @@ stays outside the data volume. Keep that password safe: without it the database 
 <li>Home Assistant → <strong>Settings → Apps → Install app → ⋮ → Repositories</strong> (older releases: <strong>Settings →
    Add-ons → Add-on store → ⋮ → Repositories</strong>).</li>
 <li>Add the repository URL: <code>https://github.com/MPCoreDeveloper/SharpToyotaClient</code>.</li>
-<li>Install <strong>Sharp Toyota Dashboard</strong> (version 1.6.0 or newer).</li>
+<li>Install <strong>Sharp Toyota Dashboard</strong> (version 1.7.0 or newer).</li>
 <li>On the <strong>Configuration</strong> tab, enter your Toyota account, database password and optional MQTT
    (<code>mqtt_host: core-mosquitto</code> for the Mosquitto app).</li>
 <li>Start the app and click <strong>Open Web UI</strong>. Enable <strong>Show in sidebar</strong> for a permanent entry.</li>
@@ -1086,6 +1086,10 @@ taper of a bZ4X is clearly visible because several percent are added per interva
 <li>Without enough measured trips the planner uses the profile reference and says so in a warning;
   without a weather forecast or elevation profile the rest still works and the page reports what is
   missing.</li>
+<li>The model can calibrate itself: <strong>Settings → Route model</strong> fits rolling resistance, drag area,
+  auxiliary and heating power on your own trips (the weather of older trips is fetched historically
+  and stored). While a plausible model exists, plans are labelled <code>calibrated</code> and you see the error on
+  held-out trips; one click removes it again.</li>
 </ul>
 <h2 id="65-settings-settings">6.5 Settings (<code>/settings</code>)</h2>
 <ul>
@@ -2184,7 +2188,7 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
 </tr>
 </tbody>
 </table>
-<p>The app version is <code>1.6.0</code>; it serves the UI through Home Assistant ingress. Use
+<p>The app version is <code>1.7.0</code>; it serves the UI through Home Assistant ingress. Use
 <code>mqtt_host: core-mosquitto</code> for the Mosquitto app. The optional <code>8080/tcp</code> port is off by default;
 set <code>dashboard_password</code> before enabling direct access.</p>
 <h2 id="113-precedence">11.3 Precedence</h2>
@@ -2300,7 +2304,7 @@ and trips are preserved. Always make a backup before a large jump.</p>
 <p>The published image has tags:</p>
 <ul>
 <li><code>latest</code> — newest <code>master</code>;</li>
-<li><code>1.6.0</code> — version;</li>
+<li><code>1.7.0</code> — version;</li>
 <li><code>sha-&lt;commit&gt;</code> — reproducible.</li>
 </ul>
 <p>For production, prefer a version tag or digest over <code>latest</code>.</p>

@@ -59,10 +59,10 @@ are pure and tested, see `EvEnergy`).
 
 ## Phase 6: User Story 4 — self-calibration (P4)
 
-- [ ] T026 [US4] Historical weather backfill per trip (Open-Meteo historical API)
-- [ ] T027 [US4] Least-squares fit for CdA, Crr, style and temperature coefficient with guards
-- [ ] T028 [US4] Store the fitted coefficients in `app_settings`, versioned and resettable
-- [ ] T029 [US4] Hold-out evaluation and a Settings panel showing the fit quality
+- [x] T026 [US4] Historical weather backfill per trip (Open-Meteo historical API)
+- [x] T027 [US4] Least-squares fit for CdA, Crr, style and temperature coefficient with guards
+- [x] T028 [US4] Store the fitted coefficients in `app_settings`, versioned and resettable
+- [x] T029 [US4] Hold-out evaluation and a Settings panel showing the fit quality
 
 ## Dependencies
 

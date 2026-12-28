@@ -100,6 +100,28 @@ public sealed class RoutePlannerServiceTests
             .ToList();
     }
 
+    private static RouteCalibrationService Calibration(
+        TestDatabase db,
+        IOptions<PlanningOptions> options)
+    {
+        var weather = new TripWeatherRepository(db.Database);
+        var backfill = new HistoricalWeatherBackfill(
+            new HttpClient(),
+            db.Trips,
+            weather,
+            options,
+            NullLogger<HistoricalWeatherBackfill>.Instance);
+
+        return new RouteCalibrationService(
+            db.Settings,
+            db.Trips,
+            db.Energy,
+            weather,
+            backfill,
+            options,
+            NullLogger<RouteCalibrationService>.Instance);
+    }
+
     private static RoutePlannerService Build(
         TestDatabase db,
         RoutePath path,
@@ -115,6 +137,7 @@ public sealed class RoutePlannerServiceTests
             new RoutingProviderRegistry([new FakeRouteProvider(path)], options),
             new FakeWeather(),
             new FakeChargers(chargers),
+            Calibration(db, options),
             db.Analytics,
             db.EvSettings,
             db.Snapshots,
@@ -228,6 +251,7 @@ public sealed class RoutePlannerServiceTests
             new RoutingProviderRegistry([new FakeRouteProvider(Route(50))], options),
             new FakeWeather(),
             new FakeChargers([]),
+            Calibration(db, options),
             db.Analytics,
             db.EvSettings,
             db.Snapshots,

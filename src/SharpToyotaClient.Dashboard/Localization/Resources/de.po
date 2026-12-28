@@ -1437,3 +1437,45 @@ msgstr "Die Planung endete bei der maximalen Anzahl Ladestopps."
 
 msgid "warn.charging_curve_default"
 msgstr "Noch keine gemessene DC-Ladesitzung; für die Ladezeit wird ein Standard-Taper verwendet."
+
+msgid "settings.routeModel"
+msgstr "Routenmodell"
+
+msgid "settings.routeModelHint"
+msgstr "Passt Luftwiderstand, Rollwiderstand und Heizleistung an Ihre eigenen Fahrten an, damit Pläne mit gemessener Physik statt der Profilreferenz rechnen."
+
+msgid "settings.routeModelReadiness"
+msgstr "{0} von {1} Fahrten nutzbar (mindestens {2})"
+
+msgid "settings.routeModelCrr"
+msgstr "Rollwiderstand"
+
+msgid "settings.routeModelCda"
+msgstr "Stirnfläche (Cd·A)"
+
+msgid "settings.routeModelAux"
+msgstr "Hilfsleistung"
+
+msgid "settings.routeModelHeat"
+msgstr "Heizung pro °C"
+
+msgid "settings.routeModelError"
+msgstr "Fehler auf zurückgehaltenen Fahrten"
+
+msgid "settings.routeModelFitted"
+msgstr "Angepasst am"
+
+msgid "settings.routeModelNone"
+msgstr "Noch kein Modell; der Planer nutzt die gemessenen Bereiche."
+
+msgid "settings.routeModelFit"
+msgstr "Jetzt fitten"
+
+msgid "settings.routeModelReset"
+msgstr "Modell entfernen"
+
+msgid "settings.routeModelFittedNow"
+msgstr "Modell angepasst und gespeichert."
+
+msgid "settings.routeModelResetDone"
+msgstr "Modell entfernt; der Planer nutzt wieder die gemessenen Bereiche."

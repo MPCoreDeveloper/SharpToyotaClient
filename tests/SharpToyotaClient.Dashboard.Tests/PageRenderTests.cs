@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using SharpToyotaClient.Dashboard.Components.Pages;
 using SharpToyotaClient.Dashboard.Data;
 using SharpToyotaClient.Dashboard.Localization;
@@ -234,6 +235,17 @@ public sealed class PageRenderTests
         services.AddSingleton<IRouteWeatherSource>(new OpenMeteoRouteWeather(new HttpClient(), planningOptions));
         services.AddSingleton<IChargePointSource>(new CompositeChargePointSource([]));
         services.AddSingleton<RoutePlannerService>();
+
+        // Route calibration (phase 4) for the settings page test.
+        var tripWeather = new TripWeatherRepository(db.Database);
+        services.AddSingleton(tripWeather);
+        services.AddSingleton(new HistoricalWeatherBackfill(
+            new HttpClient(),
+            db.Trips,
+            tripWeather,
+            planningOptions,
+            NullLogger<HistoricalWeatherBackfill>.Instance));
+        services.AddSingleton<RouteCalibrationService>();
 
         await using var provider = services.BuildServiceProvider();
         await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());

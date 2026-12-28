@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SharpToyotaDashboard - Installatie- en gebruikershandleiding v1.6.0</title>
+<title>SharpToyotaDashboard - Installatie- en gebruikershandleiding v1.7.0</title>
 <meta name="author" content="MPCoreDeveloper">
 <meta name="description" content="Installatie- en gebruikershandleiding voor SharpToyotaDashboard, een EV-first Toyota-dashboard met bZ4X-profiel, laadverliesanalyse en Home Assistant MQTT.">
 <style>
@@ -309,7 +309,7 @@ hr {
     <div class="kicker">EV-first Toyota dashboard</div>
     <h1>SharpToyotaDashboard</h1>
     <div class="subtitle">Installatie- en gebruikershandleiding</div>
-    <div class="version">v1.6.0 &middot; 28-12-2026 &middot; Nederlands</div>
+    <div class="version">v1.7.0 &middot; 28-12-2026 &middot; Nederlands</div>
     <div class="chips">
       <span>Laadverlies</span>
       <span>kWh/100 km</span>
@@ -335,7 +335,7 @@ hr {
 </section>
 
 <main>
-<div class="manual-meta">Versie 1.6.0 &middot; gegenereerd op 28-12-2026 &middot; bZ4X als voorbeeldprofiel</div>
+<div class="manual-meta">Versie 1.7.0 &middot; gegenereerd op 28-12-2026 &middot; bZ4X als voorbeeldprofiel</div>
 <h1 id="1-inleiding">1. Inleiding</h1>
 <p><strong>SharpToyotaDashboard</strong> is een zelf-gehost dashboard voor Toyota Connected Services, met de nadruk op
 <strong>elektrisch rijden</strong>. Het leest de status van je auto via de MyToyota-API, slaat de geschiedenis
@@ -802,7 +802,7 @@ performance-truc maar een correctheidsmaatregel.</p>
 <td>nieuwste build van <code>master</code></td>
 </tr>
 <tr>
-<td><code>1.6.0</code></td>
+<td><code>1.7.0</code></td>
 <td>versie uit de dashboard-csproj</td>
 </tr>
 <tr>
@@ -874,7 +874,7 @@ sleutel buiten het datavolume. Bewaar dat wachtwoord veilig: zonder sleutel is d
 <li>Home Assistant → <strong>Settings → Apps → Install app → ⋮ → Repositories</strong> (oudere releases:
    <strong>Settings → Add-ons → Add-on store → ⋮ → Repositories</strong>).</li>
 <li>Voeg de repository-URL toe: <code>https://github.com/MPCoreDeveloper/SharpToyotaClient</code>.</li>
-<li>Installeer <strong>Sharp Toyota Dashboard</strong> (versie 1.6.0 of nieuwer).</li>
+<li>Installeer <strong>Sharp Toyota Dashboard</strong> (versie 1.7.0 of nieuwer).</li>
 <li>Vul op het tabblad <strong>Configuration</strong> je Toyota-account, databasewachtwoord en optioneel MQTT in
    (<code>mqtt_host: core-mosquitto</code> voor de Mosquitto-app).</li>
 <li>Start de app en klik <strong>Open Web UI</strong>. Zet <strong>Show in sidebar</strong> aan voor een vaste vermelding.</li>
@@ -1086,6 +1086,10 @@ bijkomen.</p>
 <li>Zonder genoeg gemeten ritten gebruikt de planner de profielreferentie en zegt dat in een
   waarschuwing; zonder weersverwachting of hoogteprofiel blijft de rest van de berekening werken en
   meldt de pagina wat er ontbreekt.</li>
+<li>Het model kan zichzelf ijken: <strong>Settings → Route model</strong> fit rolweerstand, frontaal oppervlak,
+  hulpvermogen en verwarmingsvermogen op je eigen ritten (het weer van oudere ritten wordt historisch
+  opgehaald en bewaard). Zolang er een plausibel model staat, rekenen plannen met <code>calibrated</code> en zie
+  je de fout op achtergehouden ritten; met één klik verwijder je het model weer.</li>
 </ul>
 <h2 id="65-instellingen-settings">6.5 Instellingen (<code>/settings</code>)</h2>
 <ul>
@@ -2185,7 +2189,7 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
 </tr>
 </tbody>
 </table>
-<p>De appversie is <code>1.6.0</code>; de UI loopt via Home Assistant ingress. Gebruik
+<p>De appversie is <code>1.7.0</code>; de UI loopt via Home Assistant ingress. Gebruik
 <code>mqtt_host: core-mosquitto</code> voor de Mosquitto-app. De optionele <code>8080/tcp</code>-poort staat standaard uit;
 stel <code>dashboard_password</code> in voordat je directe toegang inschakelt.</p>
 <h2 id="113-precedentie">11.3 Precedentie</h2>
@@ -2300,7 +2304,7 @@ snapshots en ritten blijven behouden. Maak vóór een grote sprong altijd een ba
 <p>De gepubliceerde image heeft tags:</p>
 <ul>
 <li><code>latest</code> — nieuwste <code>master</code>;</li>
-<li><code>1.6.0</code> — versie;</li>
+<li><code>1.7.0</code> — versie;</li>
 <li><code>sha-&lt;commit&gt;</code> — reproduceerbaar.</li>
 </ul>
 <p>Voor productie kun je het beste een versie-tag of digest gebruiken in plaats van <code>latest</code>.</p>

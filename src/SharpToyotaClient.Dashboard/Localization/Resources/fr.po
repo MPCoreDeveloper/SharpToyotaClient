@@ -1437,3 +1437,45 @@ msgstr "Le plan s'est arrêté au nombre maximal d'arrêts."
 
 msgid "warn.charging_curve_default"
 msgstr "Pas encore de session DC mesurée ; un taper standard est utilisé pour le temps de charge."
+
+msgid "settings.routeModel"
+msgstr "Modèle d'itinéraire"
+
+msgid "settings.routeModelHint"
+msgstr "Ajuste la traînée, la résistance au roulement et la puissance de chauffage sur vos trajets, pour calculer avec la physique mesurée."
+
+msgid "settings.routeModelReadiness"
+msgstr "{0} trajets sur {1} utilisables (au moins {2})"
+
+msgid "settings.routeModelCrr"
+msgstr "Résistance au roulement"
+
+msgid "settings.routeModelCda"
+msgstr "Surface frontale (Cd·A)"
+
+msgid "settings.routeModelAux"
+msgstr "Puissance auxiliaire"
+
+msgid "settings.routeModelHeat"
+msgstr "Chauffage par °C"
+
+msgid "settings.routeModelError"
+msgstr "Erreur sur trajets retenus"
+
+msgid "settings.routeModelFitted"
+msgstr "Ajusté le"
+
+msgid "settings.routeModelNone"
+msgstr "Pas encore de modèle ; le planificateur utilise les tranches mesurées."
+
+msgid "settings.routeModelFit"
+msgstr "Ajuster maintenant"
+
+msgid "settings.routeModelReset"
+msgstr "Supprimer le modèle"
+
+msgid "settings.routeModelFittedNow"
+msgstr "Modèle ajusté et enregistré."
+
+msgid "settings.routeModelResetDone"
+msgstr "Modèle supprimé ; le planificateur réutilise les tranches mesurées."

@@ -24,7 +24,8 @@ public sealed record RouteEnergyInputs(
     double Cda = 0.75,
     double AuxKw = 0.35,
     double ClimateKw = 1.0,
-    bool ClimateOn = false);
+    bool ClimateOn = false,
+    RouteCalibrationModel? Calibration = null);
 
 /// <summary>
 /// The consumption model of the planner: the vehicle's own speed and temperature buckets as the
@@ -167,6 +168,7 @@ public static class RouteEnergyModel
         var temperatureAnchors = TemperatureAnchorsFromBuckets(inputs.TemperatureBuckets);
         var capacity = Math.Max(1, inputs.Parameters.BatteryCapacityKwh);
         var climateKw = inputs.AuxKw + (inputs.ClimateOn ? inputs.ClimateKw : 0);
+        var calibration = inputs.Calibration is { IsPlausible: true } model ? model : null;
 
         var soc = Math.Clamp(inputs.StartSocPercent, 0, 100);
         var energy = 0d;
@@ -189,18 +191,35 @@ public static class RouteEnergyModel
             }
 
             var sample = NearestSample(weather, travelled + (segment.DistanceKm / 2), ref weatherIndex);
-            var baseConsumption = ConsumptionAtSpeed(segment.SpeedKmh, inputs, speedAnchors);
-            var temperature = TemperatureFactor(sample?.TemperatureC, inputs);
-            var wind = WindFactor(segment.SpeedKmh, sample, segment.BearingDeg, baseConsumption, inputs.Cda);
             var headwind = HeadwindKmh(sample?.WindSpeedKmh, sample?.WindFromDeg, segment.BearingDeg);
 
             maxHeadwind = Math.Max(maxHeadwind, Math.Abs(headwind));
             maxSpeed = Math.Max(maxSpeed, segment.SpeedKmh);
 
-            var drivingKwh = baseConsumption / 100d * segment.DistanceKm * temperature * wind * inputs.StyleFactor;
             var elevationKwh = ElevationKwh(segment.ClimbM, segment.DescentM, inputs.MassKg);
-            var auxKwh = climateKw * (segment.DurationMinutes / 60d);
-            var segmentKwh = Math.Max(drivingKwh + elevationKwh + auxKwh, segment.DistanceKm * 0.01);
+            double segmentKwh;
+
+            if (calibration is not null)
+            {
+                // The fitted model already contains wind, temperature, auxiliary and heating power.
+                var perKm = calibration.ConsumptionPerKm(
+                    segment.SpeedKmh,
+                    headwind,
+                    sample?.TemperatureC,
+                    inputs.ClimateOn ? inputs.ClimateKw : 0);
+
+                var driving = perKm * segment.DistanceKm * inputs.StyleFactor;
+                segmentKwh = Math.Max(driving + elevationKwh, segment.DistanceKm * 0.01);
+            }
+            else
+            {
+                var baseConsumption = ConsumptionAtSpeed(segment.SpeedKmh, inputs, speedAnchors);
+                var temperature = TemperatureFactor(sample?.TemperatureC, inputs);
+                var wind = WindFactor(segment.SpeedKmh, sample, segment.BearingDeg, baseConsumption, inputs.Cda);
+                var drivingKwh = baseConsumption / 100d * segment.DistanceKm * temperature * wind * inputs.StyleFactor;
+                var auxKwh = climateKw * (segment.DurationMinutes / 60d);
+                segmentKwh = Math.Max(drivingKwh + elevationKwh + auxKwh, segment.DistanceKm * 0.01);
+            }
 
             var socStart = soc;
             soc = Math.Max(0, soc - ((segmentKwh / capacity) * 100));
@@ -231,11 +250,22 @@ public static class RouteEnergyModel
             legs.Add(leg.ToLeg());
         }
 
-        AddWarnings(warnings, breachedAt, reserveSocPercent, maxHeadwind, maxSpeed, path, speedAnchors, temperatureAnchors);
+        AddWarnings(
+            warnings,
+            breachedAt,
+            reserveSocPercent,
+            maxHeadwind,
+            maxSpeed,
+            path,
+            speedAnchors,
+            temperatureAnchors,
+            calibrated: calibration is not null);
 
-        var quality = speedAnchors.Count >= 2 && temperatureAnchors.Count >= 2
-            ? "measured"
-            : speedAnchors.Count >= 2 ? "mixed" : "estimated_from_reference";
+        var quality = calibration is not null
+            ? "calibrated"
+            : speedAnchors.Count >= 2 && temperatureAnchors.Count >= 2
+                ? "measured"
+                : speedAnchors.Count >= 2 ? "mixed" : "estimated_from_reference";
 
         return new RouteEnergyOutcome(
             Math.Round(energy, 2),
@@ -254,7 +284,8 @@ public static class RouteEnergyModel
         double maxSpeedKmh,
         RoutePath path,
         IReadOnlyList<(double X, double Y)> speedAnchors,
-        IReadOnlyList<(double X, double Y)> temperatureAnchors)
+        IReadOnlyList<(double X, double Y)> temperatureAnchors,
+        bool calibrated)
     {
         if (!double.IsNaN(breachedAtKm))
         {
@@ -286,6 +317,11 @@ public static class RouteEnergyModel
             warnings.Add(new PlanWarning(
                 "elevation_unavailable",
                 "The routing provider returned no elevation, so climbs are not included."));
+        }
+
+        if (calibrated)
+        {
+            return;
         }
 
         if (speedAnchors.Count < 2)

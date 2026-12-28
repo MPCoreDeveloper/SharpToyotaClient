@@ -32,6 +32,9 @@ Manual refresh is throttled to one request per vehicle per 60 seconds.
 | POST | `/api/vehicles/{vin}/commands` | Remote command (opt-in) |
 | POST | `/api/vehicles/{vin}/plan` | Range/energy plan for a route (spec 003) |
 | GET | `/api/planning/providers` | Which routing providers are available |
+| GET | `/api/vehicles/{vin}/calibration` | Stored route model + data readiness |
+| POST | `/api/vehicles/{vin}/calibration/fit` | Fit the route model on the stored trips |
+| POST | `/api/vehicles/{vin}/calibration/reset` | Remove the stored route model |
 
 Dates are `YYYY-MM-DD` and inclusive. `days` is 1–365.
 
@@ -101,6 +104,13 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/plan \
   name, km, power, arrival and departure SOC and the minutes from the vehicle's **own** measured
   charging curve (a standard taper is used and labelled while no DC session exists). `chargingMinutes`
   and `totalMinutes` include the stops, and `stops[]` is empty when no charging is needed.
+- **Calibration**: `POST /api/vehicles/{vin}/calibration/fit` backfills the historical weather of older
+  trips (Open-Meteo historical forecast API, stored in `trip_weather`), fits rolling resistance, drag
+  area, auxiliary and heating power on the stored trips with every fifth trip held out, and refuses
+  coefficients outside the physical range. The model is versioned JSON in `app_settings`
+  (`route.model.<VIN>`); `GET …/calibration` returns it with the data readiness and
+  `POST …/calibration/reset` removes it. While a plausible model exists the plans are labelled
+  `calibrated`; `PLANNING_USE_CALIBRATION=false` forces the measured buckets.
 - Errors: `invalid_request`, `not_an_ev`, `planning_disabled` (400), `not_found` (404),
   `routing_unavailable` (502), and `423 locked` like every other API call while the database is
   locked.

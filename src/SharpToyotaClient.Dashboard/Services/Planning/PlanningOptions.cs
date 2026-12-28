@@ -63,6 +63,12 @@ public sealed class PlanningOptions
     /// <summary>Open Charge Map API key; empty disables that source.</summary>
     public string OpenChargeMapKey { get; set; } = string.Empty;
 
+    /// <summary>Use the fitted per-vehicle route model when one is available (phase 4).</summary>
+    public bool UseCalibration { get; set; } = true;
+
+    /// <summary>Base URL of the historical weather API; empty uses the public Open-Meteo host.</summary>
+    public string HistoricalWeatherBaseUrl { get; set; } = string.Empty;
+
     /// <summary>Profile that must be used for the configured provider.</summary>
     /// <param name="providerKey">Canonical provider key.</param>
     public string ProfileFor(string providerKey) =>

@@ -338,6 +338,63 @@ public static class ApiEndpoints
                 cacheMinutes = planningOptions.Value.CacheMinutes,
             }));
 
+        // Self-calibration (phase 4): readiness, fit and reset of the per-vehicle route model.
+        api.MapGet("/vehicles/{vin}/calibration", async (
+            string vin,
+            VehicleRepository vehicles,
+            RouteCalibrationService calibration,
+            CancellationToken cancellationToken) =>
+        {
+            var vehicle = await vehicles.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            if (vehicle is null)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", $"Vehicle {vin} is unknown.");
+            }
+
+            var model = await calibration.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            var readiness = await calibration.GetReadinessAsync(vin, cancellationToken).ConfigureAwait(false);
+            return Results.Ok(new { vin, model, readiness });
+        });
+
+        api.MapPost("/vehicles/{vin}/calibration/fit", async (
+            string vin,
+            VehicleRepository vehicles,
+            RouteCalibrationService calibration,
+            CancellationToken cancellationToken) =>
+        {
+            var vehicle = await vehicles.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            if (vehicle is null)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", $"Vehicle {vin} is unknown.");
+            }
+
+            try
+            {
+                var model = await calibration.FitAsync(vin, cancellationToken).ConfigureAwait(false);
+                return Results.Ok(model);
+            }
+            catch (PlanningException ex)
+            {
+                return Error(StatusCodes.Status400BadRequest, ex.Code, ex.Message);
+            }
+        });
+
+        api.MapPost("/vehicles/{vin}/calibration/reset", async (
+            string vin,
+            VehicleRepository vehicles,
+            RouteCalibrationService calibration,
+            CancellationToken cancellationToken) =>
+        {
+            var vehicle = await vehicles.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            if (vehicle is null)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", $"Vehicle {vin} is unknown.");
+            }
+
+            await calibration.ResetAsync(vin, cancellationToken).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+
         return endpoints;
     }
 

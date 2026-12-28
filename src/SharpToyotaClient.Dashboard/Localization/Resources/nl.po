@@ -1437,3 +1437,45 @@ msgstr "De planning stopte bij het maximum aantal laadstops."
 
 msgid "warn.charging_curve_default"
 msgstr "Nog geen gemeten DC-sessie; een standaard taper wordt gebruikt voor de laadtijd."
+
+msgid "settings.routeModel"
+msgstr "Routemodel"
+
+msgid "settings.routeModelHint"
+msgstr "Fit luchtweerstand, rolweerstand en verwarmingsvermogen op je eigen ritten, zodat plannen met gemeten natuurkunde werken in plaats van de profielreferentie."
+
+msgid "settings.routeModelReadiness"
+msgstr "{0} van {1} ritten bruikbaar (minimaal {2})"
+
+msgid "settings.routeModelCrr"
+msgstr "Rolweerstand"
+
+msgid "settings.routeModelCda"
+msgstr "Frontaal oppervlak (Cd·A)"
+
+msgid "settings.routeModelAux"
+msgstr "Hulpvermogen"
+
+msgid "settings.routeModelHeat"
+msgstr "Verwarming per °C"
+
+msgid "settings.routeModelError"
+msgstr "Fout op achtergehouden ritten"
+
+msgid "settings.routeModelFitted"
+msgstr "Gefit op"
+
+msgid "settings.routeModelNone"
+msgstr "Nog geen model; de planner gebruikt de gemeten buckets."
+
+msgid "settings.routeModelFit"
+msgstr "Nu fitten"
+
+msgid "settings.routeModelReset"
+msgstr "Model verwijderen"
+
+msgid "settings.routeModelFittedNow"
+msgstr "Model gefit en opgeslagen."
+
+msgid "settings.routeModelResetDone"
+msgstr "Model verwijderd; de planner gebruikt weer de gemeten buckets."

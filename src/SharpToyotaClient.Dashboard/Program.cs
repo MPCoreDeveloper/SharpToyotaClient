@@ -163,6 +163,12 @@ builder.Services.AddOptions<PlanningOptions>()
         options.OpenChargeMapUrl = FirstNonEmpty(
             Environment.GetEnvironmentVariable("PLANNING_OCM_URL"),
             options.OpenChargeMapUrl) ?? options.OpenChargeMapUrl;
+        options.UseCalibration = ParseBool(
+            Environment.GetEnvironmentVariable("PLANNING_USE_CALIBRATION"),
+            options.UseCalibration);
+        options.HistoricalWeatherBaseUrl = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("PLANNING_HISTORY_URL"),
+            options.HistoricalWeatherBaseUrl) ?? string.Empty;
         options.WeatherBaseUrl = FirstNonEmpty(
             Environment.GetEnvironmentVariable("WEATHER_BASE_URL"),
             options.WeatherBaseUrl) ?? string.Empty;
@@ -280,6 +286,18 @@ builder.Services.AddSingleton<IChargePointSource>(services => new CompositeCharg
         services.GetRequiredService<OpenChargeMapSource>(),
     ],
     services.GetService<ILogger<CompositeChargePointSource>>()));
+
+// Self-calibration (phase 4): historical trip weather, the least-squares fit and the stored model.
+builder.Services.AddSingleton<TripWeatherRepository>();
+builder.Services.AddSingleton(services => new HistoricalWeatherBackfill(
+    CreateHttpClient(
+        TimeSpan.FromSeconds(20),
+        "SharpToyotaDashboard calibration (github.com/MPCoreDeveloper/SharpToyotaClient)"),
+    services.GetRequiredService<TripRepository>(),
+    services.GetRequiredService<TripWeatherRepository>(),
+    services.GetRequiredService<IOptions<PlanningOptions>>(),
+    services.GetRequiredService<ILogger<HistoricalWeatherBackfill>>()));
+builder.Services.AddSingleton<RouteCalibrationService>();
 
 builder.Services.AddHostedService<VehicleSyncService>();
 builder.Services.AddHostedService<HomeAssistantPublisher>();

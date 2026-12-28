@@ -152,6 +152,21 @@ public sealed record ChargingCurvePoint(
     int? Soc,
     double? PowerKw);
 
+/// <summary>Historical weather of one trip, used to calibrate the route model.</summary>
+/// <param name="TripId">Trip the reading belongs to.</param>
+/// <param name="Vin">Vehicle.</param>
+/// <param name="TempC">Air temperature at departure.</param>
+/// <param name="WindKmh">Wind speed at departure.</param>
+/// <param name="WindFromDeg">Direction the wind came from, 0 = north.</param>
+/// <param name="FetchedUtc">When the values were retrieved.</param>
+public sealed record TripWeatherRecord(
+    string TripId,
+    string Vin,
+    double? TempC,
+    double? WindKmh,
+    double? WindFromDeg,
+    DateTimeOffset FetchedUtc);
+
 /// <summary>Where the energy went during a period. All values are in kWh.</summary>
 /// <param name="DrivingKwh">Energy attributed to trips.</param>
 /// <param name="ClimateKwh">SOC drop while parked with climate control running.</param>

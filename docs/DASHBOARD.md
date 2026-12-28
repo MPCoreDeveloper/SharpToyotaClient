@@ -4,8 +4,8 @@ A self-hosted web UI for the Toyota Connected Services API, built on the `SharpT
 in this repository. Inspired by [myvehicle-dashboard-for-toyota](https://github.com/stone17/myvehicle-dashboard-for-toyota),
 implemented in modern C# instead of Python.
 
-> **Documentation map:** [manual PDF (NL)](SharpToyotaDashboard-Manual-1.6.0.pdf) ·
-> [manual PDF (EN)](SharpToyotaDashboard-Manual-EN-1.6.0.pdf) ·
+> **Documentation map:** [manual PDF (NL)](SharpToyotaDashboard-Manual-1.7.0.pdf) ·
+> [manual PDF (EN)](SharpToyotaDashboard-Manual-EN-1.7.0.pdf) ·
 > [Dutch manual](MANUAL.md) · [English manual](MANUAL-EN.md) · [architecture](DASHBOARD-ARCHITECTURE.md) ·
 > [HTTP API](DASHBOARD-API.md) · [configuration](CONFIGURATION.md) ·
 > [troubleshooting](TROUBLESHOOTING.md) · [development](DEVELOPMENT.md)

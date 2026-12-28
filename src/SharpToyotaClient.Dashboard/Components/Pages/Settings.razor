@@ -10,6 +10,7 @@
 @inject WeatherSettingsProvider WeatherSettings
 @inject EvAnalyticsService Analytics
 @inject VehicleRepository Vehicles
+@inject RouteCalibrationService Calibration
 
 <PageTitle>@L["settings.pageTitle"]</PageTitle>
 
@@ -217,6 +218,70 @@
     </div>
 </section>
 
+<section class="card mt-1 stack">
+    <h2>@L["settings.routeModel"]</h2>
+    <p class="hint">@L["settings.routeModelHint"]</p>
+
+    @if (_evVehicles.Count > 0)
+    {
+        <div class="field">
+            <label for="model-vehicle">@L["common.vehicle"]</label>
+            <select id="model-vehicle" @bind="_modelVin" @bind:after="LoadModelAsync">
+                @foreach (var vehicle in _evVehicles)
+                {
+                    <option value="@vehicle.Vin">@vehicle.DisplayName (@vehicle.Vin)</option>
+                }
+            </select>
+        </div>
+    }
+
+    @if (_calibrationReadiness is { } readiness)
+    {
+        <p class="hint">
+            @L.Format("settings.routeModelReadiness", readiness.Usable, readiness.Trips, readiness.MinSamples)
+        </p>
+    }
+
+    @if (_calibration is { } model)
+    {
+        <dl class="kv">
+            <dt>@L["settings.routeModelCrr"]</dt>
+            <dd>@model.Crr.ToString("0.00000", CultureInfo.InvariantCulture)</dd>
+            <dt>@L["settings.routeModelCda"]</dt>
+            <dd>@model.Cda.ToString("0.000", CultureInfo.InvariantCulture) m²</dd>
+            <dt>@L["settings.routeModelAux"]</dt>
+            <dd>@model.AuxKw.ToString("0.00", CultureInfo.InvariantCulture) kW</dd>
+            <dt>@L["settings.routeModelHeat"]</dt>
+            <dd>@model.HeatKwPerC.ToString("0.000", CultureInfo.InvariantCulture) kW/°C</dd>
+            <dt>@L["settings.routeModelError"]</dt>
+            <dd>@model.RmseKwhPer100Km.ToString("0.0", CultureInfo.InvariantCulture) kWh/100 km</dd>
+            <dt>@L["settings.routeModelFitted"]</dt>
+            <dd>@model.FittedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</dd>
+        </dl>
+    }
+    else
+    {
+        <p class="muted">@L["settings.routeModelNone"]</p>
+    }
+
+    @if (_modelMessage is not null)
+    {
+        <div class="alert @_modelMessageKind" role="alert">@_modelMessage</div>
+    }
+
+    <div class="button-row">
+        <button class="button" @onclick="FitModelAsync" disabled="@(_modelBusy || _modelVin is null)">
+            @L["settings.routeModelFit"]
+        </button>
+        @if (_calibration is not null)
+        {
+            <button class="button ghost" @onclick="ResetModelAsync" disabled="@(_modelBusy || _modelVin is null)">
+                @L["settings.routeModelReset"]
+            </button>
+        }
+    </div>
+</section>
+
 <section class="card mt-1">
     <h2>@L["settings.runtime"]</h2>
     <dl class="kv">
@@ -326,6 +391,13 @@
     private string _weatherApiKey = string.Empty;
     private bool _weatherHasKey;
 
+    private string? _modelVin;
+    private RouteCalibrationModel? _calibration;
+    private CalibrationReadiness? _calibrationReadiness;
+    private bool _modelBusy;
+    private string? _modelMessage;
+    private string _modelMessageKind = "ok";
+
     private bool WeatherNeedsApiKey => WeatherProviders.RequiresApiKey(_weatherProvider);
 
     private string ApiKeyDocsUrl => WeatherProviders.Find(_weatherProvider)?.DocsUrl ?? string.Empty;
@@ -399,6 +471,90 @@
             var parameters = await EvSettings.GetAsync(vehicle.Vin);
             _evCapacity[vehicle.Vin] = parameters.BatteryCapacityKwh.ToString("0.##", CultureInfo.InvariantCulture);
             _evProfiles[vehicle.Vin] = await EvSettings.GetSelectedProfileKeyAsync(vehicle.Vin) ?? string.Empty;
+        }
+
+        _modelVin ??= _evVehicles.FirstOrDefault()?.Vin;
+        await LoadModelAsync();
+    }
+
+    private async Task LoadModelAsync()
+    {
+        _modelMessage = null;
+        if (_modelVin is null)
+        {
+            _calibration = null;
+            _calibrationReadiness = null;
+            return;
+        }
+
+        try
+        {
+            _calibration = await Calibration.GetAsync(_modelVin);
+            _calibrationReadiness = await Calibration.GetReadinessAsync(_modelVin);
+        }
+        catch (Exception ex)
+        {
+            _modelMessageKind = "danger";
+            _modelMessage = ex.Message;
+        }
+    }
+
+    private async Task FitModelAsync()
+    {
+        if (_modelVin is null)
+        {
+            return;
+        }
+
+        _modelBusy = true;
+        _modelMessage = null;
+        try
+        {
+            _calibration = await Calibration.FitAsync(_modelVin);
+            _calibrationReadiness = await Calibration.GetReadinessAsync(_modelVin);
+            _modelMessageKind = "ok";
+            _modelMessage = L["settings.routeModelFittedNow"];
+        }
+        catch (PlanningException ex)
+        {
+            _modelMessageKind = "danger";
+            _modelMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _modelMessageKind = "danger";
+            _modelMessage = ex.Message;
+        }
+        finally
+        {
+            _modelBusy = false;
+        }
+    }
+
+    private async Task ResetModelAsync()
+    {
+        if (_modelVin is null)
+        {
+            return;
+        }
+
+        _modelBusy = true;
+        _modelMessage = null;
+        try
+        {
+            await Calibration.ResetAsync(_modelVin);
+            _calibration = null;
+            _modelMessageKind = "ok";
+            _modelMessage = L["settings.routeModelResetDone"];
+        }
+        catch (Exception ex)
+        {
+            _modelMessageKind = "danger";
+            _modelMessage = ex.Message;
+        }
+        finally
+        {
+            _modelBusy = false;
         }
     }
 

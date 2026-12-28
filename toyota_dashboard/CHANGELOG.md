@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- Self-calibrating route model: the planner fits rolling resistance, drag area and heating power on your
+  own trips (with historical weather backfilled) and labels those plans `calibrated`.
+- A Route model card in Settings shows the fitted coefficients and the hold-out error, and can fit or
+  remove the model.
+
 ## 1.6.0
 
 - Route and range planner: a Planner page and `POST /api/vehicles/{vin}/plan` with the vehicle's own

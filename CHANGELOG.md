@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+### Added
+
+- **Self-calibrating route model** (spec 003, phase 4) — the planner can now learn this car's physics
+  from its own trips instead of using the profile reference:
+  - the weather of older trips is backfilled from the Open-Meteo **historical forecast API** (one
+    request per trip, stored in the new `trip_weather` table, capped per run and never fetched twice);
+  - a **non-negative least-squares fit** (active-set Cholesky, column-scaled) solves
+    `E/km = Crr·m·g/3600/η + ½ρ·CdA·v_rel²/3600/η + (P_aux + P_heat·max(0,20−T))/v` on the stored
+    trips, with every fifth trip held out as an honest out-of-sample check;
+  - coefficients outside the physical range (Crr, CdA, auxiliary and heating power) are refused
+    instead of stored, and the model is versioned JSON in `app_settings`
+    (`route.model.<VIN>`, `v1`) with a reset;
+  - plans that use it are labelled `calibrated` and skip the bucket warnings; `PLANNING_USE_CALIBRATION`
+    turns it off and the planner falls back to the measured buckets;
+  - new `GET /api/vehicles/{vin}/calibration` (model + readiness), `POST …/calibration/fit` and
+    `POST …/calibration/reset`, plus a **Route model** card in Settings that shows the fitted Crr, CdA,
+    auxiliary power, heating power and hold-out error, and can fit or remove the model.
+- **Tests** — 11 new ones: the fit recovers the coefficients of synthetic trips, too little data and
+  implausible coefficients are refused, the model round-trips through JSON, consumption grows with
+  speed/headwind/cold, the historical response picks the hour closest to departure, and the planner
+  prefers the calibrated model over the buckets.
+
 ## [1.6.0] - 2026-12-28
 
 ### Added

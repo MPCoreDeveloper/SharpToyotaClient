@@ -1437,3 +1437,45 @@ msgstr "El plan se detuvo en el número máximo de paradas."
 
 msgid "warn.charging_curve_default"
 msgstr "Aún no hay sesión DC medida; se usa un taper estándar para el tiempo de carga."
+
+msgid "settings.routeModel"
+msgstr "Modelo de ruta"
+
+msgid "settings.routeModelHint"
+msgstr "Ajusta la resistencia aerodinámica, la rodadura y la potencia de calefacción a tus trayectos, para calcular con física medida."
+
+msgid "settings.routeModelReadiness"
+msgstr "{0} de {1} trayectos utilizables (mínimo {2})"
+
+msgid "settings.routeModelCrr"
+msgstr "Resistencia a la rodadura"
+
+msgid "settings.routeModelCda"
+msgstr "Área frontal (Cd·A)"
+
+msgid "settings.routeModelAux"
+msgstr "Potencia auxiliar"
+
+msgid "settings.routeModelHeat"
+msgstr "Calefacción por °C"
+
+msgid "settings.routeModelError"
+msgstr "Error en trayectos reservados"
+
+msgid "settings.routeModelFitted"
+msgstr "Ajustado el"
+
+msgid "settings.routeModelNone"
+msgstr "Aún no hay modelo; el planificador usa los tramos medidos."
+
+msgid "settings.routeModelFit"
+msgstr "Ajustar ahora"
+
+msgid "settings.routeModelReset"
+msgstr "Eliminar modelo"
+
+msgid "settings.routeModelFittedNow"
+msgstr "Modelo ajustado y guardado."
+
+msgid "settings.routeModelResetDone"
+msgstr "Modelo eliminado; el planificador vuelve a usar los tramos medidos."

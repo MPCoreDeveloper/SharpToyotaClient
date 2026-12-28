@@ -9,8 +9,8 @@ Everything about the client library and the EV-first dashboard. New here? Start 
 |----------|----------------|
 | [Manual (Dutch)](MANUAL.md) | Complete installation and user guide, with the bZ4X as example |
 | [Manual (English)](MANUAL-EN.md) | Complete English installation and user guide |
-| [Manual PDF (Dutch)](SharpToyotaDashboard-Manual-1.6.0.pdf) | Printable Dutch manual (generated) |
-| [Manual PDF (English)](SharpToyotaDashboard-Manual-EN-1.6.0.pdf) | Printable English manual (generated) |
+| [Manual PDF (Dutch)](SharpToyotaDashboard-Manual-1.7.0.pdf) | Printable Dutch manual (generated) |
+| [Manual PDF (English)](SharpToyotaDashboard-Manual-EN-1.7.0.pdf) | Printable English manual (generated) |
 | [Getting started](GETTING_STARTED.md) | Client library: install, configure, first API call |
 | [Dashboard](DASHBOARD.md) | Pages, EV energy model, architecture choices, JSON API |
 | [Dashboard architecture](DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, threading, caching |

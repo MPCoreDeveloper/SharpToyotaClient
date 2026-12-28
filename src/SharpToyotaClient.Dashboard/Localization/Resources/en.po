@@ -1441,3 +1441,45 @@ msgstr "The plan stopped at the maximum number of charging stops."
 
 msgid "warn.charging_curve_default"
 msgstr "No measured DC session yet; a standard taper is used for the charging time."
+
+msgid "settings.routeModel"
+msgstr "Route model"
+
+msgid "settings.routeModelHint"
+msgstr "Fits drag, rolling resistance and heating power on your own trips, so plans use measured physics instead of the profile reference."
+
+msgid "settings.routeModelReadiness"
+msgstr "{0} of {1} trips usable (at least {2})"
+
+msgid "settings.routeModelCrr"
+msgstr "Rolling resistance"
+
+msgid "settings.routeModelCda"
+msgstr "Drag area (Cd·A)"
+
+msgid "settings.routeModelAux"
+msgstr "Auxiliary power"
+
+msgid "settings.routeModelHeat"
+msgstr "Heating per °C"
+
+msgid "settings.routeModelError"
+msgstr "Hold-out error"
+
+msgid "settings.routeModelFitted"
+msgstr "Fitted"
+
+msgid "settings.routeModelNone"
+msgstr "No model yet; the planner uses the measured buckets."
+
+msgid "settings.routeModelFit"
+msgstr "Fit now"
+
+msgid "settings.routeModelReset"
+msgstr "Remove model"
+
+msgid "settings.routeModelFittedNow"
+msgstr "Model fitted and stored."
+
+msgid "settings.routeModelResetDone"
+msgstr "Model removed; the planner uses the measured buckets again."

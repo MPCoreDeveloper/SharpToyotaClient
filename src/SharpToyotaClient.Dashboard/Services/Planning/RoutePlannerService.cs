@@ -18,6 +18,7 @@ public sealed class RoutePlannerService(
     RoutingProviderRegistry routing,
     IRouteWeatherSource weather,
     IChargePointSource chargePoints,
+    RouteCalibrationService calibration,
     EvAnalyticsService analytics,
     EvSettingsProvider settings,
     SnapshotRepository snapshots,
@@ -91,6 +92,19 @@ public sealed class RoutePlannerService(
 
         var forecast = await BuildForecastAsync(path, departure, cancellationToken).ConfigureAwait(false);
 
+        RouteCalibrationModel? fitted = null;
+        if (_options.UseCalibration)
+        {
+            try
+            {
+                fitted = await calibration.GetAsync(vehicle.Vin, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogDebug(ex, "Stored calibration for {Vin} unavailable", vehicle.Vin);
+            }
+        }
+
         var inputs = new RouteEnergyInputs(
             parameters,
             report.SpeedBuckets,
@@ -101,7 +115,8 @@ public sealed class RoutePlannerService(
             Cda: _options.Cda,
             AuxKw: _options.AuxKw,
             ClimateKw: _options.ClimateKw,
-            ClimateOn: request.ClimateOn ?? false);
+            ClimateOn: request.ClimateOn ?? false,
+            Calibration: fitted);
 
         var outcome = RouteEnergyModel.Calculate(path, forecast.Samples, inputs, reserve);
 

@@ -182,6 +182,19 @@ public static class DashboardSchema
         )
         """,
         "CREATE INDEX IF NOT EXISTS ix_ambient_vin_time ON ambient_temperatures (vin, reported_utc)",
+        // Historical weather per trip, backfilled from the Open-Meteo historical forecast API. It feeds
+        // the self-calibrating route model (phase 4 of spec 003): one row per trip, never rewritten.
+        """
+        CREATE TABLE IF NOT EXISTS trip_weather (
+            trip_id TEXT PRIMARY KEY,
+            vin TEXT,
+            temp_c REAL,
+            wind_kmh REAL,
+            wind_from_deg REAL,
+            fetched_utc TEXT
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS ix_trip_weather_vin ON trip_weather (vin)",
     ];
 
     /// <summary>Applies every statement to <paramref name="database"/>.</summary>
@@ -217,5 +230,6 @@ public static class DashboardSchema
         "trip_energy",
         "meter_readings",
         "ambient_temperatures",
+        "trip_weather",
     ];
 }
