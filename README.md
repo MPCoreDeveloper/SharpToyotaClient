@@ -8,6 +8,8 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-11.0-blue.svg)](https://dotnet.microsoft.com/download)
 [![C#](https://img.shields.io/badge/C%23-15.0-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=MPCoreDeveloper_SharpToyotaClient&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=MPCoreDeveloper_SharpToyotaClient)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub-db61a2.svg?logo=github&logoColor=white)](https://github.com/sponsors/MPCoreDeveloper)
 
 A modern .NET 11 / C# 15 client library for interacting with Toyota's MyToyota Connected Services API. This project provides a fluent, async-first interface to access comprehensive vehicle data including location, status, climate control, remote commands, and more.
 
@@ -463,3 +465,15 @@ Use at your own risk. The authors assume no responsibility for any misuse, damag
 - 💡 [Request Features](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
 - 📖 [View Documentation](docs/)
 - 📧 [Check Discussions](https://github.com/MPCoreDeveloper/SharpToyotaClient/discussions)
+- 📊 [SonarCloud quality gate](https://sonarcloud.io/summary/new_code?id=MPCoreDeveloper_SharpToyotaClient)
+
+### ❤️ Donate
+
+SharpToyotaClient, the dashboard, the manuals and the Home Assistant app are built in spare time.
+If this project saves you hours, a one-off or monthly sponsorship keeps it maintained:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%EF%B8%8F_Sponsor-MPCoreDeveloper-db61a2.svg?logo=github&logoColor=white)](https://github.com/sponsors/MPCoreDeveloper)
+
+Prefer another channel? [Open an issue](https://github.com/MPCoreDeveloper/SharpToyotaClient/issues)
+or use the contact form on [posseth.com](https://www.posseth.com) — a direct link is added here as soon
+as one exists.

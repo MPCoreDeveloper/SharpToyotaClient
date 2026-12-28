@@ -11,6 +11,7 @@ using SharpToyotaClient.Dashboard.Endpoints;
 using SharpToyotaClient.Dashboard.Security;
 using SharpToyotaClient.Dashboard.Services;
 using SharpToyotaClient.Dashboard.Services.HomeAssistant;
+using SharpToyotaClient.Dashboard.Services.Planning;
 using SharpToyotaClient.Dashboard.Services.Weather;
 using SharpCoreDB;
 using SharpToyotaClient.Extensions;
@@ -115,6 +116,41 @@ builder.Services.AddOptions<DashboardOptions>()
     })
     .ValidateOnStart();
 
+// Route planner: keyless BRouter by default, OpenRouteService with a key, off when configured so.
+builder.Services.AddOptions<PlanningOptions>()
+    .Bind(builder.Configuration.GetSection(PlanningOptions.SectionName))
+    .PostConfigure(options =>
+    {
+        options.Provider = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("PLANNING_PROVIDER"),
+            options.Provider) ?? PlanningProviders.BRouter;
+        options.BaseUrl = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("PLANNING_BASE_URL"),
+            options.BaseUrl) ?? string.Empty;
+        options.Profile = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("PLANNING_PROFILE"),
+            options.Profile) ?? string.Empty;
+        options.ApiKey = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("ROUTING_API_KEY"),
+            options.ApiKey) ?? string.Empty;
+        options.ReserveSocPercent = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("PLANNING_RESERVE_SOC"),
+            options.ReserveSocPercent) ?? options.ReserveSocPercent;
+        options.MassKg = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("PLANNING_MASS_KG"),
+            options.MassKg) ?? options.MassKg;
+        options.Cda = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("PLANNING_CDA"),
+            options.Cda) ?? options.Cda;
+        options.CacheMinutes = ParseInt(
+            Environment.GetEnvironmentVariable("PLANNING_CACHE_MINUTES"),
+            options.CacheMinutes);
+        options.WeatherBaseUrl = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("WEATHER_BASE_URL"),
+            options.WeatherBaseUrl) ?? string.Empty;
+    })
+    .ValidateOnStart();
+
 builder.Services.AddOptions<MqttOptions>()
     .Bind(builder.Configuration.GetSection(MqttOptions.SectionName))
     .PostConfigure(options =>
@@ -189,6 +225,23 @@ builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetReq
 builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<MetNoWeatherClient>());
 builder.Services.AddSingleton<IAmbientWeatherClient>(services => services.GetRequiredService<OpenWeatherMapWeatherClient>());
 builder.Services.AddSingleton<AmbientWeatherRegistry>();
+
+// Route planner: one HttpClient per provider, an in-memory route cache and the forecast along the route.
+var routingTimeout = TimeSpan.FromSeconds(20);
+builder.Services.AddSingleton<IRouteProvider>(services => new BRouterRouteProvider(
+    new HttpClient { Timeout = routingTimeout },
+    services.GetRequiredService<IOptions<PlanningOptions>>(),
+    services.GetService<ILogger<BRouterRouteProvider>>()));
+builder.Services.AddSingleton<IRouteProvider>(services => new OpenRouteServiceProvider(
+    new HttpClient { Timeout = routingTimeout },
+    services.GetRequiredService<IOptions<PlanningOptions>>(),
+    services.GetService<ILogger<OpenRouteServiceProvider>>()));
+builder.Services.AddSingleton<RoutingProviderRegistry>();
+builder.Services.AddSingleton<IRouteWeatherSource>(services => new OpenMeteoRouteWeather(
+    new HttpClient { Timeout = TimeSpan.FromSeconds(15) },
+    services.GetRequiredService<IOptions<PlanningOptions>>(),
+    services.GetService<ILogger<OpenMeteoRouteWeather>>()));
+builder.Services.AddSingleton<RoutePlannerService>();
 
 builder.Services.AddHostedService<VehicleSyncService>();
 builder.Services.AddHostedService<HomeAssistantPublisher>();

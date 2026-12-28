@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **EV route planner, phase 1 (spec 003)** — `POST /api/vehicles/{vin}/plan` predicts whether one
+  vehicle can drive an origin/destination route and under which conditions. The route comes from
+  BRouter (keyless default) or OpenRouteService (`ROUTING_API_KEY`), with the elevation profile and
+  per-way speed limits that BRouter reports; Open-Meteo supplies the hourly temperature and wind at
+  the estimated passing time of about eight points along the route. The energy model uses the
+  vehicle's own measured speed and temperature buckets as the empirical base and applies wind,
+  elevation (with partial recuperation), climate and auxiliary power as increments, then walks the
+  state of charge and reports the arrival SOC, the reserve test, a per-leg breakdown and warnings.
+  `GET /api/planning/providers` reports which provider is usable. Routes are cached in memory
+  (`PLANNING_CACHE_MINUTES`), nothing is persisted, and every parser and calculation is covered by
+  offline tests (51 new tests). Charging stops, the planner page and self-calibration are phases 2-4
+  in `specs/003-route-planner/`.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

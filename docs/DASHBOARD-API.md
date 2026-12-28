@@ -30,6 +30,8 @@ Manual refresh is throttled to one request per vehicle per 60 seconds.
 | POST | `/api/vehicles/{vin}/energy/ambient` | Ambient temperature |
 | POST | `/api/vehicles/{vin}/refresh?wake=true` | Manual refresh |
 | POST | `/api/vehicles/{vin}/commands` | Remote command (opt-in) |
+| POST | `/api/vehicles/{vin}/plan` | Range/energy plan for a route (spec 003) |
+| GET | `/api/planning/providers` | Which routing providers are available |
 
 Dates are `YYYY-MM-DD` and inclusive. `days` is 1–365.
 
@@ -63,7 +65,38 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/energy/ambient \
 curl -X POST "http://localhost:8080/api/vehicles/VIN/refresh?wake=false"
 curl -X POST http://localhost:8080/api/vehicles/VIN/commands \
   -H "Content-Type: application/json" -d '{"command":"lock"}'
+
+# Range plan for a trip: does the car make it, and under which conditions?
+curl -X POST http://localhost:8080/api/vehicles/VIN/plan \
+  -H "Content-Type: application/json" \
+  -d '{
+        "origin":      { "latitude": 52.0907, "longitude": 5.1214 },
+        "destination": { "latitude": 52.3702, "longitude": 4.8952 },
+        "startSocPercent": 80,
+        "reserveSocPercent": 10,
+        "climateOn": true
+      }' | jq '.distanceKm, .energyKwh, .arrivalSocPercent, .feasible, .quality, .weather'
 ```
+
+## Route plan
+
+`POST /api/vehicles/{vin}/plan` is a pure calculation: nothing is stored, and it works without MQTT.
+
+- Coordinates: `origin` and `destination` are required, up to five `waypoints` are allowed.
+  `startSocPercent` defaults to the last snapshot, `departureUtc` to now.
+- The route comes from the configured provider (default `brouter`, keyless; `openrouteservice` with
+  `ROUTING_API_KEY`). The response names the provider and profile it used.
+- The energy model uses the vehicle's **own** measured efficiency per speed and temperature bucket,
+  and falls back to the EV profile reference (labelled `estimated_from_reference`).
+- Wind and temperature are taken from the Open-Meteo hourly forecast at the estimated passing time
+  of about eight points along the route; the per-leg `headwindKmh` shows which legs were affected.
+- Elevation comes from the routing provider; the climb term is `m·g·Δh` and only part of the descent
+  is recuperated.
+- `feasible` compares `arrivalSocPercent` with `reserveSocPercent`; a breach also appears in
+  `warnings` with the kilometre where it happens. Charging stops are phase 2 of spec 003.
+- Errors: `invalid_request`, `not_an_ev`, `planning_disabled` (400), `not_found` (404),
+  `routing_unavailable` (502), and `423 locked` like every other API call while the database is
+  locked.
 
 ## Energy report shape
 

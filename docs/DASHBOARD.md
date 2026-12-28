@@ -19,7 +19,39 @@ implemented in modern C# instead of Python.
 | Security headers | **SafeWebCore** (MPCoreDeveloper) | A+ headers + nonce-based CSP in one line, plus diagnostics |
 | Toyota API | **SharpToyotaClient** (this repo) | The library this dashboard exists to showcase |
 | Home Assistant | MQTT discovery (MQTTnet 5) | Zero YAML in HA, works with Mosquitto out of the box |
+| Route planning | BRouter (keyless) + Open-Meteo forecast | Range predicted from the car's own measured consumption, weather and elevation |
 | Deployment | Single container, `/data` volume | Raspberry Pi / NAS / Home Assistant app friendly |
+
+## Route plan API (spec 003, phase 1)
+
+`POST /api/vehicles/{vin}/plan` answers "does this car make it, and under which conditions?" for an
+origin, a destination and up to five waypoints. It combines:
+
+- a route with an **elevation profile** and per-way speed limits from BRouter (keyless) or
+  OpenRouteService (`ROUTING_API_KEY`);
+- the **forecast temperature and wind** along the route at the estimated passing time, from the
+  Open-Meteo hourly API (about eight sample points, one request);
+- the vehicle's **own measured consumption**: the speed and temperature buckets that the Energy page
+  already builds from the trip history, with the EV profile reference as the fallback.
+
+The response reports distance, duration, energy, average consumption, arrival SOC, the reserve test,
+a per-leg breakdown (speed limit, road class, climb/descent, temperature, headwind) and warnings.
+Nothing is stored and no schedule is polled; routes are cached in memory for `PLANNING_CACHE_MINUTES`
+so repeated plans do not hammer the provider.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `PLANNING_PROVIDER` | `brouter` | `brouter`, `openrouteservice` or `off` |
+| `PLANNING_PROFILE` | provider default | `car-eco` for BRouter, `driving-car` for ORS |
+| `PLANNING_BASE_URL` | provider host | Self-hosted BRouter or a proxy |
+| `ROUTING_API_KEY` | empty | OpenRouteService key (never sent to BRouter) |
+| `PLANNING_RESERVE_SOC` | `10` | Default arrival reserve in percent |
+| `PLANNING_MASS_KG` | `1950` | Mass used for the climb term |
+| `PLANNING_CDA` | `0.75` | Drag area for the wind term |
+| `PLANNING_CACHE_MINUTES` | `10` | Route cache lifetime |
+
+Charging stops (DC on long trips), the planner page and self-calibration are phases 2-4; see
+[`specs/003-route-planner`](../specs/003-route-planner/plan.md).
 
 ## Pages
 

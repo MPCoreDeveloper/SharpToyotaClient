@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using SharpToyotaClient.Dashboard.Data;
 using SharpToyotaClient.Dashboard.Services;
+using SharpToyotaClient.Dashboard.Services.Planning;
 
 namespace SharpToyotaClient.Dashboard.Endpoints;
 
@@ -292,6 +293,50 @@ public static class ApiEndpoints
                 _ => Error(StatusCodes.Status502BadGateway, "command_failed", outcome.Message),
             };
         });
+
+        // Route planner (spec 003): the plan is a pure calculation on demand, nothing is stored.
+        api.MapPost("/vehicles/{vin}/plan", async (
+            string vin,
+            RoutePlanRequest? request,
+            VehicleRepository vehicles,
+            RoutePlannerService planner,
+            CancellationToken cancellationToken) =>
+        {
+            if (request is null)
+            {
+                return Error(StatusCodes.Status400BadRequest, "invalid_request", "A JSON body is required.");
+            }
+
+            var vehicle = await vehicles.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            if (vehicle is null)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", $"Vehicle {vin} is unknown.");
+            }
+
+            try
+            {
+                var plan = await planner.PlanAsync(vehicle, request, cancellationToken).ConfigureAwait(false);
+                return Results.Ok(plan);
+            }
+            catch (PlanningException ex)
+            {
+                return Error(StatusCodes.Status400BadRequest, ex.Code, ex.Message);
+            }
+            catch (RoutingException ex)
+            {
+                return Error(StatusCodes.Status502BadGateway, "routing_unavailable", ex.Message);
+            }
+        });
+
+        api.MapGet("/planning/providers", (
+            RoutingProviderRegistry routing,
+            IOptions<PlanningOptions> planningOptions) =>
+            Results.Ok(new
+            {
+                active = routing.ActiveKey,
+                providers = routing.Status(),
+                cacheMinutes = planningOptions.Value.CacheMinutes,
+            }));
 
         return endpoints;
     }
