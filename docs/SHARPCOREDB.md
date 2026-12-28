@@ -17,7 +17,7 @@ how much energy it uses, and the MyToyota credentials that can unlock and start 
 | No plaintext on disk | page-level **AES-256-GCM**; a hex dump of `toyota.scdb` shows ciphertext, not trips |
 | No native dependency | the storage and crypto layers are managed .NET — the container stays `linux/amd64` + `linux/arm64` with no SQLCipher build |
 | Crash safety | ACID transactions, WAL and crash-atomic commits; an interrupted sync is replayed, not half-applied |
-| One volume | `/data` holds the database, `master.key`, and the MapLibre tiles — a backup is a file copy |
+| One volume | `/data` holds the database, `master.key`, and the cached OpenStreetMap tiles — a backup is a file copy |
 | Growth path | the same data model runs embedded, over ADO.NET/EF Core, or against `SharpCoreDB.Server` (gRPC / PostgreSQL wire) without a rewrite |
 
 Nothing else in the stack would give us encryption **and** a single file **and** no native binaries at
@@ -202,3 +202,12 @@ embedding and the ranking query degrades to an unordered scan. The tests registe
 
 The rule we follow: a feature only lands here when it is **useful to an owner of the car**, tested
 against a real encrypted database, and documented with its limitations — including the ones above.
+
+## 7. Native versus compatibility
+
+Everything in this page until now talks to SharpCoreDB in **SQLite-shaped SQL**. That is a migration aid the engine
+offers its users, not its ceiling. [`SHARPCOREDB-NATIVE.md`](SHARPCOREDB-NATIVE.md) records what the native dialect
+and API add on our exact layout (`.scdb`, Native dialect), measured on 2.3.21: batched writes that are 51–125×
+faster than per-row statements, `information_schema.indexes`, no-SQL point CRUD, engine telemetry
+(`GetStorageStatistics`, `GetCryptoInfo`, `VacuumAsync`), master-password rotation, `EXPLAIN`, `ULID()`, and the
+native-only packages (Analytics, BM25 + RRF, Graph, time series, projections) we have not used yet.
