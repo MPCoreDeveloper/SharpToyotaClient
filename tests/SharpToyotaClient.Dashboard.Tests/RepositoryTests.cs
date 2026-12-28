@@ -408,4 +408,23 @@ public sealed class RepositoryTests
         await db.Energy.AddAmbientTemperatureAsync(new AmbientTemperatureRecord("T1", "VIN1", 7.5, Start));
         Assert.Equal(7.5, Assert.Single(await db.Energy.GetAmbientTemperaturesAsync("VIN1", Start.AddDays(-1), Start.AddDays(1))).TempC, 1);
     }
+
+    [Fact]
+    public async Task The_newest_ambient_reading_wins_and_other_vehicles_do_not_leak()
+    {
+        await using var db = new TestDatabase();
+
+        Assert.Null(await db.Energy.GetLatestAmbientTemperatureAsync("VIN1"));
+
+        await db.Energy.AddAmbientTemperatureAsync(new AmbientTemperatureRecord("A1", "VIN1", 4.5, Start));
+        await db.Energy.AddAmbientTemperatureAsync(new AmbientTemperatureRecord("A2", "VIN2", 12.5, Start.AddHours(1)));
+        await db.Energy.AddAmbientTemperatureAsync(new AmbientTemperatureRecord("A3", "VIN1", -1.5, Start.AddHours(2)));
+
+        var newest = await db.Energy.GetLatestAmbientTemperatureAsync("VIN1");
+
+        Assert.NotNull(newest);
+        Assert.Equal("A3", newest.Id);
+        Assert.Equal(-1.5, newest.TempC, 1);
+        Assert.Equal(Start.AddHours(2), newest.ReportedUtc);
+    }
 }

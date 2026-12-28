@@ -12,8 +12,9 @@ namespace SharpToyotaClient.Dashboard.Services.HomeAssistant;
 /// The publisher always runs: when no broker is configured it idles, and it starts publishing as soon as
 /// the operator saves MQTT settings in the dashboard (no restart needed). It reacts to
 /// <see cref="SyncCoordinator.CycleCompleted"/> instead of polling the database, so Home Assistant sees
-/// the same values as the web UI. Discovery is published once per vehicle and again when a new vehicle
-/// appears.
+/// the same values as the web UI. An inbound <c>input</c> topic (ambient temperature, charger counter or
+/// price) also triggers a republish, because it changes stored data between two sync cycles. Discovery is
+/// published once per vehicle and again when a new vehicle appears.
 /// </remarks>
 public sealed class HomeAssistantPublisher(
     MqttConnection connection,
@@ -22,6 +23,7 @@ public sealed class HomeAssistantPublisher(
     SyncCoordinator coordinator,
     VehicleRepository vehicles,
     SnapshotRepository snapshots,
+    EnergyRepository energyReadings,
     EvAnalyticsService analytics,
     VehicleCommandService commands,
     ILogger<HomeAssistantPublisher> logger) : BackgroundService
@@ -32,6 +34,7 @@ public sealed class HomeAssistantPublisher(
     private readonly HashSet<string> _discovered = new(StringComparer.OrdinalIgnoreCase);
     private long _subscribedGeneration = -1;
     private bool _announcedOnline;
+    private volatile bool _stateRefreshRequested;
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -112,6 +115,15 @@ public sealed class HomeAssistantPublisher(
         }
 
         var hasSignal = _signals.Reader.TryRead(out _);
+
+        // An inbound input topic (ambient temperature, charger counter, price) changed stored data
+        // outside a sync cycle, so republish even though no CycleCompleted arrived.
+        if (_stateRefreshRequested)
+        {
+            _stateRefreshRequested = false;
+            hasSignal = true;
+        }
+
         if (!_announcedOnline)
         {
             await connection.PublishAsync(
@@ -186,7 +198,19 @@ public sealed class HomeAssistantPublisher(
                 logger.LogDebug(ex, "Energy summary for {Vin} unavailable while publishing", snapshot.Vin);
             }
 
-            var messages = HomeAssistantDiscovery.BuildStateMessages(snapshot, mqtt, energy);
+            AmbientTemperatureRecord? ambient = null;
+            try
+            {
+                ambient = await energyReadings
+                    .GetLatestAmbientTemperatureAsync(snapshot.Vin, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogDebug(ex, "Outside temperature for {Vin} unavailable while publishing", snapshot.Vin);
+            }
+
+            var messages = HomeAssistantDiscovery.BuildStateMessages(snapshot, mqtt, energy, ambient);
             foreach (var (topic, payload) in messages)
             {
                 await connection.PublishAsync(topic, payload, cancellationToken: cancellationToken)
@@ -197,7 +221,7 @@ public sealed class HomeAssistantPublisher(
             byVin.TryGetValue(snapshot.Vin, out var vehicle);
             await connection.PublishAsync(
                 HomeAssistantDiscovery.StateDumpTopic(mqtt, snapshot.Vin),
-                HomeAssistantDiscovery.BuildStateDump(snapshot, energy, vehicle),
+                HomeAssistantDiscovery.BuildStateDump(snapshot, energy, vehicle, ambient),
                 cancellationToken: cancellationToken).ConfigureAwait(false);
         }
     }
@@ -291,6 +315,7 @@ public sealed class HomeAssistantPublisher(
             logger.LogWarning(ex, "MQTT input on {Topic} failed", topic);
         }
 
+        _stateRefreshRequested = true;
         return true;
     }
 

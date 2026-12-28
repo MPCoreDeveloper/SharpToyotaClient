@@ -132,6 +132,68 @@ public sealed class HomeAssistantTests
     }
 
     [Fact]
+    public void Outside_temperature_is_discovered_as_a_temperature_sensor()
+    {
+        var entities = HomeAssistantDiscovery.BuildEntities(Vehicle(), Options, "1.0.0", includeCommands: false);
+        var ambient = entities.Single(entity => entity.ObjectId == "ambient_temperature");
+
+        Assert.Equal("sensor", ambient.Component);
+        Assert.Equal("homeassistant/sensor/toyota_vin1/ambient_temperature/config", ambient.Topic);
+
+        using var document = JsonDocument.Parse(ambient.Payload);
+        var root = document.RootElement;
+
+        Assert.Equal("temperature", root.GetProperty("device_class").GetString());
+        Assert.Equal("°C", root.GetProperty("unit_of_measurement").GetString());
+        Assert.Equal("measurement", root.GetProperty("state_class").GetString());
+        Assert.Equal("toyota/VIN1/sensor/ambient_temperature", root.GetProperty("state_topic").GetString());
+    }
+
+    [Fact]
+    public void Outside_temperature_is_published_when_a_reading_exists()
+    {
+        var reading = new AmbientTemperatureRecord("VIN1:weather:1", "VIN1", 7.5, DateTimeOffset.UtcNow);
+
+        var messages = HomeAssistantDiscovery.BuildStateMessages(Snapshot(), Options, Energy(), reading)
+            .ToDictionary(pair => pair.Topic, pair => pair.Payload, StringComparer.Ordinal);
+
+        Assert.Equal("7.5", messages["toyota/VIN1/sensor/ambient_temperature"]);
+    }
+
+    [Fact]
+    public void Outside_temperature_is_skipped_without_a_reading()
+    {
+        var messages = HomeAssistantDiscovery.BuildStateMessages(Snapshot(), Options, Energy())
+            .ToDictionary(pair => pair.Topic, pair => pair.Payload, StringComparer.Ordinal);
+
+        Assert.DoesNotContain("toyota/VIN1/sensor/ambient_temperature", messages.Keys);
+    }
+
+    [Fact]
+    public void State_dump_carries_the_outside_temperature_with_its_timestamp()
+    {
+        var reported = new DateTimeOffset(2026, 12, 28, 9, 30, 0, TimeSpan.Zero);
+        var reading = new AmbientTemperatureRecord("VIN1:weather:1", "VIN1", -2.5, reported);
+
+        var json = HomeAssistantDiscovery.BuildStateDump(Snapshot(), Energy(), Vehicle(), reading);
+
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+
+        Assert.Equal(-2.5, root.GetProperty("ambientTemperatureC").GetDouble(), 1);
+        Assert.Equal(reported, root.GetProperty("ambientTemperatureUtc").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public void State_dump_omits_the_outside_temperature_without_a_reading()
+    {
+        using var document = JsonDocument.Parse(HomeAssistantDiscovery.BuildStateDump(Snapshot(), Energy(), Vehicle()));
+
+        Assert.False(document.RootElement.TryGetProperty("ambientTemperatureC", out _));
+        Assert.False(document.RootElement.TryGetProperty("ambientTemperatureUtc", out _));
+    }
+
+    [Fact]
     public void State_dump_is_valid_json_without_fuel_fields()
     {
         var json = HomeAssistantDiscovery.BuildStateDump(Snapshot(), Energy(), Vehicle());

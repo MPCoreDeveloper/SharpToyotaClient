@@ -28,8 +28,8 @@ short-lived key right before the push.
 
 [![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMPCoreDeveloper%2FSharpToyotaClient)
 
-**Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.4.0.pdf) ·
-[English PDF](docs/SharpToyotaDashboard-Manual-EN-1.4.0.pdf) ·
+**Handleidingen / manuals:** [Nederlands PDF](docs/SharpToyotaDashboard-Manual-1.5.0.pdf) ·
+[English PDF](docs/SharpToyotaDashboard-Manual-EN-1.5.0.pdf) ·
 [Markdown NL](docs/MANUAL.md) · [Markdown EN](docs/MANUAL-EN.md) ·
 [documentatie-index](docs/README.md)
 
@@ -93,8 +93,9 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
   env, a generated `master.key`, or the unlock screen). The same page sets battery capacity, price and
   charging efficiency.
 - **Home Assistant** — MQTT discovery for EV sensors (including kWh/100 km, charging loss, energy cost
-  and estimated full range), a **full JSON state dump** on `toyota/<vin>/state`, and input topics for
-  charger energy, ambient temperature and electricity price.
+  and estimated full range), the **outside temperature** from the weather provider or the input topic,
+  a **full JSON state dump** on `toyota/<vin>/state`, and input topics for charger energy, ambient
+  temperature and electricity price.
 - Single container on .NET 11 with a non-root app process, `/data` volume, built-in health check and
   A+ security headers.
 - Also installable as a Home Assistant app from this repository, with ingress, MQTT discovery and a
@@ -137,15 +138,15 @@ Two things people ask about:
 Docs: [Dashboard](docs/DASHBOARD.md) · [Dashboard API](docs/DASHBOARD-API.md) ·
 [Architecture](docs/DASHBOARD-ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) ·
 [Docker](docs/DOCKER.md) · [Home Assistant](docs/HOME_ASSISTANT.md) ·
-[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF (NL)](docs/SharpToyotaDashboard-Manual-1.4.0.pdf) ·
-[Manual PDF (EN)](docs/SharpToyotaDashboard-Manual-EN-1.4.0.pdf) ·
+[Troubleshooting](docs/TROUBLESHOOTING.md) · [Manual PDF (NL)](docs/SharpToyotaDashboard-Manual-1.5.0.pdf) ·
+[Manual PDF (EN)](docs/SharpToyotaDashboard-Manual-EN-1.5.0.pdf) ·
 [Spec & plan](specs/001-toyota-dashboard/spec.md)
 
 ## 📋 Table of Contents
 
 - [Dashboard](#-dashboard-ev-first-new-in-20)
-- [Manual (PDF, NL)](docs/SharpToyotaDashboard-Manual-1.4.0.pdf)
-- [Manual (PDF, EN)](docs/SharpToyotaDashboard-Manual-EN-1.4.0.pdf)
+- [Manual (PDF, NL)](docs/SharpToyotaDashboard-Manual-1.5.0.pdf)
+- [Manual (PDF, EN)](docs/SharpToyotaDashboard-Manual-EN-1.5.0.pdf)
 - [Features](#-features)
 - [Installation](#-installation)
 - [Quick Start](#-quick-start)
@@ -301,8 +302,8 @@ For a full walkthrough see **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)*
 | Document | Contents |
 |----------|----------|
 | [Documentation index](docs/README.md) | Start page for every doc |
-| [Manual (Dutch)](docs/MANUAL.md) · [PDF](docs/SharpToyotaDashboard-Manual-1.4.0.pdf) | Installatie- en gebruikershandleiding |
-| [Manual (English)](docs/MANUAL-EN.md) · [PDF](docs/SharpToyotaDashboard-Manual-EN-1.4.0.pdf) | Installation and user guide |
+| [Manual (Dutch)](docs/MANUAL.md) · [PDF](docs/SharpToyotaDashboard-Manual-1.5.0.pdf) | Installatie- en gebruikershandleiding |
+| [Manual (English)](docs/MANUAL-EN.md) · [PDF](docs/SharpToyotaDashboard-Manual-EN-1.5.0.pdf) | Installation and user guide |
 | [Dashboard](docs/DASHBOARD.md) | Pages, EV model, calculations, JSON API |
 | [Dashboard architecture](docs/DASHBOARD-ARCHITECTURE.md) | Components, data flow, schema, MQTT design |
 | [Dashboard API](docs/DASHBOARD-API.md) | HTTP endpoints and examples |
@@ -346,7 +347,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build from `master` |
-| `1.4.0` | version from the dashboard csproj |
+| `1.5.0` | version from the dashboard csproj |
 | `sha-<commit>` | immutable build of one commit |
 
 - Platforms: `linux/amd64`, `linux/arm64` (Raspberry Pi 4/5, NAS, mini-PC)

@@ -34,6 +34,7 @@ false). All discovery and state messages are **retained**; only commands are not
 | `charging_status` | sensor | — | raw status text |
 | `minutes_to_full` | sensor | `min`, `duration` | remaining charge time |
 | `climate_target` | sensor | `°C`, `temperature` | target temperature |
+| `ambient_temperature` | sensor | `°C`, `temperature`, `measurement` | newest stored outside temperature (weather probe or input topic) |
 | `location_name` | sensor | — | reverse-geocoded name from the API |
 | `locked` | binary_sensor | `lock` | `ON` = locked |
 | `climate_on` | binary_sensor | `power` | `ON` = climate running |

@@ -33,6 +33,8 @@ public static partial class HomeAssistantDiscovery
         new("sensor", "minutes_to_full", "Minutes to full", "duration", "min", "measurement"),
         new("sensor", "charging_power_kw", "Charging power", "power", "kW", "measurement"),
         new("sensor", "climate_target", "Climate target", "temperature", "°C", "measurement"),
+        // Outside temperature: written by the weather probe or the <base>/<vin>/input/ambient_temperature topic.
+        new("sensor", "ambient_temperature", "Outside temperature", "temperature", "°C", "measurement"),
         new("sensor", "location_name", "Location"),
         // EV energy accounting (derived from state of charge; see EvEnergy).
         new("sensor", "kwh_per_100km", "Consumption", null, "kWh/100 km", "measurement"),
@@ -143,11 +145,13 @@ public static partial class HomeAssistantDiscovery
     /// <param name="snapshot">The newest snapshot.</param>
     /// <param name="options">MQTT topic configuration.</param>
     /// <param name="energy">Optional EV energy summary for the analytics sensors.</param>
+    /// <param name="ambient">Optional newest outside temperature for <c>ambient_temperature</c>.</param>
     /// <returns>Topic/payload pairs; values that the snapshot does not carry are skipped.</returns>
     public static IReadOnlyList<(string Topic, string Payload)> BuildStateMessages(
         SnapshotRecord snapshot,
         MqttOptions options,
-        EnergySummary? energy = null)
+        EnergySummary? energy = null,
+        AmbientTemperatureRecord? ambient = null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(options);
@@ -173,6 +177,7 @@ public static partial class HomeAssistantDiscovery
                 ? energy.LastSessionPowerKw
                 : null));
         Add("sensor", "climate_target", Format(snapshot.ClimateTargetC));
+        Add("sensor", "ambient_temperature", Format(ambient?.TempC));
         Add("sensor", "location_name", snapshot.LocationName);
 
         Add("sensor", "kwh_per_100km", Format(energy?.KwhPer100Km));
@@ -221,13 +226,19 @@ public static partial class HomeAssistantDiscovery
 
     /// <summary>
     /// Full retained JSON dump of everything the dashboard knows about a vehicle, including the
-    /// derived energy analysis. It is the "maximum freedom" topic for Node-RED, HA templates or any
-    /// other consumer that wants more than the individual discovery sensors.
+    /// derived energy analysis and the newest outside temperature. It is the "maximum freedom" topic
+    /// for Node-RED, HA templates or any other consumer that wants more than the individual
+    /// discovery sensors.
     /// </summary>
+    /// <param name="snapshot">The newest snapshot.</param>
+    /// <param name="energy">Optional EV energy summary.</param>
+    /// <param name="vehicle">Optional vehicle metadata (display name and model).</param>
+    /// <param name="ambient">Optional newest outside temperature reading.</param>
     public static string BuildStateDump(
         SnapshotRecord snapshot,
         EnergySummary? energy,
-        VehicleRecord? vehicle = null)
+        VehicleRecord? vehicle = null,
+        AmbientTemperatureRecord? ambient = null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
@@ -276,6 +287,13 @@ public static partial class HomeAssistantDiscovery
             },
             ["raw"] = snapshot.RawJson,
         };
+
+        // Only present when a reading exists; a null would render as an explicit JSON null.
+        if (ambient is not null)
+        {
+            payload["ambientTemperatureC"] = ambient.TempC;
+            payload["ambientTemperatureUtc"] = ambient.ReportedUtc;
+        }
 
         return JsonSerializer.Serialize(payload, DumpOptions);
     }

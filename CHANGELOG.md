@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Added
 
+- **Outside temperature in Home Assistant** — the weather providers and the
+  `<base>/<vin>/input/ambient_temperature` topic now surface as a `temperature` sensor per vehicle
+  (`toyota/<vin>/sensor/ambient_temperature`, `°C`, `measurement`), built from the newest stored
+  reading. An inbound MQTT input triggers a republish within ~15 seconds instead of waiting for the
+  next sync cycle. The retained JSON dump on `toyota/<vin>/state` carries the same value as
+  `ambientTemperatureC` together with `ambientTemperatureUtc`, so templates can see how fresh the
+  reading is; both fields are omitted while no reading exists. Reading the newest row is one indexed
+  `WHERE vin = ? ORDER BY reported_utc DESC LIMIT 1` query (`ix_ambient_vin_time`).
 - **Automatic outside temperature (Open-Meteo, Bright Sky, MET Norway, OpenWeatherMap)** — the
   Settings screen now offers a provider picker instead of a single hard-wired service. Open-Meteo is
   the default; it, Bright Sky (DWD) and MET Norway need no API key, while OpenWeatherMap works with a

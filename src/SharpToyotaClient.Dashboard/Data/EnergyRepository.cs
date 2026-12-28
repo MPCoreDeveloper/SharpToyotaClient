@@ -336,6 +336,34 @@ public sealed class EnergyRepository(DashboardDatabase database)
             .ToList();
     }
 
+    /// <summary>Returns the newest ambient temperature reading for a vehicle, or <see langword="null"/>.</summary>
+    /// <remarks>
+    /// One indexed <c>WHERE vin = ? ORDER BY reported_utc DESC LIMIT 1</c> query, so the Home Assistant
+    /// bridge can publish the outside temperature without scanning the table on every sync cycle.
+    /// </remarks>
+    public async Task<AmbientTemperatureRecord?> GetLatestAmbientTemperatureAsync(
+        string vin,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await database.ReadAsync(
+            db => db.ExecuteQuery(
+                "SELECT id, vin, temp_c, reported_utc FROM ambient_temperatures " +
+                "WHERE vin = @vin ORDER BY reported_utc DESC LIMIT 1",
+                new Dictionary<string, object?>
+                {
+                    ["@vin"] = vin,
+                }),
+            cancellationToken).ConfigureAwait(false);
+
+        return rows
+            .Select(row => new AmbientTemperatureRecord(
+                Id: row.AsString("id") ?? string.Empty,
+                Vin: row.AsString("vin") ?? string.Empty,
+                TempC: row.AsDouble("temp_c") ?? 0,
+                ReportedUtc: row.AsDate("reported_utc") ?? DateTimeOffset.UtcNow))
+            .FirstOrDefault();
+    }
+
     /// <summary>Stores a manual meter reading for one session; it survives session recomputation.</summary>
     public Task SetSessionOverrideAsync(
         string sessionId,

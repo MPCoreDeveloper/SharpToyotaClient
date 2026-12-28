@@ -1,7 +1,7 @@
 ﻿# Home Assistant integration
 
 > Full install/use guide: [Dutch](MANUAL.md) / [English](MANUAL-EN.md) ·
-> [PDF NL](SharpToyotaDashboard-Manual-1.4.0.pdf) / [PDF EN](SharpToyotaDashboard-Manual-EN-1.4.0.pdf).
+> [PDF NL](SharpToyotaDashboard-Manual-1.5.0.pdf) / [PDF EN](SharpToyotaDashboard-Manual-EN-1.5.0.pdf).
 > Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
 
 The dashboard publishes **MQTT discovery** payloads, so Home Assistant creates a device per vehicle
@@ -54,6 +54,7 @@ Restart the container. The log shows `MQTT connected` and `Published N Home Assi
 | Charging status | sensor | raw Toyota status text |
 | Minutes to full | sensor | `min`, duration |
 | Climate target | sensor | `°C`, temperature |
+| Outside temperature | sensor | `°C`, temperature |
 | Location name | sensor | reverse-geocoded name from Toyota |
 | Locked | binary_sensor | lock |
 | Climate running | binary_sensor | power |
@@ -64,6 +65,11 @@ Restart the container. The log shows `MQTT connected` and `Published N Home Assi
 | Doors (lock) | lock | only with `ENABLE_REMOTE_COMMANDS=true` |
 | Climate control | switch | only with `ENABLE_REMOTE_COMMANDS=true` |
 | Refresh | button | only with `ENABLE_REMOTE_COMMANDS=true` |
+
+**Outside temperature** mirrors the newest stored reading: either the weather probe (Settings → Ambient
+temperature source, EVs only) or an inbound `<base>/<vin>/input/ambient_temperature`. It refreshes with
+every sync cycle and within ~15 seconds after an MQTT input. The value is skipped until a first reading
+exists, and `ambientTemperatureUtc` in the JSON dump tells you how old it is.
 
 ## 3. Topics
 
@@ -79,7 +85,7 @@ Restart the container. The log shows `MQTT connected` and `Published N Home Assi
 | `toyota/<vin>/switch/climate/state` | → | yes | `ON` / `OFF` |
 | `toyota/<vin>/switch/climate/set` | ← | no | `ON` / `OFF` |
 | `toyota/<vin>/button/refresh/set` | ← | no | `PRESS` |
-| `toyota/<vin>/state` | out | yes | full JSON dump (snapshot + energy summary + raw payload when stored) |
+| `toyota/<vin>/state` | out | yes | full JSON dump (snapshot + energy summary + outside temperature + raw payload when stored) |
 | `toyota/<vin>/input/charger_energy` | in | no | cumulative wallbox kWh |
 | `toyota/<vin>/input/ambient_temperature` | in | no | °C |
 | `toyota/<vin>/input/electricity_price` | in | no | €/kWh |
@@ -95,9 +101,10 @@ Publish these input topics to improve the calculations:
 - `toyota/<vin>/input/charger_energy` — cumulative kWh from your wallbox. The dashboard takes the delta
   per charging session, so charging loss becomes **measured** instead of estimated.
 - `toyota/<vin>/input/ambient_temperature` — outdoor temperature, used for the temperature/efficiency
-  breakdown on the Energy page. Without an outdoor sensor, set `WEATHER_PROVIDER=open-meteo` (or the
-  app option **Ambient temperature source**) and the dashboard fetches the air temperature itself at
-  the car's rounded position; your MQTT value still wins while it is fresh.
+  breakdown on the Energy page **and** published back as the **Outside temperature** sensor. Without an
+  outdoor sensor, set `WEATHER_PROVIDER=open-meteo` (or the app option **Ambient temperature source**)
+  and the dashboard fetches the air temperature itself at the car's rounded position; your MQTT value
+  still wins while it is fresh.
 - `toyota/<vin>/input/electricity_price` — updates the €/kWh used for cost.
 
 Example automation (replace `VIN` with the car's VIN):

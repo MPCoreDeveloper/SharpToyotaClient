@@ -33,7 +33,7 @@ environment/app values.
 | `EV_AC_EFFICIENCY` | `88` | AC efficiency (%) when no meter reading exists |
 | `EV_DC_EFFICIENCY` | `95` | DC efficiency (%) when no meter reading exists |
 | `ENERGY_LOOKBACK_DAYS` | `90` | Snapshot window for session detection (capped at 120) |
-| `WEATHER_PROVIDER` | `off` | Outside-temperature provider: `off`, `open-meteo`, `brightsky`, `met-no` or `openweathermap` |
+| `WEATHER_PROVIDER` | `off` | Outside-temperature provider: `off`, `open-meteo`, `knmi`, `brightsky`, `met-no` or `openweathermap` |
 | `WEATHER_CACHE_MINUTES` | `30` | Minimum minutes between two lookups per vehicle (5–1440) |
 | `WEATHER_LATITUDE` | unset | Fixed latitude instead of the car's live position |
 | `WEATHER_LONGITUDE` | unset | Fixed longitude instead of the car's live position |
@@ -129,7 +129,7 @@ empty unless something supplies a reading. Two kinds of source exist:
 | Source | How it arrives | Notes |
 |--------|----------------|-------|
 | Your own sensor | MQTT `toyota/<vin>/input/ambient_temperature` or `POST /api/vehicles/{vin}/energy/ambient` | Always wins while it is recent |
-| Weather provider | **Settings → Ambient temperature** (or `WEATHER_PROVIDER`) | Four providers, see below |
+| Weather provider | **Settings → Ambient temperature** (or `WEATHER_PROVIDER`) | Five providers, see below |
 
 | Provider | Key | Coverage | API key |
 |----------|-----|----------|---------|
@@ -156,6 +156,11 @@ The probe only runs for **electric** vehicles, asks at most once per `WEATHER_CA
 vehicle, and skips the request entirely when an ambient reading already exists inside that window.
 That single rule both protects the free tiers and makes your own sensor authoritative: publish a
 temperature and the probe stays quiet.
+
+Whatever stores the reading — your sensor, `POST /api/vehicles/{vin}/energy/ambient` or the probe —
+the newest value is also published to Home Assistant as the `Outside temperature` sensor
+(`toyota/<vin>/sensor/ambient_temperature`, `°C`, `temperature`) and as `ambientTemperatureC` plus
+`ambientTemperatureUtc` in the JSON dump on `toyota/<vin>/state`.
 
 Position: the probe uses the vehicle's last known coordinates, rounded to **two decimals** (~1 km)
 before they leave the host, because the models are coarser than that anyway. Set a fixed

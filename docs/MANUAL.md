@@ -234,7 +234,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Betekenis |
 |-----|-----------|
 | `latest` | nieuwste build van `master` |
-| `1.4.0` | versie uit de dashboard-csproj |
+| `1.5.0` | versie uit de dashboard-csproj |
 | `sha-<commit>` | onveranderlijke build van één commit |
 
 De multi-arch index (amd64 + arm64) heeft digest
@@ -312,7 +312,7 @@ Open daarna <http://localhost:8080>.
 1. Home Assistant → **Settings → Apps → Install app → ⋮ → Repositories** (oudere releases:
    **Settings → Add-ons → Add-on store → ⋮ → Repositories**).
 2. Voeg de repository-URL toe: `https://github.com/MPCoreDeveloper/SharpToyotaClient`.
-3. Installeer **Sharp Toyota Dashboard** (versie 1.4.0 of nieuwer).
+3. Installeer **Sharp Toyota Dashboard** (versie 1.5.0 of nieuwer).
 4. Vul op het tabblad **Configuration** je Toyota-account, databasewachtwoord en optioneel MQTT in
    (`mqtt_host: core-mosquitto` voor de Mosquitto-app).
 5. Start de app en klik **Open Web UI**. Zet **Show in sidebar** aan voor een vaste vermelding.
@@ -657,7 +657,8 @@ weersensor op `toyota/<vin>/input/ambient_temperature` om hem te vullen, of kies
 gratis, wereldwijd en zonder API-sleutel — **KNMI** met het Nederlandse 10-minutennetwerk,
 **Bright Sky (DWD)**, dat alleen Duitsland dekt, en **OpenWeatherMap**. KNMI en OpenWeatherMap vragen
 een gratis sleutel; die wordt per provider versleuteld in de database bewaard. De keuze in het scherm
-wint van `WEATHER_PROVIDER` en werkt binnen vijf minuten zonder herstart.
+wint van `WEATHER_PROVIDER` en werkt binnen vijf minuten zonder herstart. De nieuwste meting verschijnt
+ook in Home Assistant als sensor **Outside temperature** (`toyota/<vin>/sensor/ambient_temperature`).
 
 De dashboard-App haalt de luchttemperatuur op bij de laatste positie van de auto, afgerond op twee
 decimalen (~1 km); met een vaste breedte- en lengtegraad gebruik je je huis en verlaat de autolocatie
@@ -822,6 +823,7 @@ input-topics.
 | Minutes to full | sensor | `min`, duration |
 | Charging power | sensor | `kW`, power (alleen tijdens een open sessie) |
 | Climate target | sensor | `°C`, temperature |
+| Outside temperature | sensor | `°C`, temperature (weerprovider of MQTT-input) |
 | Location name | sensor | reverse-geocoded naam |
 | Consumption | sensor | `kWh/100 km` (30 dagen) |
 | Charging loss | sensor | `%` (30 dagen) |
@@ -1179,7 +1181,7 @@ Alleen voor ontwikkeling: `TOYOTA_CREDENTIALS_DIR` wijst naar een map met
 | `mqtt_username` / `mqtt_password` | str/password | leeg |
 | `mqtt_discovery_prefix` | str | `homeassistant` |
 
-De appversie is `1.4.0`; de UI loopt via Home Assistant ingress. Gebruik
+De appversie is `1.5.0`; de UI loopt via Home Assistant ingress. Gebruik
 `mqtt_host: core-mosquitto` voor de Mosquitto-app. De optionele `8080/tcp`-poort staat standaard uit;
 stel `dashboard_password` in voordat je directe toegang inschakelt.
 
@@ -1272,7 +1274,7 @@ snapshots en ritten blijven behouden. Maak vóór een grote sprong altijd een ba
 De gepubliceerde image heeft tags:
 
 - `latest` — nieuwste `master`;
-- `1.4.0` — versie;
+- `1.5.0` — versie;
 - `sha-<commit>` — reproduceerbaar.
 
 Voor productie kun je het beste een versie-tag of digest gebruiken in plaats van `latest`.

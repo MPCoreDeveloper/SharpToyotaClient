@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Outside temperature from the weather providers (Open-Meteo, KNMI, Bright Sky, MET Norway,
+  OpenWeatherMap) and from `toyota/<vin>/input/ambient_temperature`, published as a Home Assistant
+  temperature sensor and in the JSON state dump as `ambientTemperatureC` / `ambientTemperatureUtc`.
+- Automatic outside temperature in the dashboard itself, with a per-provider API-key store.
+
 ## 1.4.0
 
 - Responsive cockpit UI with sticky desktop sidebar and mobile drawer.
