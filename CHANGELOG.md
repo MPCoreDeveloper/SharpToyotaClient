@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   defects we reproduced and reported upstream
   ([SharpCoreDB#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056)).
 
+### Fixed
+
+- The master-key unlock path no longer reports a raw engine exception when the password does not match
+  the file; it returns to the unlock page with the *wrong password* message.
+
 ## [1.7.0] - 2026-12-28
 
 ### Added
