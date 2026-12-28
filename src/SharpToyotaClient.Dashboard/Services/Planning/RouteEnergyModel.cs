@@ -173,6 +173,7 @@ public static class RouteEnergyModel
         var travelled = 0d;
         var legSize = Math.Max(5, Math.Ceiling(path.DistanceKm / 10));
         var legs = new List<RoutePlanLeg>();
+        var steps = new List<RouteEnergySegment>(path.Segments.Count);
         LegAccumulator? leg = null;
         var warnings = new List<PlanWarning>();
         var breachedAt = double.NaN;
@@ -204,6 +205,11 @@ public static class RouteEnergyModel
             var socStart = soc;
             soc = Math.Max(0, soc - ((segmentKwh / capacity) * 100));
             energy += segmentKwh;
+            steps.Add(new RouteEnergySegment(
+                Math.Round(travelled, 3),
+                Math.Round(travelled + segment.DistanceKm, 3),
+                segmentKwh,
+                segment.DurationMinutes));
             travelled += segment.DistanceKm;
 
             if (double.IsNaN(breachedAt) && soc < reserveSocPercent)
@@ -231,7 +237,13 @@ public static class RouteEnergyModel
             ? "measured"
             : speedAnchors.Count >= 2 ? "mixed" : "estimated_from_reference";
 
-        return new RouteEnergyOutcome(Math.Round(energy, 2), Math.Round(soc, 1), legs, warnings, quality);
+        return new RouteEnergyOutcome(
+            Math.Round(energy, 2),
+            Math.Round(soc, 1),
+            legs,
+            steps,
+            warnings,
+            quality);
     }
 
     private static void AddWarnings(

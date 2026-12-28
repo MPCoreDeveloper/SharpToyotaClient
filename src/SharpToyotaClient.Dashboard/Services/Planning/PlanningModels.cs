@@ -153,6 +153,38 @@ public sealed record RoutePlanLeg(
 /// <param name="Message">Human readable explanation.</param>
 public sealed record PlanWarning(string Code, string Message);
 
+/// <summary>Energy and time of one simulation step, used by the charging planner.</summary>
+/// <param name="FromKm">Offset where the step starts.</param>
+/// <param name="ToKm">Offset where the step ends.</param>
+/// <param name="EnergyKwh">Energy predicted for the step.</param>
+/// <param name="Minutes">Driving time of the step.</param>
+public sealed record RouteEnergySegment(double FromKm, double ToKm, double EnergyKwh, double Minutes);
+
+/// <summary>One charging stop in a plan.</summary>
+/// <param name="Index">1-based order along the route.</param>
+/// <param name="Name">Station name.</param>
+/// <param name="Km">Offset along the route.</param>
+/// <param name="Latitude">Latitude of the station.</param>
+/// <param name="Longitude">Longitude of the station.</param>
+/// <param name="PowerKw">Power used for the estimate (station capped by the car).</param>
+/// <param name="IsDc">True for a DC fast charger.</param>
+/// <param name="ArrivalSocPercent">State of charge when arriving.</param>
+/// <param name="DepartureSocPercent">State of charge when leaving.</param>
+/// <param name="Minutes">Charging time.</param>
+/// <param name="Source">Data source of the station.</param>
+public sealed record RouteChargeStop(
+    int Index,
+    string Name,
+    double Km,
+    double Latitude,
+    double Longitude,
+    double PowerKw,
+    bool IsDc,
+    double ArrivalSocPercent,
+    double DepartureSocPercent,
+    double Minutes,
+    string Source);
+
 /// <summary>The answer of <c>POST /api/vehicles/{vin}/plan</c>.</summary>
 /// <param name="Vin">Vehicle the plan belongs to.</param>
 /// <param name="Profile">EV profile used, when one is configured.</param>
@@ -170,6 +202,10 @@ public sealed record PlanWarning(string Code, string Message);
 /// <param name="Weather"><c>forecast</c>, <c>unavailable</c> or <c>beyond_horizon</c>.</param>
 /// <param name="Elevation"><c>provider</c> or <c>unavailable</c>.</param>
 /// <param name="Legs">Per-bucket breakdown for a chart or table.</param>
+/// <param name="Geometry">Downsampled route geometry for a map (no more than ~200 points).</param>
+/// <param name="Stops">Charging stops that make the trip feasible; empty when none are needed.</param>
+/// <param name="ChargingMinutes">Total charging time of the plan.</param>
+/// <param name="TotalMinutes">Driving time plus charging time.</param>
 /// <param name="Warnings">Everything the driver should know before leaving.</param>
 /// <param name="AsOfUtc">When the plan was calculated.</param>
 public sealed record RoutePlan(
@@ -189,6 +225,10 @@ public sealed record RoutePlan(
     string Weather,
     string Elevation,
     IReadOnlyList<RoutePlanLeg> Legs,
+    IReadOnlyList<GeoPoint> Geometry,
+    IReadOnlyList<RouteChargeStop> Stops,
+    double ChargingMinutes,
+    double TotalMinutes,
     IReadOnlyList<PlanWarning> Warnings,
     DateTimeOffset AsOfUtc);
 
@@ -196,12 +236,14 @@ public sealed record RoutePlan(
 /// <param name="EnergyKwh">Total predicted energy.</param>
 /// <param name="ArrivalSocPercent">State of charge on arrival (may be clamped at zero).</param>
 /// <param name="Legs">Per-bucket breakdown.</param>
+/// <param name="Segments">Per-step energy and time, input for the charging planner.</param>
 /// <param name="Warnings">Model-level remarks.</param>
 /// <param name="Quality"><c>measured</c>, <c>mixed</c> or <c>estimated_from_reference</c>.</param>
 public sealed record RouteEnergyOutcome(
     double EnergyKwh,
     double ArrivalSocPercent,
     IReadOnlyList<RoutePlanLeg> Legs,
+    IReadOnlyList<RouteEnergySegment> Segments,
     IReadOnlyList<PlanWarning> Warnings,
     string Quality);
 

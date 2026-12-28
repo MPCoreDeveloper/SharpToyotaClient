@@ -9,6 +9,7 @@ using SharpToyotaClient.Dashboard.Data;
 using SharpToyotaClient.Dashboard.Localization;
 using SharpToyotaClient.Dashboard.Services;
 using SharpToyotaClient.Dashboard.Services.HomeAssistant;
+using SharpToyotaClient.Dashboard.Services.Planning;
 
 namespace SharpToyotaClient.Dashboard.Tests;
 
@@ -34,6 +35,20 @@ public sealed class PageRenderTests
         Assert.Contains("Avg consumption", html, StringComparison.Ordinal);
         Assert.Contains("52.09, 5.12", html, StringComparison.Ordinal);
         Assert.Contains("kWh/100 km", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Planner_page_renders_the_form_and_the_range_language()
+    {
+        await using var db = new TestDatabase();
+        await SeedAsync(db);
+
+        var html = await RenderAsync<Planner>(db);
+
+        Assert.Contains("Will it make it?", html, StringComparison.Ordinal);
+        Assert.Contains("Use car position", html, StringComparison.Ordinal);
+        Assert.Contains("Start SOC", html, StringComparison.Ordinal);
+        Assert.Contains("Reserve", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -210,6 +225,15 @@ public sealed class PageRenderTests
         services.AddSingleton<MqttConnection>();
         services.AddSingleton<CredentialStore>();
         services.AddSingleton(new DashboardLocalizer("en"));
+
+        // Route planner dependencies for the planner page test.
+        var planningOptions = Microsoft.Extensions.Options.Options.Create(new PlanningOptions());
+        services.AddSingleton(planningOptions);
+        services.AddSingleton<IRouteProvider>(new BRouterRouteProvider(new HttpClient(), planningOptions));
+        services.AddSingleton<RoutingProviderRegistry>();
+        services.AddSingleton<IRouteWeatherSource>(new OpenMeteoRouteWeather(new HttpClient(), planningOptions));
+        services.AddSingleton<IChargePointSource>(new CompositeChargePointSource([]));
+        services.AddSingleton<RoutePlannerService>();
 
         await using var provider = services.BuildServiceProvider();
         await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());

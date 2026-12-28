@@ -93,7 +93,14 @@ curl -X POST http://localhost:8080/api/vehicles/VIN/plan \
 - Elevation comes from the routing provider; the climb term is `m·g·Δh` and only part of the descent
   is recuperated.
 - `feasible` compares `arrivalSocPercent` with `reserveSocPercent`; a breach also appears in
-  `warnings` with the kilometre where it happens. Charging stops are phase 2 of spec 003.
+  `warnings` with the kilometre where it happens.
+- **Charging stops**: when the route does not fit on the start charge, the planner looks for stations
+  within `PLANNING_CORRIDOR_KM` of the route (OpenStreetMap/Overpass, keyless, plus Open Charge Map
+  when `OPENCHARGEMAP_API_KEY` is set), prefers DC at or above `PLANNING_MIN_DC_KW`, drives as far as
+  the reserve allows and charges only enough to reach the farthest station after it. Each stop reports
+  name, km, power, arrival and departure SOC and the minutes from the vehicle's **own** measured
+  charging curve (a standard taper is used and labelled while no DC session exists). `chargingMinutes`
+  and `totalMinutes` include the stops, and `stops[]` is empty when no charging is needed.
 - Errors: `invalid_request`, `not_an_ev`, `planning_disabled` (400), `not_found` (404),
   `routing_unavailable` (502), and `423 locked` like every other API call while the database is
   locked.

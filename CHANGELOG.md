@@ -7,20 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-28
+
 ### Added
 
-- **EV route planner, phase 1 (spec 003)** — `POST /api/vehicles/{vin}/plan` predicts whether one
-  vehicle can drive an origin/destination route and under which conditions. The route comes from
-  BRouter (keyless default) or OpenRouteService (`ROUTING_API_KEY`), with the elevation profile and
-  per-way speed limits that BRouter reports; Open-Meteo supplies the hourly temperature and wind at
-  the estimated passing time of about eight points along the route. The energy model uses the
-  vehicle's own measured speed and temperature buckets as the empirical base and applies wind,
-  elevation (with partial recuperation), climate and auxiliary power as increments, then walks the
-  state of charge and reports the arrival SOC, the reserve test, a per-leg breakdown and warnings.
-  `GET /api/planning/providers` reports which provider is usable. Routes are cached in memory
-  (`PLANNING_CACHE_MINUTES`), nothing is persisted, and every parser and calculation is covered by
-  offline tests (51 new tests). Charging stops, the planner page and self-calibration are phases 2-4
-  in `specs/003-route-planner/`.
+- **Route and range planner** (spec 003, phases 1-3) — a new **Planner** page and
+  `POST /api/vehicles/{vin}/plan` answer "does this car make the trip, and under which conditions?"
+  for an origin, a destination and up to five waypoints:
+  - the route comes from **BRouter** (keyless default, with elevation and per-way speed limits) or
+    **OpenRouteService** (`ROUTING_API_KEY`); routes are cached in memory for `PLANNING_CACHE_MINUTES`;
+  - **Open-Meteo** supplies the forecast temperature and wind at the estimated passing time of about
+    eight points along the route, so headwind and cold are part of the answer;
+  - the energy model uses the vehicle's **own measured speed and temperature buckets** as the
+    empirical base and applies wind, elevation (with partial recuperation), climate and auxiliary
+    power as increments, then walks the state of charge per leg and labels the quality
+    (`measured` / `mixed` / `estimated_from_reference`);
+  - when the trip does not fit, **DC charging stops** are planned from OpenStreetMap/Overpass
+    (keyless) and optionally Open Charge Map (`OPENCHARGEMAP_API_KEY`), within
+    `PLANNING_CORRIDOR_KM` of the route and at or above `PLANNING_MIN_DC_KW`; the time per stop comes
+    from the vehicle's **own measured charging curve**, so the taper is included;
+  - the page shows the verdict, the SOC curve with the reserve line, the per-leg table with headwind,
+    the charging table, warnings and the route on the existing OSM map, in all five UI languages;
+  - `GET /api/planning/providers` reports which provider is usable; nothing is persisted and no
+    background polling is added.
+- **Tests** — 56 planner tests in total (model math, both routing parsers, both charging-station
+  parsers, the charging curve, the stop planner, request validation, an end-to-end service run on a
+  700 km route with fake providers and a page render test). No test needs the network.
+
+### Changed
+
+- `RoutePlan` carries `geometry` (downsampled), `stops`, `chargingMinutes` and `totalMinutes`; the
+  bare `arrivalSocPercent` now reflects the stops.
 
 ## [1.5.0] - 2026-12-28
 

@@ -4,8 +4,8 @@ A self-hosted web UI for the Toyota Connected Services API, built on the `SharpT
 in this repository. Inspired by [myvehicle-dashboard-for-toyota](https://github.com/stone17/myvehicle-dashboard-for-toyota),
 implemented in modern C# instead of Python.
 
-> **Documentation map:** [manual PDF (NL)](SharpToyotaDashboard-Manual-1.5.0.pdf) ·
-> [manual PDF (EN)](SharpToyotaDashboard-Manual-EN-1.5.0.pdf) ·
+> **Documentation map:** [manual PDF (NL)](SharpToyotaDashboard-Manual-1.6.0.pdf) ·
+> [manual PDF (EN)](SharpToyotaDashboard-Manual-EN-1.6.0.pdf) ·
 > [Dutch manual](MANUAL.md) · [English manual](MANUAL-EN.md) · [architecture](DASHBOARD-ARCHITECTURE.md) ·
 > [HTTP API](DASHBOARD-API.md) · [configuration](CONFIGURATION.md) ·
 > [troubleshooting](TROUBLESHOOTING.md) · [development](DEVELOPMENT.md)
@@ -66,6 +66,12 @@ Charging stops (DC on long trips), the planner page and self-calibration are pha
 - **Trips** (`/trips`) — date filter, totals, table with route links, CSV download and a route map:
   pick "Map" on a row to draw the stored GPS track over OpenStreetMap tiles, with start/end markers,
   the track length and the required OSM attribution.
+- **Planner** (`/planner`) — range plan for a planned trip: pick the car, enter coordinates (or take
+  the car's current position), a departure time, the start SOC, the reserve and whether climate runs.
+  The page shows distance, energy, arrival SOC, the reserve verdict, the charging stops with their
+  power and minutes, per-leg details with headwind, the SOC curve with the reserve line and the route
+  on the OSM map. The estimate uses this car's measured speed and temperature buckets plus the
+  forecast wind and the elevation profile; warnings say when a part of the input is missing.
 - **Statistics** (`/statistics`) — daily range trend, weekly trip totals, a service reminder estimated
   from the odometer trend (`SERVICE_INTERVAL_KM`, default 15 000 km) and recurring routes: trips whose
   start and end points lie within 500 m of each other, compared by distance, duration and consumption.

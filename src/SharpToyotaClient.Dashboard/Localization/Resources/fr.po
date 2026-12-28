@@ -1269,3 +1269,171 @@ msgstr "Clé API supprimée."
 
 msgid "settings.providerKnmi"
 msgstr "KNMI — Pays-Bas, clé API gratuite requise"
+
+msgid "nav.planner"
+msgstr "Planificateur"
+
+msgid "planner.pageTitle"
+msgstr "Planificateur"
+
+msgid "planner.eyebrow"
+msgstr "Plan d'itinéraire"
+
+msgid "planner.heading"
+msgstr "Est-ce que ça passe ?"
+
+msgid "planner.intro"
+msgstr "Plan d'autonomie pour une voiture : itinéraire avec relief, vent et température prévus, et la consommation réellement mesurée."
+
+msgid "planner.origin"
+msgstr "Départ"
+
+msgid "planner.destination"
+msgstr "Destination"
+
+msgid "planner.useCarPosition"
+msgstr "Position du véhicule"
+
+msgid "planner.noPosition"
+msgstr "Pas de position récente pour ce véhicule."
+
+msgid "planner.departure"
+msgstr "Départ"
+
+msgid "planner.startSoc"
+msgstr "SOC au départ (%)"
+
+msgid "planner.reserve"
+msgstr "Réserve (%)"
+
+msgid "planner.climate"
+msgstr "Climatisation"
+
+msgid "planner.plan"
+msgstr "Calculer"
+
+msgid "planner.planning"
+msgstr "Calcul…"
+
+msgid "planner.needsCoordinates"
+msgstr "Indiquez un départ et une destination."
+
+msgid "planner.notElectric"
+msgstr "Ce véhicule n'est pas électrique."
+
+msgid "planner.distance"
+msgstr "Distance"
+
+msgid "planner.energy"
+msgstr "Énergie"
+
+msgid "planner.consumption"
+msgstr "Consommation"
+
+msgid "planner.arrival"
+msgstr "SOC à l'arrivée"
+
+msgid "planner.feasible"
+msgstr "Faisable avec réserve"
+
+msgid "planner.infeasible"
+msgstr "Ne passe pas"
+
+msgid "planner.stops"
+msgstr "Arrêts recharge"
+
+msgid "planner.chargingTime"
+msgstr "Temps de charge"
+
+msgid "planner.totalTime"
+msgstr "Durée totale"
+
+msgid "planner.noStops"
+msgstr "Aucune recharge nécessaire pour ce trajet."
+
+msgid "planner.warnings"
+msgstr "Avertissements"
+
+msgid "planner.legs"
+msgstr "Par tronçon"
+
+msgid "planner.legKm"
+msgstr "km"
+
+msgid "planner.speed"
+msgstr "Vitesse"
+
+msgid "planner.headwind"
+msgstr "Vent de face"
+
+msgid "planner.stopAt"
+msgstr "Lieu"
+
+msgid "planner.stopPower"
+msgstr "Puissance"
+
+msgid "planner.stopSoc"
+msgstr "SOC"
+
+msgid "planner.stopMinutes"
+msgstr "Temps"
+
+msgid "planner.mapAria"
+msgstr "Itinéraire sur la carte"
+
+msgid "planner.socAria"
+msgstr "État de charge le long du trajet"
+
+msgid "planner.quality"
+msgstr "Modèle"
+
+msgid "planner.reserveHint"
+msgstr "Départ {0}, réserve {1}"
+
+msgid "warn.reserve_breached"
+msgstr "La réserve est atteinte avant l'arrivée."
+
+msgid "warn.strong_headwind"
+msgstr "Fort vent de face prévu sur cet itinéraire."
+
+msgid "warn.high_speed"
+msgstr "L'itinéraire comprend des tronçons à plus de 130 km/h."
+
+msgid "warn.elevation_unavailable"
+msgstr "Pas de profil altimétrique ; les montées ne sont pas comptées."
+
+msgid "warn.estimated_from_reference"
+msgstr "Pas assez de trajets mesurés ; la référence du profil est utilisée."
+
+msgid "warn.temperature_from_curve"
+msgstr "Pas encore de tranches de température mesurées ; une courbe standard est utilisée."
+
+msgid "warn.weather_unavailable"
+msgstr "Les prévisions ne sont pas disponibles ; vent et température ne sont pas pris en compte."
+
+msgid "warn.weather_beyond_horizon"
+msgstr "Le départ dépasse l'horizon de prévision ; aucune météo prise en compte."
+
+msgid "warn.charging_unavailable"
+msgstr "Aucune source de bornes disponible ; les arrêts n'ont pas pu être planifiés."
+
+msgid "warn.no_chargers_found"
+msgstr "Aucune borne trouvée près de cet itinéraire."
+
+msgid "warn.charging_gap"
+msgstr "Aucune borne atteignable avant d'épuiser la réserve."
+
+msgid "warn.ac_charging"
+msgstr "Seule une recharge AC était accessible ici ; l'arrêt dure beaucoup plus longtemps."
+
+msgid "warn.charging_to_full"
+msgstr "Un arrêt charge jusqu'à la limite de taper car le tronçon suivant est long."
+
+msgid "warn.charging_not_needed"
+msgstr "Un arrêt a été trouvé mais n'était pas nécessaire."
+
+msgid "warn.stops_capped"
+msgstr "Le plan s'est arrêté au nombre maximal d'arrêts."
+
+msgid "warn.charging_curve_default"
+msgstr "Pas encore de session DC mesurée ; un taper standard est utilisé pour le temps de charge."

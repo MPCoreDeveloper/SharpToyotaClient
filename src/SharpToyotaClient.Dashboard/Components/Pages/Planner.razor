@@ -1,0 +1,391 @@
+@page "/planner"
+@inject VehicleRepository Vehicles
+@inject SnapshotRepository Snapshots
+@inject RoutePlannerService RoutePlanner
+@inject IOptions<DashboardOptions> Settings
+
+<PageTitle>@L["planner.pageTitle"]</PageTitle>
+
+<div class="page-head">
+    <div>
+        <div class="eyebrow">@L["planner.eyebrow"]</div>
+        <h1>@L["planner.heading"]</h1>
+        <p class="muted">@L["planner.intro"]</p>
+    </div>
+</div>
+
+@if (_error is not null)
+{
+    <div class="alert error" role="alert">@_error</div>
+}
+
+<div class="card">
+    @if (_vehicles.Count == 0)
+    {
+        <p class="muted">@L["common.noVehicles"]</p>
+    }
+    else
+    {
+        <div class="filters">
+            <div class="field">
+                <label for="planner-vehicle">@L["common.vehicle"]</label>
+                <select id="planner-vehicle" @bind="_vin">
+                    @foreach (var vehicle in _vehicles)
+                    {
+                        <option value="@vehicle.Vin">@vehicle.DisplayName (@vehicle.Vin)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="planner-departure">@L["planner.departure"]</label>
+                <input id="planner-departure" type="datetime-local" @bind="_departure" />
+            </div>
+            <div class="field">
+                <label for="planner-soc">@L["planner.startSoc"]</label>
+                <input id="planner-soc" type="number" min="0" max="100" step="1" @bind="_startSoc" />
+            </div>
+            <div class="field">
+                <label for="planner-reserve">@L["planner.reserve"]</label>
+                <input id="planner-reserve" type="number" min="0" max="50" step="1" @bind="_reserve" />
+            </div>
+            <div class="field">
+                <label for="planner-climate">@L["planner.climate"]</label>
+                <input id="planner-climate" type="checkbox" @bind="_climate" />
+            </div>
+        </div>
+
+        <div class="grid grid-2 mb-1">
+            <div class="field">
+                <label>@L["planner.origin"]</label>
+                <div class="button-row">
+                    <input type="number" step="0.00001" aria-label="@L["planner.origin"]" @bind="_originLat" />
+                    <input type="number" step="0.00001" aria-label="@L["planner.origin"]" @bind="_originLon" />
+                    <button class="button ghost" type="button" @onclick="UseCarPositionAsync">@L["planner.useCarPosition"]</button>
+                </div>
+            </div>
+            <div class="field">
+                <label>@L["planner.destination"]</label>
+                <div class="button-row">
+                    <input type="number" step="0.00001" aria-label="@L["planner.destination"]" @bind="_destinationLat" />
+                    <input type="number" step="0.00001" aria-label="@L["planner.destination"]" @bind="_destinationLon" />
+                </div>
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button class="button" type="button" @onclick="PlanAsync" disabled="@_busy">
+                @(_busy ? L["planner.planning"] : L["planner.plan"])
+            </button>
+        </div>
+    }
+</div>
+
+@if (_plan is { } plan)
+{
+    <div class="grid grid-4 mb-1">
+        <div class="metric"><span>@L["planner.distance"]</span><span>@Km(plan.DistanceKm)</span></div>
+        <div class="metric"><span>@L["planner.energy"]</span><span>@Kwh(plan.EnergyKwh)</span></div>
+        <div class="metric"><span>@L["planner.consumption"]</span><span>@Kwh100(plan.ConsumptionKwhPer100Km)</span></div>
+        <div class="metric"><span>@L["planner.arrival"]</span><span>@Pct(plan.ArrivalSocPercent)</span></div>
+        <div class="metric"><span>@L["planner.stops"]</span><span>@plan.Stops.Count</span></div>
+        <div class="metric"><span>@L["planner.chargingTime"]</span><span>@Duration(plan.ChargingMinutes)</span></div>
+        <div class="metric"><span>@L["planner.totalTime"]</span><span>@Duration(plan.TotalMinutes)</span></div>
+        <div class="metric"><span>@L["planner.quality"]</span><span>@plan.Quality (@plan.Provider)</span></div>
+    </div>
+
+    <p>
+        <span class="badge @(plan.Feasible ? "ok" : "error")">
+            @(plan.Feasible ? L["planner.feasible"] : L["planner.infeasible"])
+        </span>
+        <span class="muted">@L.Format("planner.reserveHint", Pct(plan.StartSocPercent), Pct(plan.ReserveSocPercent))</span>
+    </p>
+
+    @if (plan.Warnings.Count > 0)
+    {
+        <div class="card">
+            <h2>@L["planner.warnings"]</h2>
+            <ul>
+                @foreach (var warning in plan.Warnings)
+                {
+                    <li>@WarningText(warning)</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="grid grid-2">
+        @if (_map is not null)
+        {
+            <div class="card">
+                <svg viewBox="@ViewBox" role="img" aria-label="@L["planner.mapAria"]">
+                    @if (Settings.Value.MapTiles)
+                    {
+                        @foreach (var tile in _map.Tiles)
+                        {
+                            <image href="@tile.Url" x="@Coordinate(tile.X)" y="@Coordinate(tile.Y)"
+                                   width="@tile.Size" height="@tile.Size" />
+                        }
+                    }
+                    <path class="route" d="@_map.Path" />
+                    <circle class="start" cx="@Coordinate(_map.Start.X)" cy="@Coordinate(_map.Start.Y)" r="5" />
+                    <circle class="end" cx="@Coordinate(_map.End.X)" cy="@Coordinate(_map.End.Y)" r="5" />
+                </svg>
+            </div>
+        }
+        <div class="card">
+            <h2>@L["planner.arrival"]</h2>
+            <svg viewBox="0 0 320 130" role="img" aria-label="@L["planner.socAria"]">
+                <polyline class="soc-line" points="@SocPolyline(plan)" />
+                <line class="reserve-line" x1="10" y1="@SocY(plan.ReserveSocPercent)" x2="310" y2="@SocY(plan.ReserveSocPercent)" />
+                @foreach (var stop in plan.Stops)
+                {
+                    <circle class="charge-stop" cx="@SocX(stop.Km, plan)" cy="@SocY(stop.DepartureSocPercent)" r="4" />
+                }
+            </svg>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>@L["planner.legs"]</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>@L["planner.legKm"]</th>
+                        <th>@L["planner.speed"]</th>
+                        <th>@L["planner.energy"]</th>
+                        <th>@L["planner.arrival"]</th>
+                        <th>@L["planner.headwind"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var leg in plan.Legs)
+                    {
+                        <tr>
+                            <td>@leg.FromKm.ToString("0.#", CultureInfo.InvariantCulture)–@leg.ToKm.ToString("0.#", CultureInfo.InvariantCulture)</td>
+                            <td>@Km(leg.AvgSpeedKmh)</td>
+                            <td>@Kwh(leg.EnergyKwh)</td>
+                            <td>@Pct(leg.SocEnd)</td>
+                            <td>@Headwind(leg.HeadwindKmh)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (plan.Stops.Count > 0)
+    {
+        <div class="card">
+            <h2>@L["planner.stops"]</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>@L["planner.stopAt"]</th>
+                            <th>@L["planner.stopPower"]</th>
+                            <th>@L["planner.stopSoc"]</th>
+                            <th>@L["planner.stopMinutes"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var stop in plan.Stops)
+                        {
+                            <tr>
+                                <td>@stop.Name (@Km(stop.Km))</td>
+                                <td>@Power(stop.PowerKw, stop.IsDc)</td>
+                                <td>@Pct(stop.ArrivalSocPercent) → @Pct(stop.DepartureSocPercent)</td>
+                                <td>@Duration(stop.Minutes)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="muted">@L["planner.noStops"]</p>
+    }
+}
+
+
+@code {
+    private IReadOnlyList<VehicleRecord> _vehicles = [];
+    private string? _vin;
+    private double? _originLat;
+    private double? _originLon;
+    private double? _destinationLat;
+    private double? _destinationLon;
+    private DateTime _departure = DateTime.Now.AddHours(1);
+    private double? _startSoc = 80;
+    private double? _reserve = 10;
+    private bool _climate;
+    private RoutePlan? _plan;
+    private MapView? _map;
+    private string? _error;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _vehicles = await Vehicles.GetAllAsync();
+        _vin = _vehicles.FirstOrDefault(vehicle => vehicle.IsElectric)?.Vin ?? _vehicles.FirstOrDefault()?.Vin;
+    }
+
+    private async Task UseCarPositionAsync()
+    {
+        _error = null;
+        if (_vin is null)
+        {
+            return;
+        }
+
+        var snapshot = await Snapshots.GetLatestAsync(_vin);
+        if (snapshot?.Latitude is { } latitude && snapshot.Longitude is { } longitude)
+        {
+            _originLat = Math.Round(latitude, 5);
+            _originLon = Math.Round(longitude, 5);
+            return;
+        }
+
+        _error = L["planner.noPosition"];
+    }
+
+    private async Task PlanAsync()
+    {
+        _error = null;
+        _plan = null;
+        _map = null;
+
+        var vehicle = _vehicles.FirstOrDefault(candidate => candidate.Vin == _vin);
+        if (vehicle is null)
+        {
+            _error = L["common.noVehicles"];
+            return;
+        }
+
+        if (!vehicle.IsElectric)
+        {
+            _error = L["planner.notElectric"];
+            return;
+        }
+
+        if (_originLat is not { } latitude1 || _originLon is not { } longitude1 ||
+            _destinationLat is not { } latitude2 || _destinationLon is not { } longitude2)
+        {
+            _error = L["planner.needsCoordinates"];
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var request = new RoutePlanRequest(
+                Origin: new GeoPoint(latitude1, longitude1),
+                Destination: new GeoPoint(latitude2, longitude2),
+                DepartureUtc: new DateTimeOffset(DateTime.SpecifyKind(_departure, DateTimeKind.Local)),
+                StartSocPercent: _startSoc,
+                ReserveSocPercent: _reserve,
+                ClimateOn: _climate);
+
+            _plan = await RoutePlanner.PlanAsync(vehicle, request);
+            _map = TileMap.Create(
+                _plan.Geometry.Select(point => (point.Latitude, point.Longitude)).ToList(),
+                width: 640,
+                height: 360);
+        }
+        catch (PlanningException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (RoutingException ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private string ViewBox => _map is null
+        ? "0 0 640 360"
+        : string.Create(
+            CultureInfo.InvariantCulture,
+            $"0 0 {_map.Width:0} {_map.Height:0}");
+
+    private static string Coordinate(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private string Km(double? value) =>
+        value is null ? L["common.notAvailable"] : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} km";
+
+    private string Kwh(double? value) =>
+        value is null ? L["common.notAvailable"] : $"{value.Value.ToString("0.##", CultureInfo.InvariantCulture)} kWh";
+
+    private string Kwh100(double? value) =>
+        value is null ? L["common.notAvailable"] : $"{value.Value.ToString("0.#", CultureInfo.InvariantCulture)} kWh/100 km";
+
+    private static string Pct(double value) =>
+        $"{value.ToString("0.#", CultureInfo.InvariantCulture)}%";
+
+    private string Duration(double minutes)
+    {
+        if (minutes <= 0)
+        {
+            return L["common.notAvailable"];
+        }
+
+        var whole = (int)Math.Round(minutes);
+        return whole >= 60
+            ? $"{whole / 60} h {whole % 60:00} min"
+            : $"{whole} min";
+    }
+
+    private string Power(double powerKw, bool isDc) =>
+        $"{powerKw.ToString("0.#", CultureInfo.InvariantCulture)} kW {(isDc ? "DC" : "AC")}";
+
+    private string Headwind(double? kmh) =>
+        kmh is null
+            ? L["common.notAvailable"]
+            : $"{(kmh.Value >= 0 ? "+" : "−")}{Math.Abs(kmh.Value).ToString("0", CultureInfo.InvariantCulture)} km/h";
+
+    private string WarningText(PlanWarning warning)
+    {
+        var translation = L[$"warn.{warning.Code}"];
+        return string.Equals(translation, $"warn.{warning.Code}", StringComparison.Ordinal)
+            ? warning.Message
+            : translation;
+    }
+
+    private static double SocX(double km, RoutePlan plan) =>
+        plan.DistanceKm <= 0 ? 10 : 10 + (km / plan.DistanceKm * 300);
+
+    private static double SocY(double soc) =>
+        120 - (Math.Clamp(soc, 0, 100) * 1.0);
+
+    private static string SocPolyline(RoutePlan plan)
+    {
+        if (plan.Legs.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var points = new List<string>(plan.Legs.Count + 1)
+        {
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"{SocX(plan.Legs[0].FromKm, plan):0.#},{SocY(plan.Legs[0].SocStart):0.#}"),
+        };
+
+        foreach (var leg in plan.Legs)
+        {
+            points.Add(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{SocX(leg.ToKm, plan):0.#},{SocY(leg.SocEnd):0.#}"));
+        }
+
+        return string.Join(' ', points);
+    }
+}
+

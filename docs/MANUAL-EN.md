@@ -234,7 +234,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Meaning |
 |-----|---------|
 | `latest` | newest build of `master` |
-| `1.5.0` | version from the dashboard csproj |
+| `1.6.0` | version from the dashboard csproj |
 | `sha-<commit>` | immutable build of one commit |
 
 The multi-arch index (amd64 + arm64) has digest
@@ -312,7 +312,7 @@ Then open <http://localhost:8080>.
 1. Home Assistant → **Settings → Apps → Install app → ⋮ → Repositories** (older releases: **Settings →
    Add-ons → Add-on store → ⋮ → Repositories**).
 2. Add the repository URL: `https://github.com/MPCoreDeveloper/SharpToyotaClient`.
-3. Install **Sharp Toyota Dashboard** (version 1.5.0 or newer).
+3. Install **Sharp Toyota Dashboard** (version 1.6.0 or newer).
 4. On the **Configuration** tab, enter your Toyota account, database password and optional MQTT
    (`mqtt_host: core-mosquitto` for the Mosquitto app).
 5. Start the app and click **Open Web UI**. Enable **Show in sidebar** for a permanent entry.
@@ -477,6 +477,24 @@ This page is the heart of the EV dashboard.
 - Service reminder based on the odometer trend and `SERVICE_INTERVAL_KM`.
 - Recurring routes: trips with the same start and end points (within 500 m), compared by distance,
   duration and kWh/100 km.
+
+## 6.4b Route planner (`/planner`)
+
+- Pick the car, enter origin and destination coordinates (or take the car's last position) and set the
+  departure time, start SOC, reserve and whether climate runs.
+- The page calculates with **your own measured consumption** per speed and temperature bucket, with
+  the forecast temperature and wind at the moment you pass each point, and with the elevation profile
+  of the route. Headwind weighs heavier than tailwind; descending only gives part of it back.
+- Result: distance, energy, consumption, arrival SOC, the verdict against the reserve, the charging
+  stops with their power (AC/DC) and time from **your own measured charging curve**, a per-leg table
+  (speed, headwind) and the SOC curve with the reserve line next to the route on the map.
+- When the trip does not fit on one charge, the planner searches DC chargers along the route
+  (OpenStreetMap, keyless; optionally Open Charge Map with `OPENCHARGEMAP_API_KEY`), at least
+  `PLANNING_MIN_DC_KW` and within `PLANNING_CORRIDOR_KM` of the route. The same calculation is
+  available as `POST /api/vehicles/{vin}/plan` and `GET /api/planning/providers`.
+- Without enough measured trips the planner uses the profile reference and says so in a warning;
+  without a weather forecast or elevation profile the rest still works and the page reports what is
+  missing.
 
 ## 6.5 Settings (`/settings`)
 
@@ -1180,7 +1198,7 @@ Development only: `TOYOTA_CREDENTIALS_DIR` points to a directory with
 | `mqtt_username` / `mqtt_password` | str/password | empty |
 | `mqtt_discovery_prefix` | str | `homeassistant` |
 
-The app version is `1.5.0`; it serves the UI through Home Assistant ingress. Use
+The app version is `1.6.0`; it serves the UI through Home Assistant ingress. Use
 `mqtt_host: core-mosquitto` for the Mosquitto app. The optional `8080/tcp` port is off by default;
 set `dashboard_password` before enabling direct access.
 
@@ -1274,7 +1292,7 @@ and trips are preserved. Always make a backup before a large jump.
 The published image has tags:
 
 - `latest` — newest `master`;
-- `1.5.0` — version;
+- `1.6.0` — version;
 - `sha-<commit>` — reproducible.
 
 For production, prefer a version tag or digest over `latest`.

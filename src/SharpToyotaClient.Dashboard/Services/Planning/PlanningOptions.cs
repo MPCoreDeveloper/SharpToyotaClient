@@ -48,6 +48,21 @@ public sealed class PlanningOptions
     /// <summary>Minimum DC power for a long-trip charging stop (phase 2), in kilowatts.</summary>
     public double MinDcKw { get; set; } = 50;
 
+    /// <summary>Largest lateral distance from the route for a charging stop, in km.</summary>
+    public double ChargerCorridorKm { get; set; } = 3;
+
+    /// <summary>Whether OpenStreetMap (Overpass) is used as a keyless charging-station source.</summary>
+    public bool UseOsmChargers { get; set; } = true;
+
+    /// <summary>Overpass endpoint; point this at your own instance to avoid the public one.</summary>
+    public string OverpassUrl { get; set; } = "https://overpass-api.de/api/interpreter";
+
+    /// <summary>Open Charge Map API base URL.</summary>
+    public string OpenChargeMapUrl { get; set; } = "https://api.openchargemap.io";
+
+    /// <summary>Open Charge Map API key; empty disables that source.</summary>
+    public string OpenChargeMapKey { get; set; } = string.Empty;
+
     /// <summary>Profile that must be used for the configured provider.</summary>
     /// <param name="providerKey">Canonical provider key.</param>
     public string ProfileFor(string providerKey) =>

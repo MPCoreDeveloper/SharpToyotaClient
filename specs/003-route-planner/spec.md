@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft — phase 1 (User Story 1) implemented, phases 2-4 planned
+**Status**: Implemented (phases 1-3: range plan, charging stops, planner page) — phase 4 (self-calibration) planned
 
 **Input**: User description: "Zou het ook mogelijk zijn om een soort van routeplanner te maken
 specifiek met de eigen EV in gedachte (verbruik / rijstijl), een die rekening houdt met het weer, de

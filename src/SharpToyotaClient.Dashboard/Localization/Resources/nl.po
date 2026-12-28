@@ -1269,3 +1269,171 @@ msgstr "API-sleutel verwijderd."
 
 msgid "settings.providerKnmi"
 msgstr "KNMI — Nederland, gratis API-sleutel nodig"
+
+msgid "nav.planner"
+msgstr "Planner"
+
+msgid "planner.pageTitle"
+msgstr "Planner"
+
+msgid "planner.eyebrow"
+msgstr "Routeplan"
+
+msgid "planner.heading"
+msgstr "Haal ik het?"
+
+msgid "planner.intro"
+msgstr "Bereikplanning voor één auto: route met hoogteprofiel, verwachte wind en temperatuur, en het zelf gemeten verbruik van deze auto."
+
+msgid "planner.origin"
+msgstr "Van"
+
+msgid "planner.destination"
+msgstr "Naar"
+
+msgid "planner.useCarPosition"
+msgstr "Gebruik autopositie"
+
+msgid "planner.noPosition"
+msgstr "Geen recente positie voor deze auto."
+
+msgid "planner.departure"
+msgstr "Vertrek"
+
+msgid "planner.startSoc"
+msgstr "Start-SOC (%)"
+
+msgid "planner.reserve"
+msgstr "Reserve (%)"
+
+msgid "planner.climate"
+msgstr "Klimaat aan"
+
+msgid "planner.plan"
+msgstr "Plan"
+
+msgid "planner.planning"
+msgstr "Bezig…"
+
+msgid "planner.needsCoordinates"
+msgstr "Vul zowel een vertrek- als een bestemmingspunt in."
+
+msgid "planner.notElectric"
+msgstr "Deze auto is niet elektrisch."
+
+msgid "planner.distance"
+msgstr "Afstand"
+
+msgid "planner.energy"
+msgstr "Energie"
+
+msgid "planner.consumption"
+msgstr "Verbruik"
+
+msgid "planner.arrival"
+msgstr "SOC bij aankomst"
+
+msgid "planner.feasible"
+msgstr "Haalbaar met reserve"
+
+msgid "planner.infeasible"
+msgstr "Niet haalbaar"
+
+msgid "planner.stops"
+msgstr "Laadstops"
+
+msgid "planner.chargingTime"
+msgstr "Laadtijd"
+
+msgid "planner.totalTime"
+msgstr "Totale tijd"
+
+msgid "planner.noStops"
+msgstr "Geen laden nodig voor deze rit."
+
+msgid "planner.warnings"
+msgstr "Waarschuwingen"
+
+msgid "planner.legs"
+msgstr "Per traject"
+
+msgid "planner.legKm"
+msgstr "km"
+
+msgid "planner.speed"
+msgstr "Snelheid"
+
+msgid "planner.headwind"
+msgstr "Tegenwind"
+
+msgid "planner.stopAt"
+msgstr "Locatie"
+
+msgid "planner.stopPower"
+msgstr "Vermogen"
+
+msgid "planner.stopSoc"
+msgstr "SOC"
+
+msgid "planner.stopMinutes"
+msgstr "Tijd"
+
+msgid "planner.mapAria"
+msgstr "Route op de kaart"
+
+msgid "planner.socAria"
+msgstr "Laadstatus langs de route"
+
+msgid "planner.quality"
+msgstr "Model"
+
+msgid "planner.reserveHint"
+msgstr "Start {0}, reserve {1}"
+
+msgid "warn.reserve_breached"
+msgstr "De reserve wordt vóór de bestemming bereikt."
+
+msgid "warn.strong_headwind"
+msgstr "Op deze route staat sterke tegenwind voorspeld."
+
+msgid "warn.high_speed"
+msgstr "De route bevat stukken boven 130 km/h."
+
+msgid "warn.elevation_unavailable"
+msgstr "Geen hoogteprofiel beschikbaar; klimmen zijn niet meegerekend."
+
+msgid "warn.estimated_from_reference"
+msgstr "Nog te weinig gemeten ritten; de profielreferentie wordt gebruikt."
+
+msgid "warn.temperature_from_curve"
+msgstr "Nog geen gemeten temperatuurbuckets; een standaardcurve wordt gebruikt."
+
+msgid "warn.weather_unavailable"
+msgstr "De verwachting is niet beschikbaar; wind en temperatuur zijn niet meegerekend."
+
+msgid "warn.weather_beyond_horizon"
+msgstr "Het vertrek ligt buiten de verwachtingshorizon; geen weer meegerekend."
+
+msgid "warn.charging_unavailable"
+msgstr "Geen laadpaalbron beschikbaar, dus laadstops konden niet worden gepland."
+
+msgid "warn.no_chargers_found"
+msgstr "Geen laadpaal gevonden in de buurt van deze route."
+
+msgid "warn.charging_gap"
+msgstr "Geen laadpaal bereikbaar voordat de reserve op is."
+
+msgid "warn.ac_charging"
+msgstr "Hier was alleen AC-laden bereikbaar; die stop duurt veel langer."
+
+msgid "warn.charging_to_full"
+msgstr "Een stop laadt tot de taper-limiet omdat het volgende stuk lang is."
+
+msgid "warn.charging_not_needed"
+msgstr "Een laadstop was gevonden maar niet nodig."
+
+msgid "warn.stops_capped"
+msgstr "De planning stopte bij het maximum aantal laadstops."
+
+msgid "warn.charging_curve_default"
+msgstr "Nog geen gemeten DC-sessie; een standaard taper wordt gebruikt voor de laadtijd."

@@ -1269,3 +1269,171 @@ msgstr "API-Schlüssel entfernt."
 
 msgid "settings.providerKnmi"
 msgstr "KNMI — Niederlande, kostenloser API-Schlüssel nötig"
+
+msgid "nav.planner"
+msgstr "Planer"
+
+msgid "planner.pageTitle"
+msgstr "Planer"
+
+msgid "planner.eyebrow"
+msgstr "Routenplan"
+
+msgid "planner.heading"
+msgstr "Schaffe ich es?"
+
+msgid "planner.intro"
+msgstr "Reichweitenplanung für ein Fahrzeug: Route mit Höhenprofil, erwarteter Wind und Temperatur sowie der selbst gemessene Verbrauch."
+
+msgid "planner.origin"
+msgstr "Start"
+
+msgid "planner.destination"
+msgstr "Ziel"
+
+msgid "planner.useCarPosition"
+msgstr "Fahrzeugposition"
+
+msgid "planner.noPosition"
+msgstr "Keine aktuelle Position für dieses Fahrzeug."
+
+msgid "planner.departure"
+msgstr "Abfahrt"
+
+msgid "planner.startSoc"
+msgstr "Start-SOC (%)"
+
+msgid "planner.reserve"
+msgstr "Reserve (%)"
+
+msgid "planner.climate"
+msgstr "Klimaanlage an"
+
+msgid "planner.plan"
+msgstr "Planen"
+
+msgid "planner.planning"
+msgstr "Berechne…"
+
+msgid "planner.needsCoordinates"
+msgstr "Start und Ziel müssen beide angegeben werden."
+
+msgid "planner.notElectric"
+msgstr "Dieses Fahrzeug ist nicht elektrisch."
+
+msgid "planner.distance"
+msgstr "Distanz"
+
+msgid "planner.energy"
+msgstr "Energie"
+
+msgid "planner.consumption"
+msgstr "Verbrauch"
+
+msgid "planner.arrival"
+msgstr "SOC bei Ankunft"
+
+msgid "planner.feasible"
+msgstr "Passt mit Reserve"
+
+msgid "planner.infeasible"
+msgstr "Passt nicht"
+
+msgid "planner.stops"
+msgstr "Ladestopps"
+
+msgid "planner.chargingTime"
+msgstr "Ladezeit"
+
+msgid "planner.totalTime"
+msgstr "Gesamtzeit"
+
+msgid "planner.noStops"
+msgstr "Für diese Fahrt ist kein Laden nötig."
+
+msgid "planner.warnings"
+msgstr "Hinweise"
+
+msgid "planner.legs"
+msgstr "Etappen"
+
+msgid "planner.legKm"
+msgstr "km"
+
+msgid "planner.speed"
+msgstr "Tempo"
+
+msgid "planner.headwind"
+msgstr "Gegenwind"
+
+msgid "planner.stopAt"
+msgstr "Ort"
+
+msgid "planner.stopPower"
+msgstr "Leistung"
+
+msgid "planner.stopSoc"
+msgstr "SOC"
+
+msgid "planner.stopMinutes"
+msgstr "Zeit"
+
+msgid "planner.mapAria"
+msgstr "Route auf der Karte"
+
+msgid "planner.socAria"
+msgstr "Ladestand entlang der Route"
+
+msgid "planner.quality"
+msgstr "Modell"
+
+msgid "planner.reserveHint"
+msgstr "Start {0}, Reserve {1}"
+
+msgid "warn.reserve_breached"
+msgstr "Die Reserve wird vor dem Ziel erreicht."
+
+msgid "warn.strong_headwind"
+msgstr "Auf dieser Route wird starker Gegenwind vorhergesagt."
+
+msgid "warn.high_speed"
+msgstr "Die Route enthält Abschnitte über 130 km/h."
+
+msgid "warn.elevation_unavailable"
+msgstr "Kein Höhenprofil verfügbar; Anstiege sind nicht enthalten."
+
+msgid "warn.estimated_from_reference"
+msgstr "Noch zu wenige Messfahrten; der Profil-Referenzwert wird verwendet."
+
+msgid "warn.temperature_from_curve"
+msgstr "Noch keine gemessenen Temperaturbereiche; es wird eine Standardkurve verwendet."
+
+msgid "warn.weather_unavailable"
+msgstr "Die Vorhersage ist nicht verfügbar; Wind und Temperatur sind nicht enthalten."
+
+msgid "warn.weather_beyond_horizon"
+msgstr "Die Abfahrt liegt außerhalb des Vorhersagezeitraums; kein Wetter berücksichtigt."
+
+msgid "warn.charging_unavailable"
+msgstr "Keine Ladestation-Quelle verfügbar; Ladestopps konnten nicht geplant werden."
+
+msgid "warn.no_chargers_found"
+msgstr "Keine Ladestation in der Nähe dieser Route gefunden."
+
+msgid "warn.charging_gap"
+msgstr "Keine Ladestation erreichbar, bevor die Reserve aufgebraucht ist."
+
+msgid "warn.ac_charging"
+msgstr "Hier war nur AC-Laden erreichbar; dieser Stopp dauert viel länger."
+
+msgid "warn.charging_to_full"
+msgstr "Ein Stopp lädt bis zur Taper-Grenze, weil die nächste Etappe lang ist."
+
+msgid "warn.charging_not_needed"
+msgstr "Ein Ladestopp wurde gefunden, war aber nicht nötig."
+
+msgid "warn.stops_capped"
+msgstr "Die Planung endete bei der maximalen Anzahl Ladestopps."
+
+msgid "warn.charging_curve_default"
+msgstr "Noch keine gemessene DC-Ladesitzung; für die Ladezeit wird ein Standard-Taper verwendet."

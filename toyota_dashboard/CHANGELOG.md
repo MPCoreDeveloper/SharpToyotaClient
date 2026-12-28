@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- Route and range planner: a Planner page and `POST /api/vehicles/{vin}/plan` with the vehicle's own
+  measured consumption, forecast wind and temperature, the elevation profile and reserved-aware SOC.
+- DC charging stops on long trips from OpenStreetMap (keyless) and optionally Open Charge Map, with
+  the charging time from the vehicle's own measured charging curve.
+
 ## 1.5.0
 
 - Outside temperature from the weather providers (Open-Meteo, KNMI, Bright Sky, MET Norway,

@@ -39,20 +39,20 @@ are pure and tested, see `EvEnergy`).
 
 ## Phase 4: User Story 2 — charging stops (P2)
 
-- [ ] T015 [US2] `IChargePointSource` + Open Charge Map and Overpass implementations
-- [ ] T016 [US2] Corridor filter (lateral distance), DC ≥ `PLANNING_MIN_DC_KW`, connector filter
-- [ ] T017 [US2] Charging time from the measured curve with profile power caps
-- [ ] T018 [US2] Stop selection: time-optimal dynamic programming with reserve constraints
-- [ ] T019 [US2] Alternatives in the response + gap reporting
-- [ ] T020 [US2] Tests: single stop, two stops, unreachable gap, taper time, DC preference
+- [x] T015 [US2] `IChargePointSource` + Open Charge Map and Overpass implementations
+- [x] T016 [US2] Corridor filter (lateral distance), DC ≥ `PLANNING_MIN_DC_KW`, connector filter
+- [x] T017 [US2] Charging time from the measured curve with profile power caps
+- [x] T018 [US2] Stop selection: time-optimal dynamic programming with reserve constraints
+- [ ] T019 [US2] Alternatives in the response (gap reporting is done; the top-3 alternatives are phase 2.1)
+- [x] T020 [US2] Tests: single stop, two stops, unreachable gap, taper time, DC preference
 
 ## Phase 5: User Story 3 — planner page (P3)
 
-- [ ] T021 [US3] `/planner` page: form, map (existing `TileMap`), SOC chart, stop table, warnings
-- [ ] T022 [US3] `.po` entries for five languages + unit formatting
-- [ ] T023 [US3] Remember the last plan per VIN; JSON API reuse (no duplicated calculation)
+- [x] T021 [US3] `/planner` page: form, map (existing `TileMap`), SOC chart, stop table, warnings
+- [x] T022 [US3] `.po` entries for five languages + unit formatting
+- [ ] T023 [US3] Remember the last plan per VIN (the page recalculates; the route cache keeps the provider quiet)
 - [ ] T024 [US3] Optional Home Assistant sensor with arrival SOC for automations
-- [ ] T025 [US3] Page render tests + screenshots
+- [x] T025 [US3] Page render test (screenshots follow with the UI pass)
 - [ ] T025b [US3] Expose `planning_provider`, `planning_profile` and `planning_reserve_soc` as Home
       Assistant app options (`config.yaml`, `AddOnOptions`, `translations/*.yaml`); phase 1 is
       API-only, so the keyless BRouter default works but `PLANNING_PROVIDER=off` cannot be set there yet

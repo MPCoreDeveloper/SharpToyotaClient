@@ -16,8 +16,8 @@ is no host port to expose and no second login when `dashboard_password` is left 
 6. Start the app and select **Open Web UI**. Use **Show in sidebar** if you want a permanent Toyota
    entry.
 
-The app version in `config.yaml` is also the image tag. Version `1.5.0` pulls
-`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon:1.5.0` (linux/amd64 and linux/arm64) from GHCR.
+The app version in `config.yaml` is also the image tag. Version `1.6.0` pulls
+`ghcr.io/mpcoredeveloper/sharp-toyota-dashboard-addon:1.6.0` (linux/amd64 and linux/arm64) from GHCR.
 This variant uses the same application as the main image, but its entrypoint repairs the Supervisor's
 root-owned `/data` bind mount and then drops to the non-root `app` user.
 
@@ -123,7 +123,7 @@ energy, ambient temperature and dynamic price.
 
 ## Troubleshooting
 
-- **The page is blank behind ingress**: make sure the app version is `1.5.0` or newer. Older
+- **The page is blank behind ingress**: make sure the app version is `1.6.0` or newer. Older
   images do not understand the ingress prefix.
 - **401/403 from Toyota**: check the account in **Settings** or the add-on options; Toyota may require
   a fresh login after a password change.

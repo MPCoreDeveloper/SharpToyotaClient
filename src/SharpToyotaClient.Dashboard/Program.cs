@@ -145,6 +145,24 @@ builder.Services.AddOptions<PlanningOptions>()
         options.CacheMinutes = ParseInt(
             Environment.GetEnvironmentVariable("PLANNING_CACHE_MINUTES"),
             options.CacheMinutes);
+        options.MinDcKw = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("PLANNING_MIN_DC_KW"),
+            options.MinDcKw) ?? options.MinDcKw;
+        options.ChargerCorridorKm = ParseNullableDouble(
+            Environment.GetEnvironmentVariable("PLANNING_CORRIDOR_KM"),
+            options.ChargerCorridorKm) ?? options.ChargerCorridorKm;
+        options.UseOsmChargers = ParseBool(
+            Environment.GetEnvironmentVariable("PLANNING_OSM_CHARGERS"),
+            options.UseOsmChargers);
+        options.OverpassUrl = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("PLANNING_OVERPASS_URL"),
+            options.OverpassUrl) ?? options.OverpassUrl;
+        options.OpenChargeMapKey = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("OPENCHARGEMAP_API_KEY"),
+            options.OpenChargeMapKey) ?? string.Empty;
+        options.OpenChargeMapUrl = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("PLANNING_OCM_URL"),
+            options.OpenChargeMapUrl) ?? options.OpenChargeMapUrl;
         options.WeatherBaseUrl = FirstNonEmpty(
             Environment.GetEnvironmentVariable("WEATHER_BASE_URL"),
             options.WeatherBaseUrl) ?? string.Empty;
@@ -242,6 +260,26 @@ builder.Services.AddSingleton<IRouteWeatherSource>(services => new OpenMeteoRout
     services.GetRequiredService<IOptions<PlanningOptions>>(),
     services.GetService<ILogger<OpenMeteoRouteWeather>>()));
 builder.Services.AddSingleton<RoutePlannerService>();
+
+// Charging stations: OSM/Overpass needs no key and is on by default; Open Charge Map adds structured
+// connectors when its free key is configured. The composite merges both.
+var chargerTimeout = TimeSpan.FromSeconds(30);
+builder.Services.AddSingleton(services => new OverpassChargePointSource(
+    CreateHttpClient(
+        chargerTimeout,
+        "SharpToyotaDashboard route planner (github.com/MPCoreDeveloper/SharpToyotaClient)"),
+    services.GetRequiredService<IOptions<PlanningOptions>>(),
+    services.GetService<ILogger<OverpassChargePointSource>>()));
+builder.Services.AddSingleton(services => new OpenChargeMapSource(
+    CreateHttpClient(chargerTimeout),
+    services.GetRequiredService<IOptions<PlanningOptions>>(),
+    services.GetService<ILogger<OpenChargeMapSource>>()));
+builder.Services.AddSingleton<IChargePointSource>(services => new CompositeChargePointSource(
+    [
+        services.GetRequiredService<OverpassChargePointSource>(),
+        services.GetRequiredService<OpenChargeMapSource>(),
+    ],
+    services.GetService<ILogger<CompositeChargePointSource>>()));
 
 builder.Services.AddHostedService<VehicleSyncService>();
 builder.Services.AddHostedService<HomeAssistantPublisher>();
@@ -449,6 +487,18 @@ static double? ParseNullableDouble(string? value, double? fallback) =>
 
 static bool ParseBool(string? value, bool fallback) =>
     bool.TryParse(value, out var parsed) ? parsed : fallback;
+
+// A dedicated HttpClient per external provider, with a User-Agent where the service terms ask for one.
+static HttpClient CreateHttpClient(TimeSpan timeout, string? userAgent = null)
+{
+    var client = new HttpClient { Timeout = timeout };
+    if (!string.IsNullOrWhiteSpace(userAgent))
+    {
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
+    }
+
+    return client;
+}
 
 // While locked, only the unlock page, auth endpoints, health and static assets are reachable.
 static bool AllowsWhenLocked(PathString path)

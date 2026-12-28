@@ -17,6 +17,7 @@ namespace SharpToyotaClient.Dashboard.Services.Planning;
 public sealed class RoutePlannerService(
     RoutingProviderRegistry routing,
     IRouteWeatherSource weather,
+    IChargePointSource chargePoints,
     EvAnalyticsService analytics,
     EvSettingsProvider settings,
     SnapshotRepository snapshots,
@@ -34,6 +35,9 @@ public sealed class RoutePlannerService(
 
     /// <summary>Days of trip history used to build the measured buckets.</summary>
     internal const int AnalysisDays = 90;
+
+    /// <summary>Largest number of positions returned for the map.</summary>
+    internal const int MapPointLimit = 200;
 
     private readonly ConcurrentDictionary<string, (DateTimeOffset ExpiresUtc, RoutePath Path)> _routes =
         new(StringComparer.OrdinalIgnoreCase);
@@ -109,13 +113,37 @@ public sealed class RoutePlannerService(
 
         var consumption = path.DistanceKm > 0 ? outcome.EnergyKwh / path.DistanceKm * 100 : 0;
 
+        // Phase 2: when the route cannot be driven on the start charge, add DC charging stops.
+        var stops = new List<RouteChargeStop>();
+        var chargingMinutes = 0d;
+        var arrivalSoc = outcome.ArrivalSocPercent;
+        if (arrivalSoc < reserve)
+        {
+            var planned = await PlanStopsAsync(
+                path,
+                outcome,
+                report,
+                parameters,
+                startSoc,
+                reserve,
+                cancellationToken).ConfigureAwait(false);
+
+            stops.AddRange(planned.Stops);
+            chargingMinutes = planned.ChargingMinutes;
+            arrivalSoc = planned.ArrivalSocPercent;
+            warnings.AddRange(planned.Warnings);
+        }
+
+        var totalMinutes = Math.Round(path.DurationMinutes + chargingMinutes, 1);
+
         logger.LogInformation(
-            "Planned {DistanceKm} km for {Vin} via {Provider}: {EnergyKwh} kWh, arrival {ArrivalSoc}%",
+            "Planned {DistanceKm} km for {Vin} via {Provider}: {EnergyKwh} kWh, {Stops} stops, arrival {ArrivalSoc}%",
             path.DistanceKm,
             vehicle.Vin,
             path.Provider,
             outcome.EnergyKwh,
-            outcome.ArrivalSocPercent);
+            stops.Count,
+            arrivalSoc);
 
         return new RoutePlan(
             vehicle.Vin,
@@ -127,15 +155,142 @@ public sealed class RoutePlannerService(
             outcome.EnergyKwh,
             Math.Round(consumption, 1),
             Math.Round(startSoc, 1),
-            outcome.ArrivalSocPercent,
+            arrivalSoc,
             reserve,
-            outcome.ArrivalSocPercent >= reserve,
+            arrivalSoc >= reserve,
             outcome.Quality,
             forecast.State,
             path.HasElevation ? "provider" : "unavailable",
             outcome.Legs,
+            RouteMath.Downsample(path.Geometry, MapPointLimit),
+            stops,
+            chargingMinutes,
+            totalMinutes,
             warnings,
             DateTimeOffset.UtcNow);
+    }
+
+    private async Task<ChargePlan> PlanStopsAsync(
+        RoutePath path,
+        RouteEnergyOutcome outcome,
+        EvReport report,
+        EvParameters parameters,
+        double startSoc,
+        double reserve,
+        CancellationToken cancellationToken)
+    {
+        var unmet = new ChargePlan(
+            [],
+            outcome.ArrivalSocPercent,
+            0,
+            []);
+
+        if (!chargePoints.IsConfigured)
+        {
+            return unmet with
+            {
+                Warnings =
+                [
+                    new PlanWarning(
+                        "charging_unavailable",
+                        "No charging-station source is configured, so the trip cannot be completed on one charge."),
+                ],
+            };
+        }
+
+        var corridor = Math.Clamp(_options.ChargerCorridorKm, 0.5, 25);
+        IReadOnlyList<ChargePoint> candidates;
+        try
+        {
+            var raw = await chargePoints
+                .FindAlongAsync(path, corridor, cancellationToken)
+                .ConfigureAwait(false);
+            candidates = ChargePointMatcher.Align(raw, path, corridor);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Charging stations unavailable for the {Provider} route", path.Provider);
+            return unmet with
+            {
+                Warnings =
+                [
+                    new PlanWarning(
+                        "charging_unavailable",
+                        "The charging-station source could not be reached; no charging stops were planned."),
+                ],
+            };
+        }
+
+        if (candidates.Count == 0)
+        {
+            return unmet with
+            {
+                Warnings =
+                [
+                    new PlanWarning(
+                        "no_chargers_found",
+                        "No charging station was found within the corridor of this route."),
+                ],
+            };
+        }
+
+        var curve = await GetChargeCurveAsync(vehicleVin: report.Vin, report, parameters, cancellationToken)
+            .ConfigureAwait(false);
+
+        var context = new ChargeContext(
+            parameters.BatteryCapacityKwh,
+            startSoc,
+            reserve,
+            parameters.MaxDcPowerKw ?? 150,
+            parameters.MaxAcPowerKw ?? 11,
+            _options.MinDcKw,
+            curve);
+
+        var plan = ChargeStopPlanner.Plan(outcome.Segments, candidates, context);
+        if (!curve.IsMeasured)
+        {
+            plan = plan with
+            {
+                Warnings =
+                [
+                    .. plan.Warnings,
+                    new PlanWarning(
+                        "charging_curve_default",
+                        "No measured DC charging session yet; a typical taper is used for the charging time."),
+                ],
+            };
+        }
+
+        return plan;
+    }
+
+    private async Task<ChargeCurve> GetChargeCurveAsync(
+        string vehicleVin,
+        EvReport report,
+        EvParameters parameters,
+        CancellationToken cancellationToken)
+    {
+        var reference = parameters.MaxDcPowerKw ?? 150;
+        var session = report.Sessions
+            .Where(candidate => string.Equals(candidate.PowerType, "dc", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(candidate => candidate.StartedUtc)
+            .FirstOrDefault();
+
+        if (session is null)
+        {
+            return ChargeCurve.Default;
+        }
+
+        try
+        {
+            var points = await analytics.GetSessionCurveAsync(session.Id, cancellationToken).ConfigureAwait(false);
+            return ChargeCurve.FromMeasured(points, reference);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogDebug(ex, "Charging curve for {Vin} unavailable", vehicleVin);
+            return ChargeCurve.Default;
+        }
     }
 
     /// <summary>Rejects requests that cannot be planned; visible to the tests.</summary>

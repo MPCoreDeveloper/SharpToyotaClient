@@ -234,7 +234,7 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
 | Tag | Betekenis |
 |-----|-----------|
 | `latest` | nieuwste build van `master` |
-| `1.5.0` | versie uit de dashboard-csproj |
+| `1.6.0` | versie uit de dashboard-csproj |
 | `sha-<commit>` | onveranderlijke build van één commit |
 
 De multi-arch index (amd64 + arm64) heeft digest
@@ -312,7 +312,7 @@ Open daarna <http://localhost:8080>.
 1. Home Assistant → **Settings → Apps → Install app → ⋮ → Repositories** (oudere releases:
    **Settings → Add-ons → Add-on store → ⋮ → Repositories**).
 2. Voeg de repository-URL toe: `https://github.com/MPCoreDeveloper/SharpToyotaClient`.
-3. Installeer **Sharp Toyota Dashboard** (versie 1.5.0 of nieuwer).
+3. Installeer **Sharp Toyota Dashboard** (versie 1.6.0 of nieuwer).
 4. Vul op het tabblad **Configuration** je Toyota-account, databasewachtwoord en optioneel MQTT in
    (`mqtt_host: core-mosquitto` voor de Mosquitto-app).
 5. Start de app en klik **Open Web UI**. Zet **Show in sidebar** aan voor een vaste vermelding.
@@ -477,6 +477,24 @@ Deze pagina is het hart van het EV-dashboard.
 - Serviceherinnering op basis van de odometer-trend en `SERVICE_INTERVAL_KM`.
 - Terugkerende routes: ritten met dezelfde begin- en eindpunten (binnen 500 m), vergeleken op afstand,
   duur en kWh/100 km.
+
+## 6.4b Routeplanner (`/planner`)
+
+- Kies de auto, vul vertrek- en bestemmingscoördinaten in (of neem de laatste autopositie), en stel
+  vertrektijd, start-SOC, reserve en klimaat in.
+- De pagina rekent met **je eigen gemeten verbruik** per snelheids- en temperatuurbucket, met de
+  weersverwachting (temperatuur en wind) op het moment dat je elk punt passeert, en met het
+  hoogteprofiel van de route. Wind tegen telt zwaarder dan wind mee; dalen geeft maar een deel terug.
+- Resultaat: afstand, energie, verbruik, aankomst-SOC, haalbaarheid tegen de reserve, de laadstops met
+  vermogen (AC/DC) en laadtijd uit je **eigen gemeten laadcurve**, een tabel per traject (snelheid,
+  tegenwind) en de SOC-curve met reservelijn naast de route op de kaart.
+- Past de rit niet op één lading, dan zoekt de planner DC-laadpalen langs de route (OpenStreetMap,
+  keyless; optioneel Open Charge Map met `OPENCHARGEMAP_API_KEY`), minimaal `PLANNING_MIN_DC_KW` en
+  binnen `PLANNING_CORRIDOR_KM` van de route. Dezelfde berekening is beschikbaar als
+  `POST /api/vehicles/{vin}/plan` en `GET /api/planning/providers`.
+- Zonder genoeg gemeten ritten gebruikt de planner de profielreferentie en zegt dat in een
+  waarschuwing; zonder weersverwachting of hoogteprofiel blijft de rest van de berekening werken en
+  meldt de pagina wat er ontbreekt.
 
 ## 6.5 Instellingen (`/settings`)
 
@@ -1181,7 +1199,7 @@ Alleen voor ontwikkeling: `TOYOTA_CREDENTIALS_DIR` wijst naar een map met
 | `mqtt_username` / `mqtt_password` | str/password | leeg |
 | `mqtt_discovery_prefix` | str | `homeassistant` |
 
-De appversie is `1.5.0`; de UI loopt via Home Assistant ingress. Gebruik
+De appversie is `1.6.0`; de UI loopt via Home Assistant ingress. Gebruik
 `mqtt_host: core-mosquitto` voor de Mosquitto-app. De optionele `8080/tcp`-poort staat standaard uit;
 stel `dashboard_password` in voordat je directe toegang inschakelt.
 
@@ -1274,7 +1292,7 @@ snapshots en ritten blijven behouden. Maak vóór een grote sprong altijd een ba
 De gepubliceerde image heeft tags:
 
 - `latest` — nieuwste `master`;
-- `1.5.0` — versie;
+- `1.6.0` — versie;
 - `sha-<commit>` — reproduceerbaar.
 
 Voor productie kun je het beste een versie-tag of digest gebruiken in plaats van `latest`.
