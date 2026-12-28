@@ -195,6 +195,19 @@ public static class DashboardSchema
         )
         """,
         "CREATE INDEX IF NOT EXISTS ix_trip_weather_vin ON trip_weather (vin)",
+        // Trip feature vectors for SharpCoreDB's vector engine (similar trips). The 13 dimensions come
+        // from the car's own data, so no external embedding model is involved. The HNSW index is built
+        // lazily by TripVectorRepository once rows exist: the engine guesses the dimension on an empty
+        // table, which would reject every VECTOR(13) query.
+        """
+        CREATE TABLE IF NOT EXISTS trip_vectors (
+            trip_id TEXT PRIMARY KEY,
+            vin TEXT,
+            embedding VECTOR(13),
+            features_json TEXT,
+            computed_utc TEXT
+        )
+        """,
     ];
 
     /// <summary>Applies every statement to <paramref name="database"/>.</summary>
@@ -231,5 +244,6 @@ public static class DashboardSchema
         "meter_readings",
         "ambient_temperatures",
         "trip_weather",
+        "trip_vectors",
     ];
 }

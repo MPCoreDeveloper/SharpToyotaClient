@@ -469,6 +469,14 @@ Deze pagina is het hart van het EV-dashboard.
 - **Map** op een rit: GPS-track over OpenStreetMap met start/eindmarkers.
 - **Download CSV** met `energy_kwh` en `kwh_per_100km`.
 - Deelbare link naar een rit (`/trips?trip=…&from=…&to=…`).
+- **Vergelijkbare ritten** (SharpCoreDB vector-engine): elke rit wordt opgeslagen als een vector van
+  13 kenmerken die de auto zelf al levert — afstand, duur, gemiddelde en maximale snelheid, verbruik,
+  SOC-daling, uur van de dag, weekdag, startpositie en rijrichting. De HNSW-index rangschikt eerdere
+  ritten op gelijkenis, dus je ziet de rit die het meest op deze lijkt (weer, wind, tempo) in plaats van
+  een routegemiddelde. Geen AI-model, geen API-sleutel: alles blijft in het versleutelde `.scdb`-bestand.
+  Vernieuwen kan met `POST /api/vehicles/{vin}/trips/vectors/refresh`, opvragen met
+  `GET /api/vehicles/{vin}/trips/{tripId}/similar?limit=5`. Details en de gemelde engine-issues staan in
+  [SharpCoreDB in dit project](SHARPCOREDB.md).
 
 ## 6.4 Statistieken (`/statistics`)
 

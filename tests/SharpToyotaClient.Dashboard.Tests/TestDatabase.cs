@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SharpCoreDB;
+using SharpCoreDB.VectorSearch;
 using SharpToyotaClient.Dashboard.Data;
 using SharpToyotaClient.Dashboard.Services;
 
@@ -17,7 +18,12 @@ public sealed class TestDatabase : IAsyncDisposable
     private readonly ServiceProvider _provider;
     private readonly string _directory;
 
-    /// <summary>Creates an isolated database in a fresh temp folder.</summary>
+    /// <summary>Service provider of the test container (lets a test resolve the vector optimizer).</summary>
+    public IServiceProvider Services => _provider;
+
+    /// <summary>Which vector optimizer the container resolved, or <c>not registered</c>.</summary>
+    public string VectorOptimizer { get; }
+
     public TestDatabase()
     {
         _directory = Path.Combine(Path.GetTempPath(), "toyota-dash-tests", Guid.NewGuid().ToString("N"));
@@ -26,6 +32,7 @@ public sealed class TestDatabase : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
         services.AddSharpCoreDB();
+        services.AddVectorSupport();
         services.AddOptions<DashboardOptions>().Configure(options =>
         {
             options.DataDirectory = _directory;
@@ -38,6 +45,13 @@ public sealed class TestDatabase : IAsyncDisposable
             _provider.GetRequiredService<DatabaseFactory>(),
             _provider.GetRequiredService<IOptions<DashboardOptions>>(),
             _provider.GetRequiredService<ILogger<DashboardDatabase>>());
+
+        // Vector search is opt-in through DI: resolve the optimizer once so the engine can hand it to
+        // the planner (the core's setter is internal, so registration happens in the factory).
+        VectorOptimizer =
+            _provider.GetService<SharpCoreDB.VectorSearch.VectorQueryOptimizer>()?.GetType().Name
+            ?? _provider.GetService<SharpCoreDB.Interfaces.IVectorQueryOptimizer>()?.GetType().Name
+            ?? "not registered";
 
         Vehicles = new VehicleRepository(Database);
         Snapshots = new SnapshotRepository(Database);

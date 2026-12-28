@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Similar trips on the SharpCoreDB vector engine** (spec 003, phase 5) — past trips can be ranked by
+  resemblance instead of by route averages:
+  - a new `trip_vectors` table with a `VECTOR(13)` column, filled from numbers the car already reports
+    (distance, duration, average and maximum speed, consumption, SOC drop, hour of day, weekday, start
+    position, driving bearing): no embedding model, no external service, nothing leaves the house;
+  - an **HNSW vector index** (`CREATE VECTOR INDEX … USING HNSW`) and `ORDER BY vec_distance_cosine(…)`
+    ranking, with the index built lazily once the first vectors exist;
+  - `POST /api/vehicles/{vin}/trips/vectors/refresh` (rebuild) and
+    `GET /api/vehicles/{vin}/trips/{tripId}/similar?limit=5` (nearest trips with a 0–1 similarity);
+  - `AddVectorSupport()` from `SharpCoreDB.VectorSearch` 2.3.21 is registered in the app and in the
+    test container, which is what makes `VECTOR(n)` and the `vec_distance_*` functions available.
+- **`docs/SHARPCOREDB.md`** — why this dashboard is the SharpCoreDB reference application: the
+  encryption story, the vector engine with the exact SQL, the feature-vector table, and the two engine
+  defects we reproduced and reported upstream
+  ([SharpCoreDB#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056)).
+
+### Fixed
+
+- The master-key unlock path no longer reports a raw engine exception when the password does not match
+  the file; it returns to the unlock page with the *wrong password* message.
+
 ## [1.7.0] - 2026-12-28
 
 ### Added

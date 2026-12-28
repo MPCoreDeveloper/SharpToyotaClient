@@ -36,6 +36,7 @@
     <PackageReference Include="SharpCoreDB" Version="2.3.21" />
     <!-- Home Assistant integration over MQTT discovery. -->
     <PackageReference Include="MQTTnet" Version="5.2.0" />
+    <PackageReference Include="SharpCoreDB.VectorSearch" Version="2.3.21" />
   </ItemGroup>
 
 </Project>

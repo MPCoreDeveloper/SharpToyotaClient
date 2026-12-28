@@ -469,6 +469,14 @@ This page is the heart of the EV dashboard.
 - **Map** on a trip: GPS track over OpenStreetMap with start/end markers.
 - **Download CSV** with `energy_kwh` and `kwh_per_100km`.
 - Shareable link to a trip (`/trips?trip=…&from=…&to=…`).
+- **Similar trips** (SharpCoreDB vector engine): every trip is stored as a 13-dimension vector built from
+  numbers the car already reports — distance, duration, average and maximum speed, consumption, SOC
+  drop, hour of day, weekday, start position and driving bearing. The HNSW index ranks earlier trips by
+  resemblance, so you see the trip that most looks like this one (weather, wind, pace) instead of a
+  route average. No AI model and no API key: everything stays inside the encrypted `.scdb` file.
+  Rebuild with `POST /api/vehicles/{vin}/trips/vectors/refresh`, read with
+  `GET /api/vehicles/{vin}/trips/{tripId}/similar?limit=5`. Details and the engine issues we reported are
+  in [SharpCoreDB in this project](SHARPCOREDB.md).
 
 ## 6.4 Statistics (`/statistics`)
 

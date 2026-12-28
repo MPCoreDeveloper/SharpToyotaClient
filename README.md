@@ -84,7 +84,8 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
   calibration of **19.4 kWh/100 km**. Every session has a **charging curve** (power vs. SOC) so the DC
   taper is visible, and the Energy page splits AC and DC loss and peak power.
 - **Trips** — route map over OpenStreetMap tiles, CSV export with `energy_kwh` and `kwh_per_100km`,
-  recurring-route comparison and a service reminder from the odometer trend.
+  recurring-route comparison, **similar trips** ranked by SharpCoreDB's vector engine
+  (`GET /api/vehicles/{vin}/trips/{tripId}/similar`) and a service reminder from the odometer trend.
 - **Responsive cockpit UI** — a sticky desktop sidebar and mobile off-canvas drawer, Bootstrap-style
   cards, grids, buttons and tables, plus **system/dark/light/high-contrast** themes with WCAG focus
   states and reduced-motion support.
@@ -110,6 +111,39 @@ docker pull ghcr.io/mpcoredeveloper/sharp-toyota-dashboard:latest
   `/healthz` watchdog. Add the repository under **Settings → Apps → Repositories**, install **Sharp
   Toyota Dashboard** and open it from the sidebar. See
   [`toyota_dashboard/DOCS.md`](toyota_dashboard/DOCS.md).
+
+### 🧬 Built on SharpCoreDB (we eat our own dogfood)
+
+The dashboard is the reference application for [SharpCoreDB](https://github.com/MPCoreDeveloper/SharpCoreDB):
+everything it knows lives in **one encrypted `.scdb` file**, and the newest SharpCoreDB capability is
+used the moment it is available.
+
+| What we store | Why the engine matters |
+|---|---|
+| vehicles, snapshots, trips, energy sessions, ambient temperatures, trip weather, the fitted route model | one file, AES-256-GCM page encryption, ACID transactions and crash-atomic writes — a power cut during a sync does not corrupt the history |
+| credentials and provider API keys | they never leave the encrypted file; the key is derived from the master password (env, add-on option, `master.key`, or the unlock screen) |
+| **trip feature vectors** (`trip_vectors.embedding`) | SharpCoreDB's **vector engine**: a `VECTOR(13)` column with an **HNSW** index answers "which past trips look like this one?" with `ORDER BY vec_distance_cosine(…)` |
+
+The vector story is deliberately **local and model-free**: the 13 dimensions are built from numbers the
+car already reports (distance, duration, average and maximum speed, consumption, state-of-charge drop,
+hour of day as sin/cos, weekday, start position, driving bearing as sin/cos). No OpenAI key, no
+embedding service, no data leaving the house — and it still finds the motorway runs that resemble
+today's trip better than a bucket average does.
+
+```bash
+# rebuild the vectors (and the HNSW index) for one vehicle
+curl -X POST http://localhost:8080/api/vehicles/{vin}/trips/vectors/refresh
+
+# the five trips that most resemble a given trip
+curl http://localhost:8080/api/vehicles/{vin}/trips/{tripId}/similar?limit=5
+```
+
+We publish what we find: two SharpCoreDB issues surfaced by this integration are documented in
+[`docs/SHARPCOREDB.md`](docs/SHARPCOREDB.md) and reported upstream
+([#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056)) — an index built on an empty
+table guessed 1536 dimensions, and a distance function in a `SELECT` list returned every column instead
+of the value. Both have a workaround in this repository (`trip_vectors` is indexed lazily and the score
+is computed in managed code), so the feature ships while the engine fix lands.
 
 ### Toyota EV profiles (16 presets)
 

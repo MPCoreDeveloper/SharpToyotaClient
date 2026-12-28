@@ -14,6 +14,7 @@ using SharpToyotaClient.Dashboard.Services.HomeAssistant;
 using SharpToyotaClient.Dashboard.Services.Planning;
 using SharpToyotaClient.Dashboard.Services.Weather;
 using SharpCoreDB;
+using SharpCoreDB.VectorSearch;
 using SharpToyotaClient.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -202,10 +203,14 @@ builder.Services.AddOptions<MqttOptions>()
 
 // Persistence (SharpCoreDB) and application services.
 builder.Services.AddSharpCoreDB();
+// SharpCoreDB vector engine: VECTOR(n) columns plus the vec_distance_* SQL functions. Without this the
+// trip_vectors table cannot store an embedding and ranking silently returns rows unordered.
+builder.Services.AddVectorSupport();
 builder.Services.AddSingleton<DashboardDatabase>();
 builder.Services.AddSingleton<VehicleRepository>();
 builder.Services.AddSingleton<SnapshotRepository>();
 builder.Services.AddSingleton<TripRepository>();
+builder.Services.AddSingleton<TripVectorRepository>();
 builder.Services.AddSingleton<SyncRunRepository>();
 builder.Services.AddSingleton<SettingsRepository>();
 builder.Services.AddSingleton<SecretRepository>();
@@ -266,6 +271,7 @@ builder.Services.AddSingleton<IRouteWeatherSource>(services => new OpenMeteoRout
     services.GetRequiredService<IOptions<PlanningOptions>>(),
     services.GetService<ILogger<OpenMeteoRouteWeather>>()));
 builder.Services.AddSingleton<RoutePlannerService>();
+builder.Services.AddSingleton<TripSimilarityService>();
 
 // Charging stations: OSM/Overpass needs no key and is on by default; Open Charge Map adds structured
 // connectors when its free key is configured. The composite merges both.

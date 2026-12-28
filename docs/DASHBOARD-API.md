@@ -35,6 +35,8 @@ Manual refresh is throttled to one request per vehicle per 60 seconds.
 | GET | `/api/vehicles/{vin}/calibration` | Stored route model + data readiness |
 | POST | `/api/vehicles/{vin}/calibration/fit` | Fit the route model on the stored trips |
 | POST | `/api/vehicles/{vin}/calibration/reset` | Remove the stored route model |
+| POST | `/api/vehicles/{vin}/trips/vectors/refresh` | Rebuild the trip feature vectors and the HNSW index |
+| GET | `/api/vehicles/{vin}/trips/{tripId}/similar?limit=5` | Trips that most resemble this one (vector engine) |
 
 Dates are `YYYY-MM-DD` and inclusive. `days` is 1–365.
 

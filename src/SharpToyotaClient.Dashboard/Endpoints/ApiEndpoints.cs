@@ -395,6 +395,67 @@ public static class ApiEndpoints
             return Results.NoContent();
         });
 
+        // Vector engine (dogfood): rebuild the per-trip feature vectors and the HNSW index.
+        api.MapPost("/vehicles/{vin}/trips/vectors/refresh", async (
+            string vin,
+            VehicleRepository vehicles,
+            TripSimilarityService similarity,
+            CancellationToken cancellationToken) =>
+        {
+            var vehicle = await vehicles.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            if (vehicle is null)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", $"Vehicle {vin} is unknown.");
+            }
+
+            var (count, indexed) = await similarity.RefreshAsync(vin, cancellationToken).ConfigureAwait(false);
+            return Results.Ok(new { vin, vectors = count, indexed, windowDays = TripSimilarityService.WindowDays });
+        });
+
+        // Vector engine (dogfood): the trips that most resemble one trip.
+        api.MapGet("/vehicles/{vin}/trips/{tripId}/similar", async (
+            string vin,
+            string tripId,
+            int? limit,
+            VehicleRepository vehicles,
+            TripSimilarityService similarity,
+            CancellationToken cancellationToken) =>
+        {
+            var vehicle = await vehicles.GetAsync(vin, cancellationToken).ConfigureAwait(false);
+            if (vehicle is null)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", $"Vehicle {vin} is unknown.");
+            }
+
+            try
+            {
+                var matches = await similarity
+                    .FindSimilarAsync(vin, tripId, Math.Clamp(limit ?? 5, 1, 20), cancellationToken)
+                    .ConfigureAwait(false);
+
+                return Results.Ok(new
+                {
+                    vin,
+                    tripId,
+                    count = matches.Count,
+                    similar = matches.Select(match => new
+                    {
+                        tripId = match.Trip.TripId,
+                        startedUtc = match.Trip.StartedUtc,
+                        distanceKm = Math.Round(match.Trip.DistanceKm, 1),
+                        durationMinutes = match.Trip.DurationMinutes,
+                        avgSpeedKmh = match.Trip.AvgSpeedKmh,
+                        kwhPer100Km = match.Trip.KwhPer100Km,
+                        similarity = match.Similarity,
+                    }),
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return Error(StatusCodes.Status404NotFound, "not_found", ex.Message);
+            }
+        });
+
         return endpoints;
     }
 

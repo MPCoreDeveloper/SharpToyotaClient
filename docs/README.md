@@ -18,6 +18,7 @@ Everything about the client library and the EV-first dashboard. New here? Start 
 | [Configuration](CONFIGURATION.md) | Environment variables, app options, Settings precedence |
 | [Docker](DOCKER.md) | Published image, compose, Home Assistant app, backup, upgrades |
 | [Home Assistant](HOME_ASSISTANT.md) | MQTT discovery, entities, JSON dump, input topics, automations |
+| [SharpCoreDB](SHARPCOREDB.md) | Why the dashboard is the reference SharpCoreDB app: encryption, the vector engine for similar trips, and the engine issues we reported |
 | [Troubleshooting](TROUBLESHOOTING.md) | Symptom → cause → fix, logs and diagnostics |
 | [Development](DEVELOPMENT.md) | Build, tests, local run, manual PDFs, container publishing |
 | [Architecture (library)](ARCHITECTURE.md) | Client library design and authentication flow |
