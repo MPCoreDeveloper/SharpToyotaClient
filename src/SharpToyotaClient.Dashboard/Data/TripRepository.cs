@@ -40,6 +40,13 @@ public sealed class TripRepository(DashboardDatabase database)
         """;
 
     /// <summary>Inserts or updates trips by <c>trip_id</c>, so re-syncing the same window is idempotent.</summary>
+    /// <remarks>
+    /// One statement per trip on purpose. SharpCoreDB 2.3.21 does not honour <c>ON CONFLICT</c> inside
+    /// <c>ExecuteBatchSQL</c> (a key that already exists fails with <c>UNIQUE constraint failed</c>), and the
+    /// <c>INSERT OR REPLACE</c> workaround hangs inside <c>ExecuteBatchSQLOptimized</c> when a batched replace
+    /// turns a nullable column into <c>NULL</c> — measured on this schema, see <c>docs/SHARPCOREDB-NATIVE.md</c>
+    /// §7. Batching this path is therefore blocked on the engine, not on us.
+    /// </remarks>
     public async Task<int> UpsertManyAsync(
         string vin,
         IReadOnlyList<TripRecord> trips,

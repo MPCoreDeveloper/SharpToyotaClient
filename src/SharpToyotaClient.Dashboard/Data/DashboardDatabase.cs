@@ -236,6 +236,41 @@ public sealed class DashboardDatabase : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Executes many statements as one batched write under the process-wide gate.
+    /// </summary>
+    /// <remarks>
+    /// <c>ExecuteBatchSQL</c> flushes once per table instead of once per statement, which is the difference
+    /// between a linear and a quadratic write path on a <c>.scdb</c> file: measured on SharpCoreDB 2.3.21,
+    /// 2 000 single-row inserts took 6 186 ms against 49 ms for the same rows in one batch. Statements carry
+    /// their values inline, so callers render them with <see cref="SqlLiteral"/>.
+    /// </remarks>
+    /// <param name="statements">Complete SQL statements, executed in order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async ValueTask WriteBatchAsync(
+        IReadOnlyList<string> statements,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(statements);
+
+        if (statements.Count == 0)
+        {
+            return;
+        }
+
+        var database = RequireDatabase();
+
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            database.ExecuteBatchSQL(statements);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     /// <summary>Cheap liveness probe used by <c>/healthz</c>; false while locked.</summary>
     public async Task<bool> ProbeAsync(CancellationToken cancellationToken = default)
     {

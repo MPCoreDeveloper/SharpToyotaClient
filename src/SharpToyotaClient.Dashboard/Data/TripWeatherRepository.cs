@@ -36,6 +36,10 @@ public sealed class TripWeatherRepository(DashboardDatabase database)
     /// <summary>Upserts a batch of trip weather rows.</summary>
     /// <param name="records">Readings to store; duplicates update the row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <remarks>
+    /// One statement per reading on purpose: a batched <c>INSERT OR REPLACE</c> of this table hung inside
+    /// <c>ExecuteBatchSQLOptimized</c> on SharpCoreDB 2.3.21 (see <c>docs/SHARPCOREDB-NATIVE.md</c> §7).
+    /// </remarks>
     public async Task UpsertAsync(
         IReadOnlyList<TripWeatherRecord> records,
         CancellationToken cancellationToken = default)

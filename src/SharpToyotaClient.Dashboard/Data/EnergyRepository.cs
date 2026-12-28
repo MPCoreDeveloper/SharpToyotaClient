@@ -46,6 +46,13 @@ public sealed class EnergyRepository(DashboardDatabase database)
         """;
 
     /// <summary>Replaces every derived session for a vehicle that started at or after <paramref name="fromUtc"/>.</summary>
+    /// <remarks>
+    /// Deliberately still one statement per session. A batched variant (range delete, then every session as one
+    /// <c>INSERT OR REPLACE</c> batch) was measured to hang inside
+    /// <c>SingleFileDatabaseBatchExtension.ExecuteBatchSQLOptimized</c> on this schema — see
+    /// <c>docs/SHARPCOREDB-NATIVE.md</c> §7 — so the derived sessions stay on the per-statement path until that is
+    /// understood. The delete and the inserts share one write gate acquisition, so the table is still consistent.
+    /// </remarks>
     public async Task ReplaceSessionsAsync(
         string vin,
         DateTimeOffset fromUtc,
@@ -159,6 +166,11 @@ public sealed class EnergyRepository(DashboardDatabase database)
     };
 
     /// <summary>Inserts or updates the derived energy for a batch of trips.</summary>
+    /// <remarks>
+    /// One statement per record on purpose: a batched <c>INSERT OR REPLACE</c> of this table hung inside
+    /// <c>ExecuteBatchSQLOptimized</c> on SharpCoreDB 2.3.21 when the replace turned <c>start_soc</c>/<c>end_soc</c>
+    /// into <c>NULL</c> (see <c>docs/SHARPCOREDB-NATIVE.md</c> §7).
+    /// </remarks>
     public async Task UpsertTripEnergyAsync(
         IReadOnlyList<TripEnergyRecord> records,
         CancellationToken cancellationToken = default)
