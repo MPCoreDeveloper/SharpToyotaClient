@@ -123,7 +123,10 @@ only by the Analytics API.
 ## 7. Findings for the engine
 
 Everything here was reproduced on 2.3.21 while building the batched write path. Items 1, 5, 6 and 7 are what
-stopped that work.
+stopped that work. Filed upstream: [#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056) (vector engine
+and SQL projection), [#1059](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1059) (the batch path),
+[#1060](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1060) (manual drift) and
+[#1061](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1061) (single-file catalogue and API gaps).
 
 1. **Silent unordered fallback** (reproduced twice): a vector `ORDER BY` without an index returns insertion order
    instead of failing — a similarity search becomes an arbitrary `LIMIT`. Reported on
