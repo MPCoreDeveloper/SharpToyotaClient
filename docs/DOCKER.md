@@ -1,7 +1,7 @@
 # Docker deployment
 
 > New to the project? Read the [Dutch manual](MANUAL.md) / [English manual](MANUAL-EN.md) or the
-> [Dutch PDF](SharpToyotaDashboard-Manual-1.7.0.pdf) / [English PDF](SharpToyotaDashboard-Manual-EN-1.7.0.pdf)
+> [Dutch PDF](SharpToyotaDashboard-Manual-1.8.0.pdf) / [English PDF](SharpToyotaDashboard-Manual-EN-1.8.0.pdf)
 > first. Configuration reference: [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Quick start

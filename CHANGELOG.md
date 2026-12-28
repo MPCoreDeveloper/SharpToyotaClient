@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.0] - 2026-12-28
 
 ### Added
 
@@ -24,11 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   encryption story, the vector engine with the exact SQL, the feature-vector table, and the two engine
   defects we reproduced and reported upstream
   ([SharpCoreDB#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056)).
-
-### Fixed
-
-- The master-key unlock path no longer reports a raw engine exception when the password does not match
-  the file; it returns to the unlock page with the *wrong password* message.
 
 ## [1.7.0] - 2026-12-28
 

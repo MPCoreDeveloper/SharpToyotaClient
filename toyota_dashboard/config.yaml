@@ -1,5 +1,5 @@
 name: Sharp Toyota Dashboard
-version: "1.7.0"
+version: "1.8.0"
 slug: sharp_toyota_dashboard
 description: >-
   EV-first, self-hosted Toyota Connected Services dashboard (Blazor + SharpCoreDB) with SOC-based
