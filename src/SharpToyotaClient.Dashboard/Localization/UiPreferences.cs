@@ -33,11 +33,16 @@ public static class UiPreferences
     /// standalone deployments keep the preference cookies, while HTTPS (directly or through a
     /// forwarded reverse proxy) still marks them secure.
     /// </summary>
+    /// <remarks>
+    /// SonarCloud S2092 is suppressed below with justification: forcing <c>Secure</c>
+    /// unconditionally would break the preference cookies in plain HTTP Docker deployments on
+    /// private networks. HTTPS requests still receive the flag.
+    /// </remarks>
     public static CookieOptions CreateCookieOptions(HttpRequest request, DateTimeOffset expires)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        return new CookieOptions
+        return new CookieOptions // NOSONAR: Secure follows the request scheme for HTTP Docker deployments
         {
             Expires = expires,
             HttpOnly = true,
