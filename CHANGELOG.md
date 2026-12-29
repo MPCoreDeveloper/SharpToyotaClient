@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-29
+
+### Fixed
+
+- **Standalone HTTP Docker deployments** now work out of the box: HSTS, CSP
+  `upgrade-insecure-requests` and the `Secure` flag on UI preference cookies are only enabled when
+  the request uses HTTPS (directly or through `X-Forwarded-Proto`), while HTTPS deployments keep
+  the full hardening.
+- **Forwarded headers in containers** are now trusted from loopback and private networks, so Home
+  Assistant ingress and reverse proxies that terminate TLS keep HTTPS detection.
+- **`blazor.web.js` is included again in published images** (`RequiresAspNetWebAssets` is set
+  explicitly for the Docker restore-before-copy build); interactive Blazor controls such as Save
+  no longer fail with a 404.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added

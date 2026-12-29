@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.1
+
+- Support standalone HTTP Docker deployments: HSTS, CSP `upgrade-insecure-requests` and `Secure`
+  UI preference cookies are only enabled on HTTPS requests.
+- Trust `X-Forwarded-For` / `X-Forwarded-Proto` from loopback and private networks, keeping full
+  hardening behind Home Assistant ingress and reverse proxies.
+- Include `blazor.web.js` in published images again so interactive Blazor controls (including Save)
+  work.
+
 ## 1.7.0
 
 - Self-calibrating route model: the planner fits rolling resistance, drag area and heating power on your

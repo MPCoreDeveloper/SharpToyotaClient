@@ -13,7 +13,7 @@
 
     <AssemblyName>SharpToyotaClient.Dashboard</AssemblyName>
     <RootNamespace>SharpToyotaClient.Dashboard</RootNamespace>
-    <Version>1.8.0</Version>
+    <Version>1.8.1</Version>
     <Product>Sharp Toyota Dashboard</Product>
     <Description>Self-hosted Toyota Connected Services dashboard (Blazor + SharpCoreDB + Home Assistant MQTT).</Description>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
