@@ -890,8 +890,9 @@ consistente database. Zie <a href="HOME_ASSISTANT.md">HOME_ASSISTANT.md</a> en
 <p>De container luistert op <strong>8080</strong> met HTTP. Termineer TLS in Caddy, Traefik, nginx of HA-ingress. De app
 vertrouwt <code>X-Forwarded-For</code> en <code>X-Forwarded-Proto</code>. Bij een proxy met een pathprefix leest hij ook
 <code>X-Forwarded-Prefix</code> (en de oude Home Assistant-header <code>X-Ingress-Path</code>), zodat Blazor-links,
-redirects en SignalR onder dat prefix blijven. HSTS wordt in Productie verstuurd; schakel dat alleen
-in als het hele domein HTTPS is.</p>
+redirects en SignalR onder dat prefix blijven. HSTS, CSP <code>upgrade-insecure-requests</code> en de
+<code>Secure</code>-flag op cookies voor UI-voorkeuren worden alleen ingeschakeld bij HTTPS-verzoeken (direct of
+via <code>X-Forwarded-Proto</code>); gewoon HTTP op poort 8080 werkt zonder extra configuratie.</p>
 <h2 id="46-eerste-start">4.6 Eerste start</h2>
 <ol>
 <li>Controleer <code>docker compose logs</code> op <code>Application started</code> en <code>Now listening on</code>.</li>

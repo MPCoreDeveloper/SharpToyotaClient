@@ -133,7 +133,10 @@ usual; `TZ` also drives the local timestamps in the UI.
 - The container trusts `X-Forwarded-For` / `X-Forwarded-Proto`.
 - `SafeWebCore` sends `frame-ancestors 'none'`, so embedding the UI in an iframe is blocked by design
   (use a link or Home Assistant panel instead).
-- HSTS is always sent in Production; only enable it on the public hostname if the whole site is HTTPS.
+- HSTS and CSP `upgrade-insecure-requests` are emitted only for HTTPS requests, and the UI preference
+  cookies get the `Secure` flag only over HTTPS. Plain HTTP on port 8080 (standalone Docker without a
+  reverse proxy) therefore works out of the box; HTTPS directly or via `X-Forwarded-Proto` keeps the
+  full hardening.
 
 ## Backup and restore
 

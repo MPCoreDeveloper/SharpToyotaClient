@@ -6,6 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>15.0</LangVersion>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- The Docker build restores before copying the Razor sources, so the Web SDK cannot infer
+         this from the .razor content items. Without it, publish omits the framework static web
+         assets (_framework/blazor.web.js), leaving the Blazor UI without its client script. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
 
     <AssemblyName>SharpToyotaClient.Dashboard</AssemblyName>
     <RootNamespace>SharpToyotaClient.Dashboard</RootNamespace>

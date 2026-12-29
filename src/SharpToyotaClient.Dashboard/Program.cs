@@ -324,15 +324,21 @@ var mapTiles = ParseBool(Environment.GetEnvironmentVariable("MAP_TILES"), fallba
 builder.Services.AddNetSecureHeaders(options =>
 {
     options.ApplyPreset(SecurePresets.BlazorWebSocket());
+    // Standalone Docker deployments may serve plain HTTP. HSTS is therefore only emitted for
+    // HTTPS requests, and upgrade-insecure-requests is added to the CSP by a custom policy only
+    // on HTTPS; over plain HTTP both would rewrite the app's own assets and SignalR to https://.
+    options.EmitHstsOnlyOverHttps = true;
     options.Csp = options.Csp with
     {
         BaseUri = "'self'",
         RequireTrustedTypesFor = string.Empty,
         TrustedTypes = string.Empty,
+        EnableUpgradeInsecureRequests = false,
         ImgSrc = mapTiles
             ? $"{options.Csp.ImgSrc} {TileMap.TileHost}".Trim()
             : options.Csp.ImgSrc,
     };
+    options.CustomPolicies.Add(new HttpsUpgradeInsecureRequestsPolicy());
 
     if (mapTiles)
     {
@@ -360,6 +366,12 @@ app.Use(async (context, next) =>
     await next(context);
 });
 
+// Trust X-Forwarded-Proto / X-Forwarded-For from loopback and private networks (Docker bridge
+// networks, Home Assistant ingress and typical LAN reverse proxies). Without this, a container
+// behind a TLS-terminating proxy sees plain HTTP and would drop HSTS, CSP upgrade-insecure-requests
+// and the Secure cookie flag even though the browser is on HTTPS.
+app.UseForwardedHeaders(CreateForwardedHeadersOptions());
+
 // Explicit routing keeps the ingress path-base middleware ahead of endpoint selection. Minimal APIs
 // add routing implicitly, but the automatic middleware runs before this point.
 app.UseRouting();
@@ -367,20 +379,14 @@ app.UseRouting();
 // Resolve the UI culture before Blazor components and scoped services are created.
 app.UseRequestLocalization(app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
 
-app.UseForwardedHeaders(new ForwardedHeadersOptions
-{
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-});
-
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/error", createScopeForErrors: true);
-    app.UseHsts();
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
-// SafeWebCore: security headers (CSP with nonce, HSTS, frame-ancestors, ...).
+// SafeWebCore: security headers (CSP with nonce, HSTS only over HTTPS, frame-ancestors, ...).
 app.UseNetSecureHeaders();
 
 app.UseAuthentication();
@@ -423,7 +429,7 @@ app.MapPost("/preferences/theme", (HttpContext context, IFormCollection form) =>
     context.Response.Cookies.Append(
         UiPreferences.ThemeCookie,
         theme,
-        CreateCookieOptions(DateTimeOffset.UtcNow.AddYears(1)));
+        UiPreferences.CreateCookieOptions(context.Request, DateTimeOffset.UtcNow.AddYears(1)));
 
     return Results.Redirect(IngressPath.Combine(
         context.Request,
@@ -437,7 +443,7 @@ app.MapPost("/preferences/culture", (HttpContext context, IFormCollection form) 
     context.Response.Cookies.Append(
         UiPreferences.CultureCookie,
         value,
-        CreateCookieOptions(DateTimeOffset.UtcNow.AddYears(1)));
+        UiPreferences.CreateCookieOptions(context.Request, DateTimeOffset.UtcNow.AddYears(1)));
 
     return Results.Redirect(IngressPath.Combine(
         context.Request,
@@ -470,15 +476,19 @@ if (dashboardSettings.RequiresLogin)
 app.Run();
 return 0;
 
-static CookieOptions CreateCookieOptions(DateTimeOffset expires) => new()
+static ForwardedHeadersOptions CreateForwardedHeadersOptions()
 {
-    Expires = expires,
-    HttpOnly = true,
-    SameSite = SameSiteMode.Lax,
-    Path = "/",
-    // UI preference cookies are sent only over HTTPS (directly or through Home Assistant ingress).
-    Secure = true,
-};
+    var options = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    };
+
+    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("10.0.0.0/8"));
+    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("172.16.0.0/12"));
+    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("192.168.0.0/16"));
+    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("fc00::/7"));
+    return options;
+}
 
 static string FirstNonEmpty(params string?[] values)
 {

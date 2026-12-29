@@ -28,6 +28,25 @@ public static class UiPreferences
         return Themes.Contains(value) ? value : "auto";
     }
 
+    /// <summary>
+    /// Cookie options for UI preferences. <c>Secure</c> follows the request scheme: plain HTTP
+    /// standalone deployments keep the preference cookies, while HTTPS (directly or through a
+    /// forwarded reverse proxy) still marks them secure.
+    /// </summary>
+    public static CookieOptions CreateCookieOptions(HttpRequest request, DateTimeOffset expires)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return new CookieOptions
+        {
+            Expires = expires,
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            Secure = request.IsHttps,
+        };
+    }
+
     /// <summary>Only allows same-site, path-relative return URLs.</summary>
     public static string SafeReturnUrl(string? candidate)
     {

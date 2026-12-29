@@ -329,8 +329,9 @@ for all options and topics.
 The container listens on **8080** over HTTP. Terminate TLS in Caddy, Traefik, nginx or HA ingress.
 The app trusts `X-Forwarded-For` and `X-Forwarded-Proto`. For a path-prefixed proxy it also reads
 `X-Forwarded-Prefix` (and Home Assistant's legacy `X-Ingress-Path`), so Blazor links, redirects and
-SignalR stay under the prefix. HSTS is sent in Production; enable it only when the whole domain uses
-HTTPS.
+SignalR stay under the prefix. HSTS, CSP `upgrade-insecure-requests` and the `Secure` flag on UI
+preference cookies are enabled only when the request uses HTTPS (directly or via `X-Forwarded-Proto`);
+plain HTTP on port 8080 works without extra configuration.
 
 ## 4.6 First start
 

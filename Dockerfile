@@ -12,11 +12,14 @@ COPY src/SharpToyotaClient.Dashboard/SharpToyotaClient.Dashboard.csproj src/Shar
 RUN dotnet restore src/SharpToyotaClient.Dashboard/SharpToyotaClient.Dashboard.csproj
 
 COPY src/ src/
+# RequiresAspNetWebAssets is set explicitly in the Dashboard csproj because restore runs before
+# the Razor sources are copied; without it the framework's blazor.web.js is missing from publish.
 RUN dotnet publish src/SharpToyotaClient.Dashboard/SharpToyotaClient.Dashboard.csproj \
     -c Release \
     -o /app/publish \
     /p:UseAppHost=false \
-    --no-restore
+    --no-restore \
+    && test -f /app/publish/wwwroot/_framework/blazor.web.js
 
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime

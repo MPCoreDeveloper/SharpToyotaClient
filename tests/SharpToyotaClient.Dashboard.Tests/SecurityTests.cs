@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using SharpToyotaClient.Dashboard;
 using SharpToyotaClient.Dashboard.Security;
 
@@ -42,5 +43,47 @@ public sealed class SecurityTests
         };
 
         Assert.Equal(Path.Combine("var", "lib", "toyota", "x.scdb"), options.DatabasePath);
+    }
+
+    [Fact]
+    public void Https_upgrade_policy_adds_the_directive_on_https()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Scheme = "https";
+        context.Response.Headers["Content-Security-Policy"] = "default-src 'self'";
+
+        new HttpsUpgradeInsecureRequestsPolicy().Apply(context.Response);
+
+        Assert.Equal(
+            "default-src 'self'; upgrade-insecure-requests",
+            context.Response.Headers["Content-Security-Policy"].ToString());
+    }
+
+    [Fact]
+    public void Https_upgrade_policy_leaves_plain_http_csp_untouched()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Scheme = "http";
+        context.Response.Headers["Content-Security-Policy"] = "default-src 'self'";
+
+        new HttpsUpgradeInsecureRequestsPolicy().Apply(context.Response);
+
+        Assert.Equal(
+            "default-src 'self'",
+            context.Response.Headers["Content-Security-Policy"].ToString());
+    }
+
+    [Fact]
+    public void Https_upgrade_policy_does_not_duplicate_the_directive()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Scheme = "https";
+        context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; upgrade-insecure-requests";
+
+        new HttpsUpgradeInsecureRequestsPolicy().Apply(context.Response);
+
+        Assert.Equal(
+            "default-src 'self'; upgrade-insecure-requests",
+            context.Response.Headers["Content-Security-Policy"].ToString());
     }
 }
