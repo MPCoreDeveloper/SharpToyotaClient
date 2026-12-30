@@ -78,20 +78,19 @@ CREATE TABLE IF NOT EXISTS trip_vectors (
     features_json TEXT,
     computed_utc  TEXT
 );
+
+CREATE VECTOR INDEX IF NOT EXISTS ix_trip_vectors_embedding
+    ON trip_vectors (embedding) USING HNSW;
 ```
 
-The HNSW index is **not** part of the schema. It is created by
-`TripVectorRepository.EnsureVectorIndexAsync` once the table holds rows, for the reason in §4.1:
-
-```sql
-CREATE VECTOR INDEX ix_trip_vectors_embedding ON trip_vectors (embedding) USING HNSW;
-```
-
+The HNSW index is created on every start from the schema. Since SharpCoreDB **2.3.22** an index on an
+empty `VECTOR(13)` column uses the declared dimension, the DDL accepts `IF NOT EXISTS`, and writes keep
+the live index in step — so the index no longer needs to wait for the first batch of vectors (§4.1).
 
 ### 3.3 The ranking query
 
 ```sql
-SELECT trip_id
+SELECT trip_id, vec_distance_cosine(embedding, '[0.52,0.29,0.69,…]') AS distance
 FROM   trip_vectors
 ORDER  BY vec_distance_cosine(embedding, '[0.52,0.29,0.69,…]')
 LIMIT  100;
@@ -100,14 +99,14 @@ LIMIT  100;
 Two deliberate choices:
 
 * **No `WHERE`.** The optimizer rewrites exactly the `ORDER BY vec_distance_*(col, vector) LIMIT k`
-  shape into an HNSW top-k search. A filtered variant falls back to a table scan, and (see §4.2) that
-  scan returns rows *unordered* instead of sorted. The vehicle filter is therefore applied in C# over
-  the ranked ids; with one or two cars in a household a budget of 50–200 ids costs nothing.
+  shape into an HNSW top-k search. HNSW has no filtered search, so the vehicle filter is applied in C#
+  over the ranked ids; with one or two cars in a household a budget of 50–200 ids costs nothing.
 * **The query vector is inlined** as a bracketed literal produced by `TripFeatureVector.ToLiteral`
   (invariant decimals only, no user input), because the SQL function expects a literal.
 
-The similarity **score** is recomputed in managed code (`TripFeatureVector.Cosine`) for the returned
-neighbours, per §4.2.
+SharpCoreDB **2.3.22** evaluates `vec_distance_cosine` in the `SELECT` list (§4.2), so the returned
+`distance` column is the engine's own cosine distance (`1 - similarity`). The service derives
+`similarity = 1 - distance` directly instead of recomputing it in managed code.
 
 ### 3.4 API
 
@@ -121,53 +120,55 @@ The service behind it is `Services/Planning/TripSimilarityService.cs`; the stora
 
 ---
 
-## 4. What we found (and reported upstream)
+## 4. What we found (reported upstream and fixed in 2.3.22)
 
-Both findings were reproduced against `SharpCoreDB` **2.3.21** + `SharpCoreDB.VectorSearch` **2.3.21**
-on .NET 11 and are filed as
-[MPCoreDeveloper/SharpCoreDB#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056).
+All three vector findings were reproduced against `SharpCoreDB` **2.3.21** +
+`SharpCoreDB.VectorSearch` **2.3.21** on .NET 11, filed as
+[MPCoreDeveloper/SharpCoreDB#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056), and
+resolved in **2.3.22**. The workarounds described below are gone from the codebase.
 
-### 4.1 An index on an empty table guesses 1536 dimensions
+### 4.1 An index on an empty table guesses 1536 dimensions — fixed in 2.3.22
 
 ```sql
 CREATE TABLE t (id TEXT PRIMARY KEY, embedding VECTOR(3));
-CREATE VECTOR INDEX ix ON t (embedding) USING HNSW;   -- succeeds …
-INSERT INTO t VALUES ('a', '[1,0,0]');                -- stored as Single[3]
+CREATE VECTOR INDEX ix ON t (embedding) USING HNSW;   -- 2.3.21: built for 1536 dimensions
+INSERT INTO t VALUES ('a', '[1,0,0]');                -- 2.3.22: stored as Single[3]
 SELECT id FROM t ORDER BY vec_distance_cosine(embedding, '[1,0,0]') LIMIT 3;
--- ArgumentException: Query vector has 3 dimensions, index requires 1536
+-- 2.3.21: ArgumentException: Query vector has 3 dimensions, index requires 1536
 ```
 
-The engine falls back to the OpenAI embedding size when it cannot detect a dimension, instead of using
-the `VECTOR(n)` declaration that the DDL already carries. The error arrives long after the DDL that
-caused it.
+SharpCoreDB 2.3.22 reads the declared `VECTOR(n)` dimension from the DDL even on an empty table, and
+its write path keeps the live HNSW index in step with inserts, updates and deletes. `trip_vectors` is
+therefore indexed by the schema from the start; the former lazy-create workaround is removed.
 
-**Workaround here:** the index is created lazily, after the first batch of vectors exists. If the shape
-of the table ever changes, drop `ix_trip_vectors_embedding` and re-run the refresh endpoint.
-
-### 4.2 A distance function in a `SELECT` list is not evaluated
+### 4.2 A distance function in a `SELECT` list is not evaluated — fixed in 2.3.22
 
 ```sql
 SELECT id, vec_distance_cosine(embedding, embedding) AS d FROM probe_vectors;
--- returns: id, label, embedding   ← every column, no `d` at all
+-- 2.3.21: returns id, label, embedding ← every column, no `d` at all
+-- 2.3.22: returns id and d (cosine distance = 1 - similarity)
 ```
 
-`SELECT id, label FROM probe_vectors` projects correctly, and the same distance expression **inside
-`ORDER BY` does order correctly** — so the metric works, but it cannot be read back as a value. Without
-an index the `ORDER BY` form silently returns unordered rows instead of failing, which is the more
-dangerous half of the same problem.
+SharpCoreDB 2.3.22 projects the distance through `SqlScalarExpression`. The ranking query now selects
+`vec_distance_cosine(embedding, …) AS distance` directly and the service derives the similarity score
+from that column; the managed-code recomputation workaround is removed. Tests still assert the ordering
+and the returned distances.
 
-**Workaround here:** ranking comes from the `ORDER BY … LIMIT` path (index-backed), the score is
-computed in C# for the handful of returned neighbours, and every test asserts the ordering so a silent
-regression fails the build.
+### 4.3 Smaller things — fixed in 2.3.22
 
-### 4.3 Smaller things
+* `CREATE VECTOR INDEX IF NOT EXISTS …` is accepted as the idempotent form (creates when absent,
+  no-op when present), so the `sqlite_master` probe is gone.
+* `IDatabase.SetVectorQueryOptimizer(optimizer.CreateScoped(path))` installs a scoped optimizer.
+  `DashboardDatabase` now scopes each opened database, so test containers no longer share the
+  process-wide optimizer.
 
-* `CREATE VECTOR INDEX IF NOT EXISTS …` raises
-  `InvalidOperationException: CREATE VECTOR INDEX requires: …`. There is no idempotent form, so the
-  repository checks `sqlite_master` before creating the index.
-* `SqlParser.SetVectorQueryOptimizer` is internal while `VectorQueryOptimizer.CreateScoped(database)`
-  is public, so a host with more than one database (our integration tests) cannot scope indexes. The
-  tests therefore register `AddVectorSupport()` and accept the process-wide optimizer.
+### 4.4 New in 2.3.22: `ON CONFLICT … DO UPDATE` on a `VECTOR` column
+
+Upgrading surfaced one compatibility bug in 2.3.22: `INSERT … ON CONFLICT (id) DO UPDATE SET
+embedding = excluded.embedding` fails with `InvalidOperationException: Invalid value 'System.Single[]'
+for data type Vector`. `TripVectorRepository` therefore uses SQLite's `INSERT OR REPLACE`, which
+performs the same primary-key upsert and keeps the live HNSW index consistent (verified across replace,
+delete and reopen).
 
 ---
 
@@ -207,7 +208,8 @@ against a real encrypted database, and documented with its limitations — inclu
 
 Everything in this page until now talks to SharpCoreDB in **SQLite-shaped SQL**. That is a migration aid the engine
 offers its users, not its ceiling. [`SHARPCOREDB-NATIVE.md`](SHARPCOREDB-NATIVE.md) records what the native dialect
-and API add on our exact layout (`.scdb`, Native dialect), measured on 2.3.21: batched writes that are 51–125×
+and API add on our exact layout (`.scdb`, Native dialect), measured on 2.3.21 (the vector workarounds
+were re-verified on 2.3.22): batched writes that are 51–125×
 faster than per-row statements, `information_schema.indexes`, no-SQL point CRUD, engine telemetry
 (`GetStorageStatistics`, `GetCryptoInfo`, `VacuumAsync`), master-password rotation, `EXPLAIN`, `ULID()`, and the
 native-only packages (Analytics, BM25 + RRF, Graph, time series, projections) we have not used yet.

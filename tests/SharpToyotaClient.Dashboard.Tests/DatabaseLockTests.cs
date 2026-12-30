@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SharpCoreDB;
+using SharpCoreDB.VectorSearch;
 using SharpToyotaClient.Dashboard.Data;
 
 namespace SharpToyotaClient.Dashboard.Tests;
@@ -21,6 +22,7 @@ public sealed class DatabaseLockTests : IDisposable
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
         services.AddSharpCoreDB();
+        services.AddVectorSupport();
 
         _provider = services.BuildServiceProvider();
         _factory = _provider.GetRequiredService<DatabaseFactory>();
@@ -100,6 +102,10 @@ public sealed class DatabaseLockTests : IDisposable
             AllowGeneratedMasterKey = false,
         });
 
-        return new DashboardDatabase(_factory, options, _logger);
+        return new DashboardDatabase(
+            _factory,
+            options,
+            _logger,
+            _provider.GetRequiredService<SharpCoreDB.Interfaces.IVectorQueryOptimizer>());
     }
 }

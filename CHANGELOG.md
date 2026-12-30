@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **SharpCoreDB upgraded to 2.3.22** (`SharpCoreDB` + `SharpCoreDB.VectorSearch`). The vector workarounds
+  from 2.3.21 are gone: the HNSW index is declared in the schema with `CREATE VECTOR INDEX IF NOT EXISTS`
+  (the declared `VECTOR(13)` dimension is used even on an empty table), writes keep the live index in
+  step, `vec_distance_cosine` is projected in the `SELECT` list so the similarity score comes directly
+  from SQL, and every opened database gets a scoped vector optimizer. `trip_vectors` upserts use
+  `INSERT OR REPLACE` because 2.3.22 rejects `ON CONFLICT DO UPDATE` on a `VECTOR` column.
+
 ## [1.8.1] - 2026-12-29
 
 ### Fixed

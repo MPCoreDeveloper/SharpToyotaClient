@@ -33,6 +33,15 @@ public sealed class TripVectorTests
             SyncedUtc = DateTimeOffset.UtcNow,
         };
 
+    private static float[] Vector(float x, float y, float z = 0)
+    {
+        var vector = new float[TripFeatureVector.Dimensions];
+        vector[0] = x;
+        vector[1] = y;
+        vector[2] = z;
+        return vector;
+    }
+
     [Fact]
     public void Embedding_is_deterministic_bounded_and_thirteen_dimensional()
     {
@@ -74,24 +83,89 @@ public sealed class TripVectorTests
     }
 
     [Fact]
-    public async Task Repository_ranks_vectors_with_the_hnsw_index()
+    public async Task Repository_ranks_vectors_with_the_sql_distance_from_the_hnsw_index()
+    {
+        await using var db = new TestDatabase();
+        var vectors = new TripVectorRepository(db.Database);
+        var north = Vector(1, 0);
+        var east = Vector(0, 1);
+        var northEast = Vector(0.7071f, 0.7071f);
+
+        await vectors.UpsertManyAsync(
+        [
+            new TripEmbedding("north", "VIN1", north, "{}", DateTimeOffset.UtcNow),
+            new TripEmbedding("east", "VIN1", east, "{}", DateTimeOffset.UtcNow),
+            new TripEmbedding("north-east", "VIN1", northEast, "{}", DateTimeOffset.UtcNow),
+        ]);
+
+        Assert.Equal(3, await vectors.CountAsync("VIN1"));
+
+        var ranked = await vectors.RankAsync(TripFeatureVector.ToLiteral(north), 3);
+
+        Assert.Equal(["north", "north-east", "east"], ranked.Select(match => match.TripId));
+        Assert.Equal(0, ranked[0].Distance, 5);
+        Assert.Equal(1d - TripFeatureVector.Cosine(north, northEast), ranked[1].Distance, 4);
+        Assert.Equal(1, ranked[2].Distance, 5);
+    }
+
+    [Fact]
+    public async Task Schema_index_on_the_empty_table_uses_declared_dimensions_and_follows_writes()
     {
         await using var db = new TestDatabase();
         var vectors = new TripVectorRepository(db.Database);
 
+        var catalog = await db.Database.ReadAsync(
+            database => database.ExecuteQuery(
+                "SELECT index_name, index_type FROM information_schema.indexes WHERE table_name = 'trip_vectors'"));
+        Assert.Contains(catalog, row =>
+            row.AsString("index_name") == TripVectorRepository.VectorIndexName &&
+            string.Equals(row.AsString("index_type"), "HNSW", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(0, await vectors.CountAsync());
+        Assert.True(await vectors.EnsureVectorIndexAsync());
+
+        var north = Vector(1, 0);
         await vectors.UpsertManyAsync(
         [
-            new TripEmbedding("north", "VIN1", [1, 0, 0], "{}", DateTimeOffset.UtcNow),
-            new TripEmbedding("east", "VIN1", [0, 1, 0], "{}", DateTimeOffset.UtcNow),
-            new TripEmbedding("north-east", "VIN1", [0.7071f, 0.7071f, 0], "{}", DateTimeOffset.UtcNow),
+            new TripEmbedding("north", "VIN1", north, "{}", DateTimeOffset.UtcNow),
+            new TripEmbedding("east", "VIN1", Vector(0, 1), "{}", DateTimeOffset.UtcNow),
+            new TripEmbedding("north-east", "VIN1", Vector(0.7071f, 0.7071f), "{}", DateTimeOffset.UtcNow),
         ]);
 
-        Assert.True(await vectors.EnsureVectorIndexAsync());
-        Assert.Equal(3, await vectors.CountAsync("VIN1"));
+        var ranked = await vectors.RankAsync(TripFeatureVector.ToLiteral(north), 3);
+        Assert.Equal(["north", "north-east", "east"], ranked.Select(match => match.TripId));
 
-        var ranked = await vectors.RankAsync(TripFeatureVector.ToLiteral([1, 0, 0]), 3);
+        // An upsert and a delete after the index was built must stay visible to the live index.
+        await vectors.UpsertManyAsync(
+        [
+            new TripEmbedding("east", "VIN1", Vector(0.9f, 0.1f), "{}", DateTimeOffset.UtcNow),
+        ]);
+        await vectors.DeleteAsync("north-east");
 
-        Assert.Equal(["north", "north-east", "east"], ranked);
+        ranked = await vectors.RankAsync(TripFeatureVector.ToLiteral(north), 3);
+        Assert.Equal(["north", "east"], ranked.Select(match => match.TripId));
+    }
+
+    [Fact]
+    public async Task Empty_vector_column_index_uses_declared_dimension_and_projects_distance()
+    {
+        await using var db = new TestDatabase();
+        await db.Database.WriteAsync(database =>
+        {
+            database.ExecuteSQL("CREATE TABLE probe_vectors (id TEXT PRIMARY KEY, embedding VECTOR(3))");
+            database.ExecuteSQL("CREATE VECTOR INDEX ix_probe_embedding ON probe_vectors (embedding) USING HNSW");
+            database.ExecuteSQL("INSERT INTO probe_vectors (id, embedding) VALUES ('north', '[1,0,0]')");
+            database.ExecuteSQL("INSERT INTO probe_vectors (id, embedding) VALUES ('east', '[0,1,0]')");
+            database.ExecuteSQL("INSERT INTO probe_vectors (id, embedding) VALUES ('north-east', '[0.7071,0.7071,0]')");
+        });
+
+        var rows = await db.Database.ReadAsync(database => database.ExecuteQuery(
+            "SELECT id, vec_distance_cosine(embedding, '[1,0,0]') AS d FROM probe_vectors " +
+            "ORDER BY vec_distance_cosine(embedding, '[1,0,0]') LIMIT 3"));
+
+        Assert.Equal(["north", "north-east", "east"], rows.Select(row => row.AsString("id")));
+        Assert.Equal(0, rows[0].AsDouble("d")!.Value, 5);
+        Assert.Equal(1 - 0.70710678, rows[1].AsDouble("d")!.Value, 4);
+        Assert.Equal(1, rows[2].AsDouble("d")!.Value, 5);
     }
 
     [Fact]
@@ -107,7 +181,7 @@ public sealed class TripVectorTests
 
         var ranked = await vectors.RankAsync(embedding.Literal, 1);
 
-        Assert.Equal(["t1"], ranked);
+        Assert.Equal(["t1"], ranked.Select(match => match.TripId));
     }
 
     [Fact]

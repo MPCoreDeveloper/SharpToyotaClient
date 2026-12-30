@@ -12,9 +12,9 @@ public sealed record SimilarTrip(TripRecord Trip, double Similarity);
 /// </summary>
 /// <remarks>
 /// The vectors are built from the car's own numbers (distance, pace, consumption, time of day,
-/// direction), so the feature works offline and without an embedding model. The engine returns the
-/// ranked ids; the similarity score is recomputed here because a distance projected through SQL is not
-/// reliable in SharpCoreDB 2.3.21 (issue #1056).
+/// direction), so the feature works offline and without an embedding model. SharpCoreDB 2.3.22
+/// projects <c>vec_distance_cosine</c> in the SELECT list, so the engine also supplies the distance
+/// that becomes the similarity score instead of recomputing it in managed code (issue #1056).
 /// </remarks>
 public sealed class TripSimilarityService(
     TripRepository trips,
@@ -77,7 +77,6 @@ public sealed class TripSimilarityService(
                     ?? throw new ArgumentException(
                         $"Trip {tripId} has no speed or position, so it cannot be compared.", nameof(tripId));
 
-        // The index is what makes the ranking real; without it the scan path returns rows unordered.
         await vectors.EnsureVectorIndexAsync(cancellationToken).ConfigureAwait(false);
 
         var ranked = await vectors.RankAsync(
@@ -87,20 +86,14 @@ public sealed class TripSimilarityService(
 
         var byId = tripsInWindow.ToDictionary(trip => trip.TripId, StringComparer.Ordinal);
         var results = new List<SimilarTrip>(limit);
-        foreach (var id in ranked)
+        foreach (var match in ranked)
         {
-            if (id == tripId || !byId.TryGetValue(id, out var candidate))
+            if (match.TripId == tripId || !byId.TryGetValue(match.TripId, out var candidate))
             {
                 continue;
             }
 
-            var vector = TripFeatureVector.FromTrip(candidate, energyByTrip.GetValueOrDefault(id));
-            if (vector is null)
-            {
-                continue;
-            }
-
-            results.Add(new SimilarTrip(candidate, Math.Round(TripFeatureVector.Cosine(query.Vector, vector.Vector), 4)));
+            results.Add(new SimilarTrip(candidate, Math.Round(1d - match.Distance, 4)));
             if (results.Count >= limit)
             {
                 break;

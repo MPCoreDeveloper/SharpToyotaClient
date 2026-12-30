@@ -19,7 +19,7 @@ Everything about the client library and the EV-first dashboard. New here? Start 
 | [Docker](DOCKER.md) | Published image, compose, Home Assistant app, backup, upgrades |
 | [Home Assistant](HOME_ASSISTANT.md) | MQTT discovery, entities, JSON dump, input topics, automations |
 | [SharpCoreDB](SHARPCOREDB.md) | Why the dashboard is the reference SharpCoreDB app: encryption, the vector engine for similar trips, and the engine issues we reported |
-| [Native SharpCoreDB](SHARPCOREDB-NATIVE.md) | Measured on 2.3.21: what the native dialect and API offer beyond the SQLite compatibility surface, and the order in which this dashboard adopts them |
+| [Native SharpCoreDB](SHARPCOREDB-NATIVE.md) | Measured on 2.3.21 (vector follow-ups re-verified on 2.3.22): what the native dialect and API offer beyond the SQLite compatibility surface, and the order in which this dashboard adopts them |
 | [Troubleshooting](TROUBLESHOOTING.md) | Symptom → cause → fix, logs and diagnostics |
 | [Development](DEVELOPMENT.md) | Build, tests, local run, manual PDFs, container publishing |
 | [Architecture (library)](ARCHITECTURE.md) | Client library design and authentication flow |

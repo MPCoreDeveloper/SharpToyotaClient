@@ -2,26 +2,29 @@ using System.Globalization;
 
 namespace SharpToyotaClient.Dashboard.Data;
 
+/// <summary>A stored trip vector ranked against a query, with the cosine distance computed by the engine.</summary>
+/// <param name="TripId">Ranked trip.</param>
+/// <param name="Distance">Cosine distance (<c>1 - cosine similarity</c>), smallest first.</param>
+public sealed record RankedTripVector(string TripId, double Distance);
+
 /// <summary>Stores trip feature vectors and ranks them with SharpCoreDB's vector engine.</summary>
 /// <remarks>
 /// The ranking query is deliberately <c>ORDER BY vec_distance_cosine(embedding, '…') LIMIT n</c>
 /// without a <c>WHERE</c>: that is the shape the vector optimizer rewrites to an HNSW top-k search.
-/// A filtered query falls back to a scan that returns rows unordered, so the vehicle filter is
-/// applied by the caller instead (<c>vin</c> is stored on the row for that join).
+/// HNSW has no filtered search, so the vehicle filter is applied by the caller instead
+/// (<c>vin</c> is stored on the row for that join).
 /// </remarks>
 public sealed class TripVectorRepository(DashboardDatabase database)
 {
-    /// <summary>Name of the HNSW index; unique per database, so the name doubles as its guard.</summary>
+    /// <summary>Name of the HNSW index declared by the schema.</summary>
     public const string VectorIndexName = "ix_trip_vectors_embedding";
 
+    // SharpCoreDB 2.3.22 rejects ON CONFLICT DO UPDATE on a VECTOR column (it tries to parse the
+    // existing Single[] as a VECTOR literal). INSERT OR REPLACE upserts a row with the same primary
+    // key and keeps the live HNSW index in step via its delete+insert notification.
     private const string UpsertSql = """
-        INSERT INTO trip_vectors (trip_id, vin, embedding, features_json, computed_utc)
+        INSERT OR REPLACE INTO trip_vectors (trip_id, vin, embedding, features_json, computed_utc)
         VALUES (@trip_id, @vin, @embedding, @features, @computed)
-        ON CONFLICT (trip_id) DO UPDATE SET
-            vin = excluded.vin,
-            embedding = excluded.embedding,
-            features_json = excluded.features_json,
-            computed_utc = excluded.computed_utc
         """;
 
     /// <summary>Inserts or updates vectors by <c>trip_id</c>, so a re-index is idempotent.</summary>
@@ -58,58 +61,44 @@ public sealed class TripVectorRepository(DashboardDatabase database)
 
 
     /// <summary>
-    /// Creates the HNSW index once the table holds vectors. The engine guesses the dimension on an
-    /// empty table (it falls back to 1536), which then rejects every 13-dimension query, so the index
-    /// is built after the first batch instead of in the schema (SharpCoreDB issue #1056).
+    /// Ensures the HNSW index exists via SharpCoreDB's idempotent vector-index DDL. SharpCoreDB
+    /// 2.3.22 uses the declared <c>VECTOR(13)</c> dimension even on an empty table, so creating the
+    /// index before any vectors are written is safe (issue #1056, findings 2 and 3).
     /// </summary>
     /// <param name="cancellationToken">Cancellation.</param>
-    /// <returns><see langword="true"/> when an index exists afterwards.</returns>
+    /// <returns><see langword="true"/> when the index exists afterwards.</returns>
     public async Task<bool> EnsureVectorIndexAsync(CancellationToken cancellationToken = default)
     {
         return await database.WriteAsync(db =>
         {
-            var catalog = db.ExecuteQuery("SELECT name FROM sqlite_master");
-            if (catalog.Any(row => string.Equals(
-                    row.AsString("name"),
-                    VectorIndexName,
-                    StringComparison.OrdinalIgnoreCase)))
-            {
-                return true;
-            }
-
-            var total = db.ExecuteQuery("SELECT COUNT(*) AS total FROM trip_vectors")
-                .Select(row => row.AsInt("total") ?? 0)
-                .FirstOrDefault();
-
-            if (total <= 0)
-            {
-                return false;
-            }
-
-            // CREATE VECTOR INDEX has no IF NOT EXISTS form, hence the catalogue check above.
             db.ExecuteSQL(
-                $"CREATE VECTOR INDEX {VectorIndexName} ON trip_vectors (embedding) USING HNSW");
+                $"CREATE VECTOR INDEX IF NOT EXISTS {VectorIndexName} ON trip_vectors (embedding) USING HNSW");
             return true;
         }, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Ranks stored vectors against a query vector and returns the nearest trip ids first.</summary>
+    /// <summary>Ranks stored vectors against a query vector and returns the nearest trips first.</summary>
     /// <param name="vectorLiteral">Query vector, formatted by <c>TripFeatureVector.ToLiteral</c>.</param>
     /// <param name="limit">How many neighbours to return.</param>
     /// <param name="cancellationToken">Cancellation.</param>
-    public async Task<IReadOnlyList<string>> RankAsync(
+    public async Task<IReadOnlyList<RankedTripVector>> RankAsync(
         string vectorLiteral,
         int limit,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(vectorLiteral);
-        var rows = await database.ReadAsync(
-            db => db.ExecuteQuery(
-                "SELECT trip_id FROM trip_vectors ORDER BY vec_distance_cosine(embedding, '" +
-                vectorLiteral + "') LIMIT " + Math.Clamp(limit, 1, 500).ToString(CultureInfo.InvariantCulture)),
-            cancellationToken).ConfigureAwait(false);
+        var sql =
+            "SELECT trip_id, vec_distance_cosine(embedding, '" + vectorLiteral + "') AS distance " +
+            "FROM trip_vectors ORDER BY vec_distance_cosine(embedding, '" + vectorLiteral + "') LIMIT " +
+            Math.Clamp(limit, 1, 500).ToString(CultureInfo.InvariantCulture);
+        var rows = await database.ReadAsync(db => db.ExecuteQuery(sql), cancellationToken).ConfigureAwait(false);
 
-        return rows.Select(row => row.AsString("trip_id")).OfType<string>().ToList();
+        return rows
+            .Select(row => new RankedTripVector(
+                row.AsString("trip_id") ?? string.Empty,
+                row.AsDouble("distance") ?? double.NaN))
+            .Where(row => row.TripId.Length > 0 && !double.IsNaN(row.Distance))
+            .ToList();
     }
 
     /// <summary>Number of stored vectors, optionally for one vehicle.</summary>

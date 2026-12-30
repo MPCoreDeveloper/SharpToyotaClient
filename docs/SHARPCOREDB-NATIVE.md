@@ -1,6 +1,8 @@
 # Native SharpCoreDB â€” what this dashboard should stop borrowing from SQLite
 
 > Companion to [`SHARPCOREDB.md`](SHARPCOREDB.md). That document explains *why* the dashboard runs on
+> SharpCoreDB; the vector findings below were re-verified on **2.3.22** (index on empty `VECTOR(n)`,
+> projected `vec_distance_*`, `IF NOT EXISTS`, and scoped optimizers are all fixed).
 > SharpCoreDB; this one records *how* it should talk to the engine now that there is **no backwards-compatibility
 > requirement**. SharpCoreDB speaks SQLite, PostgreSQL and T-SQL **for users who migrate to it**; the project that
 > owns the engine is free to use the native surface, and that surface is larger than any of the three dialects.
@@ -85,19 +87,16 @@ Caveats the probe forced onto the list:
 
 ## 4. The vector engine, done natively
 
-- **Index type:** our corpus is a few thousand trips, so `FLAT` is the honest choice â€” exact ranking, no recall
-  loss, still SIMD. `HNSW` and `DISKANN` earn their keep at 10âµ+ vectors. The index artifact is persisted with the
-  table and restored on reopen, which our lazy-create workaround already benefits from.
-- **Knobs:** `AddVectorSupport(o => â€¦)` exposes `MaxDimensions` (set it small â€” 64 covers a trip vector and closes
+- **Index type:** our corpus is a few thousand trips, so `FLAT` is the honest choice — exact ranking, no recall
+  loss, still SIMD. `HNSW` and `DISKANN` earn their keep at 10µ+ vectors. The index artifact is persisted with the
+  table and restored on reopen; since 2.3.22 the HNSW index is declared in the schema and kept in step with writes.
+- **Knobs:** `AddVectorSupport(o => …)` exposes `MaxDimensions` (set it small — 64 covers a trip vector and closes
   the memory-abuse door), `DefaultM`, `DefaultEfConstruction`, `DefaultEfSearch`,
   `DefaultDiskAnnMaxNeighbors`, `DefaultDiskAnnConstructionListSize`, `DefaultDiskAnnQueryListSize`.
-- **Scores:** today the only working source of a distance is `ORDER BY vec_distance_*`, so we recompute the score in
-  managed code. The native alternative is `IVectorIndex.Search(query, k)` â†’ `VectorSearchResult(long Id, float
-  Distance)`, but the probe showed `VectorIndexManager.GetIndex(...)` answering `null` for an index created through
-  SQL, because the engine resolves its own manager instance. Until that is one instance (or a documented accessor)
-  we keep the `ORDER BY` + recompute path.
+- **Scores:** SharpCoreDB 2.3.22 projects `vec_distance_cosine` in the SELECT list, so the engine supplies the
+  distance (`1 - similarity`) directly. The former `ORDER BY` + managed-code recompute path is gone.
 - **Correctness precondition:** without an index the same statement silently returns **insertion order**. Our tests
-  assert the ranking order, which is the only reason a missing index cannot ship unnoticed.
+  assert the ranking order and distances, so a missing index cannot ship unnoticed.
 
 ## 5. Native capabilities we are not using yet
 
@@ -148,7 +147,7 @@ only by the Analytics API.
 | Phase | Work | Done when |
 |---|---|---|
 | P1 | batched sync writes + value formatter | suite green, a 2 000-row sync under 100 ms, and a test that round-trips a quoted string |
-| P1 | `information_schema.indexes` in the vector repository | the lazy HNSW test still passes and no `sqlite_master` probe is left in `src/` |
+| P1 | `information_schema.indexes` in the vector repository | the schema-created HNSW test passes and no `sqlite_master` probe is left in `src/` |
 | P2 | point CRUD + prepared statements on the hot paths | repository tests unchanged, no single-row `UPDATE â€¦ WHERE id = â€¦` left |
 | P2 | engine card (storage, cache, crypto, vacuum) | endpoint + Settings panel + manual section (NL/EN) |
 | P3 | password rotation + crypto agility | an integration test that rotates the password and reopens the file |

@@ -203,8 +203,8 @@ builder.Services.AddOptions<MqttOptions>()
 
 // Persistence (SharpCoreDB) and application services.
 builder.Services.AddSharpCoreDB();
-// SharpCoreDB vector engine: VECTOR(n) columns plus the vec_distance_* SQL functions. Without this the
-// trip_vectors table cannot store an embedding and ranking silently returns rows unordered.
+// SharpCoreDB vector engine: VECTOR(n) columns, vec_distance_* SQL functions and the HNSW index
+// optimizer. Without this the trip_vectors table cannot store an embedding or rank similarities.
 builder.Services.AddVectorSupport();
 builder.Services.AddSingleton<DashboardDatabase>();
 builder.Services.AddSingleton<VehicleRepository>();
