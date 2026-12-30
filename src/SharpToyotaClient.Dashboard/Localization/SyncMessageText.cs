@@ -3,6 +3,19 @@ namespace SharpToyotaClient.Dashboard.Localization;
 /// <summary>Maps the stable sync-result messages to the selected UI language.</summary>
 public static class SyncMessageText
 {
+    /// <summary>Formats a successful cycle result with correctly pluralized snapshot and trip units.</summary>
+    /// <param name="localizer">Active catalog.</param>
+    /// <param name="snapshots">Stored snapshot count.</param>
+    /// <param name="trips">Upserted trip count.</param>
+    public static string FormatFinished(DashboardLocalizer localizer, int snapshots, int trips)
+    {
+        ArgumentNullException.ThrowIfNull(localizer);
+
+        var snapshotUnit = localizer[snapshots == 1 ? "home.snapshotOne" : "home.snapshotMany"];
+        var tripUnit = localizer[trips == 1 ? "home.tripOne" : "home.tripMany"];
+        return localizer.Format("home.syncFinishedCounted", snapshots, snapshotUnit, trips, tripUnit);
+    }
+
     /// <summary>Translates a known sync diagnostic; unknown provider errors stay verbatim.</summary>
     public static string Localize(DashboardLocalizer localizer, string? message)
     {

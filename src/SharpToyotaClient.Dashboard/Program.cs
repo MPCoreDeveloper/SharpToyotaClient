@@ -417,6 +417,23 @@ app.Use(async (context, next) =>
     context.Response.Redirect(IngressPath.Combine(context.Request, "/unlock"));
 });
 
+// First-run onboarding: without Toyota credentials, send the browser to the Toyota login page.
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method)
+        && !ToyotaOnboardingGate.AllowsWithoutCredentials(context.Request.Path))
+    {
+        var credentials = context.RequestServices.GetRequiredService<CredentialStore>();
+        if (!await credentials.HasToyotaCredentialsAsync(context.RequestAborted).ConfigureAwait(false))
+        {
+            context.Response.Redirect(IngressPath.Combine(context.Request, ToyotaOnboardingGate.LoginPath));
+            return;
+        }
+    }
+
+    await next(context);
+});
+
 app.MapStaticAssets();
 app.MapHealthEndpoints();
 app.MapDashboardApi(dashboardSettings.RequiresLogin);

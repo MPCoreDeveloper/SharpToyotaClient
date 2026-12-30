@@ -1,0 +1,121 @@
+@page "/toyota-login"
+@layout MainLayout
+@inject CredentialStore Credentials
+@inject SyncCoordinator Coordinator
+@inject NavigationManager Navigation
+
+<PageTitle>@L["toyotaLogin.pageTitle"]</PageTitle>
+
+<div class="login-shell">
+    @if (_credentials is not null && !_busy)
+    {
+        <section class="card login-card login-card-wide stack">
+            <div class="eyebrow">@L["toyotaLogin.eyebrow"]</div>
+            <h1>@L["toyotaLogin.connectedHeading"]</h1>
+            <p class="muted">@L.Format("toyotaLogin.connectedBody", Mask(_credentials.Username))</p>
+            <div class="button-row">
+                <a class="button" href=".">@L["toyotaLogin.continue"]</a>
+                <a class="button ghost" href="settings">@L["nav.settings"]</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <form class="card login-card login-card-wide stack" @onsubmit="SignInAsync" @onsubmit:preventDefault>
+            <div class="eyebrow">@L["toyotaLogin.eyebrow"]</div>
+            <h1>@L["toyotaLogin.heading"]</h1>
+            <p class="muted">@L["toyotaLogin.intro"]</p>
+
+            <div id="toyota-login-error" class="alert danger" hidden="@(_error is null)">@_error</div>
+            <div class="visually-hidden" role="alert">@_error</div>
+
+            <div class="sync-status" hidden="@(!_busy)">
+                @if (_busy)
+                {
+                    <span class="spinner" aria-hidden="true"></span>
+                }
+                <span>@_phase</span>
+            </div>
+            <div class="visually-hidden" role="status" aria-live="polite">@(_busy ? _phase : string.Empty)</div>
+
+            <div class="field">
+                <label for="toyota-login-email">@L["settings.email"]</label>
+                <input id="toyota-login-email" type="email" autocomplete="username" required
+                       aria-describedby="toyota-login-error" aria-invalid="@(_error is not null ? "true" : "false")"
+                       readonly="@_busy" @bind="_username" autofocus />
+            </div>
+            <div class="field">
+                <label for="toyota-login-password">@L["settings.password"]</label>
+                <input id="toyota-login-password" type="password" autocomplete="current-password" required
+                       aria-describedby="toyota-login-error" aria-invalid="@(_error is not null ? "true" : "false")"
+                       readonly="@_busy" @bind="_password" />
+            </div>
+
+            <button class="button" type="submit" aria-disabled="@(_busy ? "true" : "false")">@L["toyotaLogin.submit"]</button>
+            <p class="hint">@L["toyotaLogin.hint"]</p>
+        </form>
+    }
+</div>
+
+@code {
+    private ToyotaCredentials? _credentials;
+    private string _username = string.Empty;
+    private string _password = string.Empty;
+    private bool _busy;
+    private string _phase = string.Empty;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _credentials = await Credentials.GetToyotaCredentialsAsync();
+    }
+
+    private async Task SignInAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_username) || string.IsNullOrWhiteSpace(_password))
+        {
+            _error = L["toyotaLogin.credentialsRequired"];
+            return;
+        }
+
+        _busy = true;
+        _phase = L["toyotaLogin.signingIn"];
+        StateHasChanged();
+        try
+        {
+            await Credentials.SaveToyotaCredentialsAsync(_username, _password);
+            _phase = L["toyotaLogin.syncing"];
+            StateHasChanged();
+            var result = await Coordinator.RunCycleAsync("manual");
+            if (!result.Succeeded)
+            {
+                _error = L.Format("home.syncIssues", SyncMessageText.Localize(L, result.Message));
+                return;
+            }
+
+            _password = string.Empty;
+            Navigation.NavigateTo(Navigation.BaseUri, replace: true);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _phase = string.Empty;
+        }
+    }
+
+    private static string Mask(string account)
+    {
+        var at = account.IndexOf('@', StringComparison.Ordinal);
+        return at <= 1 ? "***" : $"***{account[at..]}";
+    }
+}

@@ -940,6 +940,57 @@ msgstr "ventanas"
 msgid "home.syncFinished"
 msgstr "Sincronización finalizada: {0} instantáneas, {1} viajes."
 
+msgid "home.syncFinishedCounted"
+msgstr "Sincronización finalizada: {0} {1}, {2} {3}."
+
+msgid "home.snapshotOne"
+msgstr "instantánea"
+
+msgid "home.snapshotMany"
+msgstr "instantáneas"
+
+msgid "home.tripOne"
+msgstr "viaje"
+
+msgid "home.tripMany"
+msgstr "viajes"
+
+msgid "toyotaLogin.pageTitle"
+msgstr "Cuenta de Toyota · Sharp Toyota"
+
+msgid "toyotaLogin.eyebrow"
+msgstr "Configuración inicial"
+
+msgid "toyotaLogin.heading"
+msgstr "Inicia sesión con tu cuenta de Toyota"
+
+msgid "toyotaLogin.intro"
+msgstr "Usa las mismas credenciales que en la aplicación o el sitio web de MyToyota. El panel las guarda cifradas e inicia la primera sincronización de inmediato."
+
+msgid "toyotaLogin.connectedHeading"
+msgstr "Cuenta de Toyota conectada"
+
+msgid "toyotaLogin.connectedBody"
+msgstr "Conectado como {0}. Continúa al panel."
+
+msgid "toyotaLogin.continue"
+msgstr "Continuar al panel"
+
+msgid "toyotaLogin.submit"
+msgstr "Iniciar sesión y sincronizar"
+
+msgid "toyotaLogin.signingIn"
+msgstr "Guardando credenciales…"
+
+msgid "toyotaLogin.syncing"
+msgstr "Sincronizando con Toyota…"
+
+msgid "toyotaLogin.credentialsRequired"
+msgstr "Introduce tu correo electrónico y tu contraseña."
+
+msgid "toyotaLogin.hint"
+msgstr "Las credenciales se guardan cifradas en el archivo local de SharpCoreDB y solo se usan para llamar a Toyota Connected Services."
+
 msgid "home.syncIssues"
 msgstr "Sincronización finalizada con problemas: {0}"
 

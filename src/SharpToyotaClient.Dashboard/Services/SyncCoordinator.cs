@@ -29,6 +29,9 @@ public sealed class SyncCoordinator(
     private readonly SemaphoreSlim _cycleGate = new(1, 1);
     private DateTimeOffset? _lastTripSyncUtc;
 
+    /// <summary>Raised when a cycle starts fetching from Toyota, so the UI can show progress.</summary>
+    public event Action? CycleStarted;
+
     /// <summary>Raised after every cycle so the UI and the MQTT publisher can react.</summary>
     public event Action<SyncResult>? CycleCompleted;
 
@@ -69,6 +72,7 @@ public sealed class SyncCoordinator(
                 return Complete();
             }
 
+            CycleStarted?.Invoke();
             var accountVehicles = await session
                 .ExecuteAsync((client, ct) => client.GetVehiclesAsync(ct), cancellationToken)
                 .ConfigureAwait(false);

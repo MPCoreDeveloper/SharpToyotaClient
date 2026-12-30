@@ -6,6 +6,7 @@
 @inject VehicleCommandService Commands
 @inject CredentialStore Credentials
 @inject EvAnalyticsService Analytics
+@inject NavigationManager Navigation
 
 <PageTitle>@L["home.pageTitle"]</PageTitle>
 
@@ -24,28 +25,43 @@
 
 @if (!_credentialsConfigured)
 {
-    <div class="alert warn" role="alert">
-        <span>⚙</span>
+    <div class="alert warn">
+        <span aria-hidden="true">⚙</span>
         <span>
             @L["home.credentialsMissing"]
-            <a href="settings">@L["nav.settings"]</a>
+            <a href="toyota-login">@L["settings.toyotaAccount"]</a>
         </span>
     </div>
 }
 
 @if (_message is not null)
 {
-    <div class="alert @_messageKind" role="alert">@_message</div>
+    <div class="alert @_messageKind">@_message</div>
 }
+
+<div class="visually-hidden" role="status" aria-live="polite">@(_messageKind == "ok" ? _message : string.Empty)</div>
+<div class="visually-hidden" role="alert">@(_messageKind is "danger" or "warn" ? _message : string.Empty)</div>
+
+<div class="sync-status" hidden="@(!_syncing || _loading)">
+    @if (_syncing && !_loading)
+    {
+        <span class="spinner" aria-hidden="true"></span>
+    }
+    <span>@L["common.syncing"]</span>
+</div>
+<div class="visually-hidden" role="status" aria-live="polite">@(_syncing && !_loading ? L["common.syncing"] : string.Empty)</div>
 
 @if (_loading)
 {
-    <div class="card"><p class="muted">@L["home.loading"]</p></div>
+    <div class="card loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="muted">@L["home.loading"]</span>
+    </div>
 }
 else if (_vehicles.Count == 0)
 {
     <div class="card empty-state">
-        <h1>@L["home.noVehicles"]</h1>
+        <h2>@L["home.noVehicles"]</h2>
         <p class="muted">@L["home.noVehiclesBody"]</p>
         <button class="button" @onclick="RefreshAllAsync" disabled="@_busy">@L["home.trySync"]</button>
     </div>
@@ -108,7 +124,7 @@ else
                 @if (_pendingVin == vehicle.Vin && _pendingCommand is not null)
                 {
                     <div class="alert warn">
-                        <span>⚠</span>
+                        <span aria-hidden="true">⚠</span>
                         <span class="spacer">
                             @L.Format("home.commandConfirm", _pendingCommand, vehicle.DisplayName)
                         </span>
@@ -140,7 +156,7 @@ else
                     <div class="stack">
                         @if (snapshot?.BatteryLevel is { } battery)
                         {
-                            <progress class="bar" value="@battery" max="100"></progress>
+                            <progress class="bar" value="@battery" max="100" aria-label="@L["home.battery"]"></progress>
                         }
                         <div class="hint">
                             @L["home.charging"]: @ChargingLabel(snapshot?.ChargingStatus)
@@ -205,6 +221,7 @@ else
     private readonly Dictionary<string, EnergySummary> _summaries = new(StringComparer.OrdinalIgnoreCase);
     private bool _loading = true;
     private bool _busy;
+    private bool _syncing;
     private bool _credentialsConfigured;
     private string? _message;
     private string _messageKind = "ok";
@@ -214,17 +231,37 @@ else
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
+        Coordinator.CycleStarted += OnCycleStarted;
         Coordinator.CycleCompleted += OnCycleCompleted;
+
+        if (!await Credentials.HasToyotaCredentialsAsync())
+        {
+            Navigation.NavigateTo("toyota-login", replace: true);
+            return;
+        }
+
+        _syncing = Coordinator.IsRunning;
         await LoadAsync();
     }
 
     /// <inheritdoc />
-    public void Dispose() => Coordinator.CycleCompleted -= OnCycleCompleted;
+    public void Dispose()
+    {
+        Coordinator.CycleStarted -= OnCycleStarted;
+        Coordinator.CycleCompleted -= OnCycleCompleted;
+    }
+
+    private void OnCycleStarted() => _ = InvokeAsync(() =>
+    {
+        _syncing = true;
+        StateHasChanged();
+    });
 
     private void OnCycleCompleted(SyncResult result) => _ = InvokeAsync(async () =>
     {
+        _syncing = false;
         await LoadAsync();
-
+        StateHasChanged();
     });
 
     private async Task LoadAsync()
@@ -346,6 +383,7 @@ else
     private async Task RefreshAllAsync()
     {
         _busy = true;
+        _syncing = true;
         _message = null;
 
 
@@ -354,7 +392,7 @@ else
             var result = await Coordinator.RunCycleAsync("manual");
             _messageKind = result.Succeeded ? "ok" : "warn";
             _message = result.Succeeded
-                ? L.Format("home.syncFinished", result.SnapshotsStored, result.TripsUpserted)
+                ? SyncMessageText.FormatFinished(L, result.SnapshotsStored, result.TripsUpserted)
                 : L.Format("home.syncIssues", SyncMessageText.Localize(L, result.Message));
             await LoadAsync();
         }
@@ -366,12 +404,14 @@ else
         finally
         {
             _busy = false;
+            _syncing = false;
         }
     }
 
     private async Task RefreshVehicleAsync(string vin)
     {
         _busy = true;
+        _syncing = true;
         _message = null;
 
 
@@ -390,6 +430,7 @@ else
         finally
         {
             _busy = false;
+            _syncing = false;
         }
     }
 

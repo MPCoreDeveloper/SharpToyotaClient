@@ -940,6 +940,57 @@ msgstr "Fenster"
 msgid "home.syncFinished"
 msgstr "Synchronisierung abgeschlossen: {0} Schnappschüsse, {1} Fahrt(en)."
 
+msgid "home.syncFinishedCounted"
+msgstr "Synchronisierung abgeschlossen: {0} {1}, {2} {3}."
+
+msgid "home.snapshotOne"
+msgstr "Schnappschuss"
+
+msgid "home.snapshotMany"
+msgstr "Schnappschüsse"
+
+msgid "home.tripOne"
+msgstr "Fahrt"
+
+msgid "home.tripMany"
+msgstr "Fahrten"
+
+msgid "toyotaLogin.pageTitle"
+msgstr "Toyota-Konto · Sharp Toyota"
+
+msgid "toyotaLogin.eyebrow"
+msgstr "Ersteinrichtung"
+
+msgid "toyotaLogin.heading"
+msgstr "Mit Ihrem Toyota-Konto anmelden"
+
+msgid "toyotaLogin.intro"
+msgstr "Verwenden Sie dieselben Zugangsdaten wie in der MyToyota-App oder -Website. Das Dashboard speichert sie verschlüsselt und startet sofort die erste Synchronisierung."
+
+msgid "toyotaLogin.connectedHeading"
+msgstr "Toyota-Konto verbunden"
+
+msgid "toyotaLogin.connectedBody"
+msgstr "Verbunden als {0}. Weiter zum Dashboard."
+
+msgid "toyotaLogin.continue"
+msgstr "Weiter zum Dashboard"
+
+msgid "toyotaLogin.submit"
+msgstr "Anmelden und synchronisieren"
+
+msgid "toyotaLogin.signingIn"
+msgstr "Zugangsdaten werden gespeichert…"
+
+msgid "toyotaLogin.syncing"
+msgstr "Synchronisierung mit Toyota…"
+
+msgid "toyotaLogin.credentialsRequired"
+msgstr "Geben Sie E-Mail-Adresse und Passwort ein."
+
+msgid "toyotaLogin.hint"
+msgstr "Die Zugangsdaten werden verschlüsselt in der lokalen SharpCoreDB-Datei gespeichert und nur für Aufrufe der Toyota Connected Services verwendet."
+
 msgid "home.syncIssues"
 msgstr "Synchronisierung mit Problemen abgeschlossen: {0}"
 

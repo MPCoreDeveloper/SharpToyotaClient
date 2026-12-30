@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Toyota account onboarding page (`/toyota-login`)**. Fresh installations without Toyota
+  credentials are redirected straight to the login page instead of showing an empty dashboard.
+  Saving the account immediately runs the first sync with a visible progress spinner; the page
+  also announces progress and errors to assistive technology.
+
+### Fixed
+
+- Dutch sync summaries now use correct pluralization (`1 reis`, `2 reizen`, `1 momentopname`,
+  `2 momentopnamen`) instead of `reis(en)`/`momentopname(n)`.
+
 ### Changed
 
 - **SharpCoreDB upgraded to 2.3.22** (`SharpCoreDB` + `SharpCoreDB.VectorSearch`). The vector workarounds
