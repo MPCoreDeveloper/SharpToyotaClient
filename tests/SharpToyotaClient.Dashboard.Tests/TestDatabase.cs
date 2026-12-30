@@ -21,7 +21,7 @@ public sealed class TestDatabase : IAsyncDisposable
     /// <summary>Service provider of the test container (lets a test resolve the vector optimizer).</summary>
     public IServiceProvider Services => _provider;
 
-    /// <summary>Which vector optimizer the container resolved, or <c>not registered</c>.</summary>
+    /// <summary>Which vector optimizer the container resolved for this database.</summary>
     public string VectorOptimizer { get; }
 
     public TestDatabase()
@@ -41,17 +41,14 @@ public sealed class TestDatabase : IAsyncDisposable
 
         _provider = services.BuildServiceProvider();
 
+        var optimizer = _provider.GetRequiredService<SharpCoreDB.Interfaces.IVectorQueryOptimizer>();
         Database = new DashboardDatabase(
             _provider.GetRequiredService<DatabaseFactory>(),
             _provider.GetRequiredService<IOptions<DashboardOptions>>(),
-            _provider.GetRequiredService<ILogger<DashboardDatabase>>());
+            _provider.GetRequiredService<ILogger<DashboardDatabase>>(),
+            optimizer);
 
-        // Vector search is opt-in through DI: resolve the optimizer once so the engine can hand it to
-        // the planner (the core's setter is internal, so registration happens in the factory).
-        VectorOptimizer =
-            _provider.GetService<SharpCoreDB.VectorSearch.VectorQueryOptimizer>()?.GetType().Name
-            ?? _provider.GetService<SharpCoreDB.Interfaces.IVectorQueryOptimizer>()?.GetType().Name
-            ?? "not registered";
+        VectorOptimizer = optimizer.GetType().Name;
 
         Vehicles = new VehicleRepository(Database);
         Snapshots = new SnapshotRepository(Database);

@@ -938,7 +938,58 @@ msgid "home.windows"
 msgstr "ramen"
 
 msgid "home.syncFinished"
-msgstr "Synchronisatie voltooid: {0} momentopname(n), {1} reis(en)."
+msgstr "Synchronisatie voltooid: {0} momentopname(n), {1} reizen."
+
+msgid "home.syncFinishedCounted"
+msgstr "Synchronisatie voltooid: {0} {1}, {2} {3}."
+
+msgid "home.snapshotOne"
+msgstr "momentopname"
+
+msgid "home.snapshotMany"
+msgstr "momentopnamen"
+
+msgid "home.tripOne"
+msgstr "reis"
+
+msgid "home.tripMany"
+msgstr "reizen"
+
+msgid "toyotaLogin.pageTitle"
+msgstr "Toyota-account · Sharp Toyota"
+
+msgid "toyotaLogin.eyebrow"
+msgstr "Eerste installatie"
+
+msgid "toyotaLogin.heading"
+msgstr "Meld je aan met je Toyota-account"
+
+msgid "toyotaLogin.intro"
+msgstr "Gebruik dezelfde inloggegevens als voor de MyToyota-app of -website. Het dashboard slaat ze versleuteld op en start direct de eerste synchronisatie."
+
+msgid "toyotaLogin.connectedHeading"
+msgstr "Toyota-account gekoppeld"
+
+msgid "toyotaLogin.connectedBody"
+msgstr "Gekoppeld als {0}. Ga verder naar het overzicht."
+
+msgid "toyotaLogin.continue"
+msgstr "Ga verder naar het overzicht"
+
+msgid "toyotaLogin.submit"
+msgstr "Aanmelden en synchroniseren"
+
+msgid "toyotaLogin.signingIn"
+msgstr "Inloggegevens opslaan…"
+
+msgid "toyotaLogin.syncing"
+msgstr "Synchroniseren met Toyota…"
+
+msgid "toyotaLogin.credentialsRequired"
+msgstr "Vul je e-mailadres en wachtwoord in."
+
+msgid "toyotaLogin.hint"
+msgstr "Inloggegevens worden versleuteld opgeslagen in het lokale SharpCoreDB-bestand en alleen gebruikt om Toyota Connected Services aan te roepen."
 
 msgid "home.syncIssues"
 msgstr "Synchronisatie voltooid met problemen: {0}"

@@ -944,6 +944,57 @@ msgstr "windows"
 msgid "home.syncFinished"
 msgstr "Sync finished: {0} snapshot(s), {1} trip(s)."
 
+msgid "home.syncFinishedCounted"
+msgstr "Sync finished: {0} {1}, {2} {3}."
+
+msgid "home.snapshotOne"
+msgstr "snapshot"
+
+msgid "home.snapshotMany"
+msgstr "snapshots"
+
+msgid "home.tripOne"
+msgstr "trip"
+
+msgid "home.tripMany"
+msgstr "trips"
+
+msgid "toyotaLogin.pageTitle"
+msgstr "Connect Toyota account · Sharp Toyota"
+
+msgid "toyotaLogin.eyebrow"
+msgstr "First-time setup"
+
+msgid "toyotaLogin.heading"
+msgstr "Sign in with your Toyota account"
+
+msgid "toyotaLogin.intro"
+msgstr "Use the same credentials as the MyToyota app or website. The dashboard stores them encrypted and starts the first sync immediately."
+
+msgid "toyotaLogin.connectedHeading"
+msgstr "Toyota account connected"
+
+msgid "toyotaLogin.connectedBody"
+msgstr "Connected as {0}. Continue to the dashboard."
+
+msgid "toyotaLogin.continue"
+msgstr "Continue to the dashboard"
+
+msgid "toyotaLogin.submit"
+msgstr "Sign in and sync"
+
+msgid "toyotaLogin.signingIn"
+msgstr "Saving credentials…"
+
+msgid "toyotaLogin.syncing"
+msgstr "Syncing with Toyota…"
+
+msgid "toyotaLogin.credentialsRequired"
+msgstr "Enter both your e-mail address and password."
+
+msgid "toyotaLogin.hint"
+msgstr "Credentials are encrypted in the local SharpCoreDB file and only used to call Toyota Connected Services."
+
 msgid "home.syncIssues"
 msgstr "Sync finished with issues: {0}"
 

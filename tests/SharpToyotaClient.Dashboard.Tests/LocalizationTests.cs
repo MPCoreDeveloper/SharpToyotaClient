@@ -67,13 +67,34 @@ public sealed class LocalizationTests
     }
 
     [Fact]
-    public void Every_supported_language_has_a_catalog()
+    public void Sync_finished_uses_correct_dutch_plural_forms()
+    {
+        var dutch = new DashboardLocalizer("nl");
+
+        Assert.Equal(
+            "Synchronisatie voltooid: 1 momentopname, 1 reis.",
+            SyncMessageText.FormatFinished(dutch, 1, 1));
+        Assert.Equal(
+            "Synchronisatie voltooid: 3 momentopnamen, 2 reizen.",
+            SyncMessageText.FormatFinished(dutch, 3, 2));
+        Assert.Equal(
+            "Synchronisatie voltooid: 0 momentopnamen, 0 reizen.",
+            SyncMessageText.FormatFinished(dutch, 0, 0));
+        Assert.DoesNotContain("reis(en)", SyncMessageText.FormatFinished(dutch, 2, 2), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_supported_language_has_a_catalog_and_onboarding_strings()
     {
         foreach (var culture in DashboardLocalizer.Cultures)
         {
             var localizer = new DashboardLocalizer(culture.Code);
             Assert.Equal(culture.NativeName, localizer.NativeName);
             Assert.NotEqual("nav.overview", localizer["nav.overview"]);
+            Assert.NotEqual("toyotaLogin.heading", localizer["toyotaLogin.heading"]);
+            Assert.NotEqual("toyotaLogin.submit", localizer["toyotaLogin.submit"]);
+            Assert.NotEqual("toyotaLogin.syncing", localizer["toyotaLogin.syncing"]);
+            Assert.NotEqual("home.syncFinishedCounted", localizer["home.syncFinishedCounted"]);
         }
     }
 }

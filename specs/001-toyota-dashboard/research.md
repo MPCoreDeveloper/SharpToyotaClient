@@ -40,7 +40,7 @@ already allows `ws:`/`wss:` for SignalR and requires nonces, which keeps the A+ 
 
 ## R4. Persistence
 
-**Decision**: `SharpCoreDB` 2.3.21, single encrypted `.scdb` file, one `IDatabase` instance created at
+**Decision**: `SharpCoreDB` 2.3.22, single encrypted `.scdb` file, one `IDatabase` instance created at
 startup and shared behind a `SemaphoreSlim` gate in `DashboardDatabase`.
 
 **Rationale**: SharpCoreDB is the user's own database, gives AES-256-GCM at rest without native

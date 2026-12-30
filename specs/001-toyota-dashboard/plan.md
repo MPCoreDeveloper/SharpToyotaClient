@@ -20,7 +20,7 @@ Assistant add-on definition.
 **Primary Dependencies**:
 - `SharpToyotaClient` (this repo, project reference)
 - `SafeWebCore` 1.9.1 (security headers, CSP nonce, Blazor preset, diagnostics)
-- `SharpCoreDB` 2.3.21 (embedded encrypted single-file database)
+- `SharpCoreDB` 2.3.22 (embedded encrypted single-file database)
 - `MQTTnet` 5.2.0 (Home Assistant discovery + state publishing)
 - `Microsoft.Extensions.*` 11.0.1, `System.IdentityModel.Tokens.Jwt` 8.22.0
 

@@ -940,6 +940,57 @@ msgstr "fenêtres"
 msgid "home.syncFinished"
 msgstr "Synchronisation terminée : {0} instantané(s), {1} voyage(s)."
 
+msgid "home.syncFinishedCounted"
+msgstr "Synchronisation terminée : {0} {1}, {2} {3}."
+
+msgid "home.snapshotOne"
+msgstr "instantané"
+
+msgid "home.snapshotMany"
+msgstr "instantanés"
+
+msgid "home.tripOne"
+msgstr "voyage"
+
+msgid "home.tripMany"
+msgstr "voyages"
+
+msgid "toyotaLogin.pageTitle"
+msgstr "Compte Toyota · Sharp Toyota"
+
+msgid "toyotaLogin.eyebrow"
+msgstr "Première configuration"
+
+msgid "toyotaLogin.heading"
+msgstr "Connectez-vous avec votre compte Toyota"
+
+msgid "toyotaLogin.intro"
+msgstr "Utilisez les mêmes identifiants que dans l'application ou le site MyToyota. Le tableau de bord les chiffre et lance immédiatement la première synchronisation."
+
+msgid "toyotaLogin.connectedHeading"
+msgstr "Compte Toyota connecté"
+
+msgid "toyotaLogin.connectedBody"
+msgstr "Connecté en tant que {0}. Continuez vers le tableau de bord."
+
+msgid "toyotaLogin.continue"
+msgstr "Continuer vers le tableau de bord"
+
+msgid "toyotaLogin.submit"
+msgstr "Se connecter et synchroniser"
+
+msgid "toyotaLogin.signingIn"
+msgstr "Enregistrement des identifiants…"
+
+msgid "toyotaLogin.syncing"
+msgstr "Synchronisation avec Toyota…"
+
+msgid "toyotaLogin.credentialsRequired"
+msgstr "Saisissez votre adresse e-mail et votre mot de passe."
+
+msgid "toyotaLogin.hint"
+msgstr "Les identifiants sont chiffrés dans le fichier SharpCoreDB local et servent uniquement à appeler Toyota Connected Services."
+
 msgid "home.syncIssues"
 msgstr "Synchronisation terminée avec des problèmes : {0}"
 

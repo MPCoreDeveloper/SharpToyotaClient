@@ -28,6 +28,7 @@ public sealed class DashboardDatabase : IAsyncDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly DatabaseFactory _factory;
     private readonly ILogger<DashboardDatabase> _logger;
+    private readonly IVectorQueryOptimizer? _vectorOptimizer;
     private IDatabase? _database;
     private string? _masterPassword;
     private byte[]? _secretKey;
@@ -36,13 +37,15 @@ public sealed class DashboardDatabase : IAsyncDisposable
     public DashboardDatabase(
         DatabaseFactory factory,
         IOptions<DashboardOptions> options,
-        ILogger<DashboardDatabase> logger)
+        ILogger<DashboardDatabase> logger,
+        IVectorQueryOptimizer? vectorOptimizer = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(options);
 
         _factory = factory;
         _logger = logger;
+        _vectorOptimizer = vectorOptimizer;
         var settings = options.Value;
 
         Directory.CreateDirectory(settings.DataDirectory);
@@ -279,6 +282,13 @@ public sealed class DashboardDatabase : IAsyncDisposable
         try
         {
             database = _factory.Create(DatabasePath, password);
+            // Scope the vector optimizer to this database so test containers (and any host with more
+            // than one database) do not share index registrations (SharpCoreDB issue #1056, finding 3).
+            if (_vectorOptimizer is not null)
+            {
+                database.SetVectorQueryOptimizer(_vectorOptimizer.CreateScoped(DatabasePath));
+            }
+
             DashboardSchema.Apply(database);
             database.ExecuteQuery("SELECT COUNT(*) AS total FROM vehicles");
         }

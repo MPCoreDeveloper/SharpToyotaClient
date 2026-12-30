@@ -45,6 +45,21 @@ public sealed class SecurityTests
         Assert.Equal(Path.Combine("var", "lib", "toyota", "x.scdb"), options.DatabasePath);
     }
 
+    [Theory]
+    [InlineData("/toyota-login", true)]
+    [InlineData("/login", true)]
+    [InlineData("/unlock", true)]
+    [InlineData("/healthz", true)]
+    [InlineData("/_framework/blazor.web.js", true)]
+    [InlineData("/api/vehicles", true)]
+    [InlineData("/", false)]
+    [InlineData("/trips", false)]
+    [InlineData("/settings", false)]
+    public void First_run_gate_redirects_app_pages_until_toyota_credentials_exist(string path, bool allowed)
+    {
+        Assert.Equal(allowed, ToyotaOnboardingGate.AllowsWithoutCredentials(new PathString(path)));
+    }
+
     [Fact]
     public void Https_upgrade_policy_adds_the_directive_on_https()
     {

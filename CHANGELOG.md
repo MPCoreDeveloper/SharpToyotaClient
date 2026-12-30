@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Toyota account onboarding page (`/toyota-login`)**. Fresh installations without Toyota
+  credentials are redirected straight to the login page instead of showing an empty dashboard.
+  Saving the account immediately runs the first sync with a visible progress spinner; the page
+  also announces progress and errors to assistive technology.
+
+### Fixed
+
+- Dutch sync summaries now use correct pluralization (`1 reis`, `2 reizen`, `1 momentopname`,
+  `2 momentopnamen`) instead of `reis(en)`/`momentopname(n)`.
+
+### Changed
+
+- **SharpCoreDB upgraded to 2.3.22** (`SharpCoreDB` + `SharpCoreDB.VectorSearch`). The vector workarounds
+  from 2.3.21 are gone: the HNSW index is declared in the schema with `CREATE VECTOR INDEX IF NOT EXISTS`
+  (the declared `VECTOR(13)` dimension is used even on an empty table), writes keep the live index in
+  step, `vec_distance_cosine` is projected in the `SELECT` list so the similarity score comes directly
+  from SQL, and every opened database gets a scoped vector optimizer. `trip_vectors` upserts use
+  `INSERT OR REPLACE` because 2.3.22 rejects `ON CONFLICT DO UPDATE` on a `VECTOR` column.
+
 ## [1.8.1] - 2026-12-29
 
 ### Fixed

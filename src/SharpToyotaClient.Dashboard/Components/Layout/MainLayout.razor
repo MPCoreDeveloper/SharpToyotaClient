@@ -1,10 +1,15 @@
 ﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Http
+@using SharpToyotaClient.Dashboard.Security
+@implements IDisposable
+@inject CredentialStore Credentials
+@inject NavigationManager Navigation
 
 <div class="app-shell">
     <a class="skip-link" href="#main-content">@L["app.skipToContent"]</a>
 
     <input id="nav-toggle" class="nav-toggle-input" type="checkbox" aria-label="@L["nav.menu"]" />
-    <header class="mobile-bar">
+    <div class="mobile-bar">
         <label for="nav-toggle" class="icon-button" title="@L["nav.menu"]">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M3 6h18M3 12h18M3 18h18" />
@@ -12,16 +17,16 @@
             <span class="visually-hidden">@L["nav.menu"]</span>
         </label>
         <a class="brand" href="." title="@L["app.name"]">
-            <span class="brand-mark">T</span>
+            <span class="brand-mark" aria-hidden="true">T</span>
             <span class="brand-text">Sharp<strong>Toyota</strong></span>
         </a>
-    </header>
+    </div>
 
     <label class="sidebar-backdrop" for="nav-toggle" aria-hidden="true"></label>
 
-    <aside class="sidebar">
+    <aside id="app-sidebar" class="sidebar">
         <a class="brand sidebar-brand" href="." title="@L["app.name"]">
-            <span class="brand-mark">T</span>
+            <span class="brand-mark" aria-hidden="true">T</span>
             <span class="brand-text">Sharp<strong>Toyota</strong></span>
             <span class="brand-kicker">@L["app.tagline"]</span>
         </a>
@@ -43,7 +48,7 @@
             <Preferences />
         </header>
 
-        <main id="main-content" class="main">
+        <main id="main-content" class="main" tabindex="-1">
             @Body
         </main>
 
@@ -55,6 +60,61 @@
 </div>
 
 @code {
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        Credentials.Changed += OnCredentialsChanged;
+        await RedirectToOnboardingIfNeededAsync();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Credentials.Changed -= OnCredentialsChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) =>
+        _ = InvokeAsync(async () =>
+        {
+            await RedirectToOnboardingIfNeededAsync();
+            StateHasChanged();
+        });
+
+    private void OnCredentialsChanged() =>
+        _ = InvokeAsync(async () =>
+        {
+            await RedirectToOnboardingIfNeededAsync();
+            StateHasChanged();
+        });
+
+    private async Task RedirectToOnboardingIfNeededAsync()
+    {
+        if (ToyotaOnboardingGate.AllowsWithoutCredentials(CurrentPath()))
+        {
+            return;
+        }
+
+        if (await Credentials.HasToyotaCredentialsAsync())
+        {
+            return;
+        }
+
+        Navigation.NavigateTo(ToyotaOnboardingGate.LoginPath.TrimStart('/'), replace: true);
+    }
+
+    private PathString CurrentPath()
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var separator = relative.IndexOfAny(['?', '#']);
+        if (separator >= 0)
+        {
+            relative = relative[..separator];
+        }
+
+        return new PathString("/" + relative);
+    }
+
     private static string Version =>
         typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
 }

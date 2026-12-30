@@ -67,7 +67,7 @@ are pure and tested, see `EvEnergy`).
 ## Phase 5 — SharpCoreDB vector engine (dogfood)
 
 - [x] T030 Trip feature vector (13 dimensions) from the car's own numbers, no embedding model
-- [x] T031 `trip_vectors` table with a `VECTOR(13)` column and a lazily built HNSW index
+- [x] T031 `trip_vectors` table with a `VECTOR(13)` column and a schema-declared HNSW index
 - [x] T032 Ranking through `ORDER BY vec_distance_cosine(…) LIMIT k`, vehicle filter applied in code
 - [x] T033 `GET /api/vehicles/{vin}/trips/{tripId}/similar` and `POST /api/vehicles/{vin}/trips/vectors/refresh`
 - [x] T034 Document the integration and the engine defects in `docs/SHARPCOREDB.md`; report them upstream

@@ -37,10 +37,10 @@
   <ItemGroup>
     <!-- MPCoreDeveloper modules: security headers and the encrypted embedded database. -->
     <PackageReference Include="SafeWebCore" Version="1.10.0" />
-    <PackageReference Include="SharpCoreDB" Version="2.3.21" />
+    <PackageReference Include="SharpCoreDB" Version="2.3.22" />
     <!-- Home Assistant integration over MQTT discovery. -->
     <PackageReference Include="MQTTnet" Version="5.2.0" />
-    <PackageReference Include="SharpCoreDB.VectorSearch" Version="2.3.21" />
+    <PackageReference Include="SharpCoreDB.VectorSearch" Version="2.3.22" />
   </ItemGroup>
 
 </Project>

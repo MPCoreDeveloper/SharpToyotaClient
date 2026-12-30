@@ -131,7 +131,7 @@ embedding service, no data leaving the house — and it still finds the motorway
 today's trip better than a bucket average does.
 
 ```bash
-# rebuild the vectors (and the HNSW index) for one vehicle
+# rebuild the vectors (and ensure the HNSW index) for one vehicle
 curl -X POST http://localhost:8080/api/vehicles/{vin}/trips/vectors/refresh
 
 # the five trips that most resemble a given trip
@@ -142,8 +142,8 @@ We publish what we find: two SharpCoreDB issues surfaced by this integration are
 [`docs/SHARPCOREDB.md`](docs/SHARPCOREDB.md) and reported upstream
 ([#1056](https://github.com/MPCoreDeveloper/SharpCoreDB/issues/1056)) — an index built on an empty
 table guessed 1536 dimensions, and a distance function in a `SELECT` list returned every column instead
-of the value. Both have a workaround in this repository (`trip_vectors` is indexed lazily and the score
-is computed in managed code), so the feature ships while the engine fix lands.
+of the value. Both are fixed in SharpCoreDB **2.3.22**, which this project now runs: the HNSW index is
+declared in the schema and the similarity score comes directly from SQL's `vec_distance_cosine`.
 
 ### Toyota EV profiles (16 presets)
 

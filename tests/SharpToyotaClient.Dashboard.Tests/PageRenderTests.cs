@@ -107,6 +107,24 @@ public sealed class PageRenderTests
     }
 
     [Fact]
+    public async Task Toyota_login_page_renders_the_account_form()
+    {
+        await using var db = new TestDatabase();
+
+        var html = await RenderAsync<ToyotaLogin>(db);
+
+        Assert.Contains("Sign in with your Toyota account", html, StringComparison.Ordinal);
+        Assert.Contains("for=\"toyota-login-email\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"toyota-login-email\"", html, StringComparison.Ordinal);
+        Assert.Contains("autocomplete=\"username\"", html, StringComparison.Ordinal);
+        Assert.Contains("for=\"toyota-login-password\"", html, StringComparison.Ordinal);
+        Assert.Contains("autocomplete=\"current-password\"", html, StringComparison.Ordinal);
+        Assert.Contains("type=\"password\"", html, StringComparison.Ordinal);
+        Assert.Contains("required", html, StringComparison.Ordinal);
+        Assert.Contains("Sign in and sync", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Trips_page_renders_the_route_controls()
     {
         await using var db = new TestDatabase();
@@ -221,10 +239,14 @@ public sealed class PageRenderTests
             options.MaxTripsPerQuery = 500;
         });
         services.Configure<ToyotaClientOptions>(_ => { });
+        services.Configure<ToyotaApiSettings>(_ => { });
         services.Configure<MqttOptions>(_ => { });
         services.AddSingleton<MqttSettingsProvider>();
         services.AddSingleton<MqttConnection>();
         services.AddSingleton<CredentialStore>();
+        services.AddSingleton<ToyotaSession>();
+        services.AddSingleton<SyncCoordinator>();
+        services.AddSingleton<NavigationManager>(new TestNavigationManager());
         services.AddSingleton(new DashboardLocalizer("en"));
 
         // Route planner dependencies for the planner page test.
@@ -255,6 +277,18 @@ public sealed class PageRenderTests
             var output = await renderer.RenderComponentAsync<TComponent>(ParameterView.Empty);
             return output.ToHtmlString();
         });
+    }
+
+    private sealed class TestNavigationManager : NavigationManager
+    {
+        public TestNavigationManager()
+        {
+            Initialize("http://localhost/", "http://localhost/");
+        }
+
+        protected override void NavigateToCore(string uri, bool forceLoad)
+        {
+        }
     }
 
     private sealed class TestHostEnvironment : IHostEnvironment

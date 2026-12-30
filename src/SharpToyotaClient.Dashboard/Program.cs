@@ -203,8 +203,8 @@ builder.Services.AddOptions<MqttOptions>()
 
 // Persistence (SharpCoreDB) and application services.
 builder.Services.AddSharpCoreDB();
-// SharpCoreDB vector engine: VECTOR(n) columns plus the vec_distance_* SQL functions. Without this the
-// trip_vectors table cannot store an embedding and ranking silently returns rows unordered.
+// SharpCoreDB vector engine: VECTOR(n) columns, vec_distance_* SQL functions and the HNSW index
+// optimizer. Without this the trip_vectors table cannot store an embedding or rank similarities.
 builder.Services.AddVectorSupport();
 builder.Services.AddSingleton<DashboardDatabase>();
 builder.Services.AddSingleton<VehicleRepository>();
@@ -415,6 +415,23 @@ app.Use(async (context, next) =>
     }
 
     context.Response.Redirect(IngressPath.Combine(context.Request, "/unlock"));
+});
+
+// First-run onboarding: without Toyota credentials, send the browser to the Toyota login page.
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method)
+        && !ToyotaOnboardingGate.AllowsWithoutCredentials(context.Request.Path))
+    {
+        var credentials = context.RequestServices.GetRequiredService<CredentialStore>();
+        if (!await credentials.HasToyotaCredentialsAsync(context.RequestAborted).ConfigureAwait(false))
+        {
+            context.Response.Redirect(IngressPath.Combine(context.Request, ToyotaOnboardingGate.LoginPath));
+            return;
+        }
+    }
+
+    await next(context);
 });
 
 app.MapStaticAssets();
